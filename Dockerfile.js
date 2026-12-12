@@ -16,10 +16,12 @@ COPY . .
 # Possono essere passati con --build-arg
 ARG GEMINI_API_KEY
 ARG REACT_APP_IS_PROD=true
+ARG NOINDEX
 
 # Imposta le variabili d'ambiente per il processo di build
 ENV GEMINI_API_KEY=$GEMINI_API_KEY
 ENV REACT_APP_IS_PROD=$REACT_APP_IS_PROD
+ENV NOINDEX=$NOINDEX
 
 # Esegue la build (crea la cartella /dist)
 RUN npm run build

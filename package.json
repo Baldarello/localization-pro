@@ -24,8 +24,6 @@
     "@mui/x-data-grid": "^7.11.0"
   },
   "devDependencies": {
-    "@types/node": "^20.14.9",
-    "typescript": "^5.5.3",
     "vite": "^5.3.3"
   }
 }
