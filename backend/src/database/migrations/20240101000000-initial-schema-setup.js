@@ -1,113 +1,125 @@
-import { DataTypes } from 'sequelize';
-import { UserRole } from '../../constants.js';
-
-/** @type {import('sequelize-cli').Migration} */
-export async function up(queryInterface, Sequelize) {
-  await queryInterface.createTable('Users', {
-    id: { type: DataTypes.STRING, primaryKey: true, allowNull: false },
-    googleId: { type: DataTypes.STRING, unique: true, allowNull: true },
-    name: { type: DataTypes.STRING, allowNull: false },
-    email: { type: DataTypes.STRING, allowNull: false, unique: true },
-    avatarInitials: { type: DataTypes.STRING },
-    password: { type: DataTypes.STRING, allowNull: true },
-    settings: { type: DataTypes.JSON, defaultValue: { commitNotifications: true, mentionNotifications: true } },
-    resetPasswordToken: { type: DataTypes.STRING, allowNull: true, unique: true },
-    resetPasswordExpires: { type: DataTypes.DATE, allowNull: true },
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var initial_schema_setup_exports = {};
+__export(initial_schema_setup_exports, {
+  down: () => down,
+  up: () => up
+});
+module.exports = __toCommonJS(initial_schema_setup_exports);
+var import_sequelize = require("sequelize");
+var import_constants = require("../../constants.js");
+async function up(queryInterface, Sequelize) {
+  await queryInterface.createTable("Users", {
+    id: { type: import_sequelize.DataTypes.STRING, primaryKey: true, allowNull: false },
+    googleId: { type: import_sequelize.DataTypes.STRING, unique: true, allowNull: true },
+    name: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    email: { type: import_sequelize.DataTypes.STRING, allowNull: false, unique: true },
+    avatarInitials: { type: import_sequelize.DataTypes.STRING },
+    password: { type: import_sequelize.DataTypes.STRING, allowNull: true },
+    settings: { type: import_sequelize.DataTypes.JSON, defaultValue: { commitNotifications: true, mentionNotifications: true } },
+    resetPasswordToken: { type: import_sequelize.DataTypes.STRING, allowNull: true, unique: true },
+    resetPasswordExpires: { type: import_sequelize.DataTypes.DATE, allowNull: true }
   });
-
-  await queryInterface.createTable('Projects', {
-    id: { type: DataTypes.STRING, primaryKey: true, allowNull: false },
-    name: { type: DataTypes.STRING, allowNull: false },
-    defaultLanguageCode: { type: DataTypes.STRING, allowNull: false },
-    languages: { type: DataTypes.JSON, allowNull: false },
-    currentBranchName: { type: DataTypes.STRING, allowNull: false, defaultValue: 'main' },
-    createdAt: { allowNull: false, type: DataTypes.DATE },
-    updatedAt: { allowNull: false, type: DataTypes.DATE },
+  await queryInterface.createTable("Projects", {
+    id: { type: import_sequelize.DataTypes.STRING, primaryKey: true, allowNull: false },
+    name: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    defaultLanguageCode: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    languages: { type: import_sequelize.DataTypes.JSON, allowNull: false },
+    currentBranchName: { type: import_sequelize.DataTypes.STRING, allowNull: false, defaultValue: "main" },
+    createdAt: { allowNull: false, type: import_sequelize.DataTypes.DATE },
+    updatedAt: { allowNull: false, type: import_sequelize.DataTypes.DATE }
   });
-
-  await queryInterface.createTable('Branches', {
-    id: { allowNull: false, autoIncrement: true, primaryKey: true, type: DataTypes.INTEGER },
-    name: { type: DataTypes.STRING, allowNull: false },
-    workingTerms: { type: DataTypes.JSON, allowNull: false, defaultValue: [] },
-    projectId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Projects', key: 'id' }, onDelete: 'CASCADE' },
+  await queryInterface.createTable("Branches", {
+    id: { allowNull: false, autoIncrement: true, primaryKey: true, type: import_sequelize.DataTypes.INTEGER },
+    name: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    workingTerms: { type: import_sequelize.DataTypes.JSON, allowNull: false, defaultValue: [] },
+    projectId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Projects", key: "id" }, onDelete: "CASCADE" }
   });
-  await queryInterface.addIndex('Branches', ['name', 'projectId'], { unique: true, name: 'branches_name_project_id' });
-
-  await queryInterface.createTable('Commits', {
-    id: { type: DataTypes.STRING, primaryKey: true, allowNull: false },
-    message: { type: DataTypes.STRING, allowNull: false },
-    timestamp: { type: DataTypes.DATE, allowNull: false },
-    terms: { type: DataTypes.JSON, allowNull: false, defaultValue: [] },
-    authorId: { type: DataTypes.STRING, allowNull: true, references: { model: 'Users', key: 'id' }, onDelete: 'SET NULL' },
-    branchId: { type: DataTypes.INTEGER, allowNull: false, references: { model: 'Branches', key: 'id' }, onDelete: 'CASCADE' },
+  await queryInterface.addIndex("Branches", ["name", "projectId"], { unique: true, name: "branches_name_project_id" });
+  await queryInterface.createTable("Commits", {
+    id: { type: import_sequelize.DataTypes.STRING, primaryKey: true, allowNull: false },
+    message: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    timestamp: { type: import_sequelize.DataTypes.DATE, allowNull: false },
+    terms: { type: import_sequelize.DataTypes.JSON, allowNull: false, defaultValue: [] },
+    authorId: { type: import_sequelize.DataTypes.STRING, allowNull: true, references: { model: "Users", key: "id" }, onDelete: "SET NULL" },
+    branchId: { type: import_sequelize.DataTypes.INTEGER, allowNull: false, references: { model: "Branches", key: "id" }, onDelete: "CASCADE" }
   });
-  
-  await queryInterface.createTable('TeamMemberships', {
-    id: { allowNull: false, autoIncrement: true, primaryKey: true, type: DataTypes.INTEGER },
-    role: { type: DataTypes.ENUM(...Object.values(UserRole)), allowNull: false },
-    languages: { type: DataTypes.JSON, allowNull: false, defaultValue: [] },
-    userId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Users', key: 'id' }, onDelete: 'CASCADE' },
-    projectId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Projects', key: 'id' }, onDelete: 'CASCADE' },
+  await queryInterface.createTable("TeamMemberships", {
+    id: { allowNull: false, autoIncrement: true, primaryKey: true, type: import_sequelize.DataTypes.INTEGER },
+    role: { type: import_sequelize.DataTypes.ENUM(...Object.values(import_constants.UserRole)), allowNull: false },
+    languages: { type: import_sequelize.DataTypes.JSON, allowNull: false, defaultValue: [] },
+    userId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Users", key: "id" }, onDelete: "CASCADE" },
+    projectId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Projects", key: "id" }, onDelete: "CASCADE" }
   });
-
-  await queryInterface.createTable('ApiKeys', {
-    id: { type: DataTypes.STRING, primaryKey: true, allowNull: false },
-    name: { type: DataTypes.STRING, allowNull: false },
-    permissions: { type: DataTypes.ENUM('readonly', 'edit', 'admin'), allowNull: false },
-    keyPrefix: { type: DataTypes.STRING, allowNull: false, unique: true },
-    secretHash: { type: DataTypes.STRING, allowNull: false },
-    lastUsedAt: { type: DataTypes.DATE, allowNull: true },
-    createdAt: { allowNull: false, type: DataTypes.DATE },
-    updatedAt: { allowNull: false, type: DataTypes.DATE },
-    projectId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Projects', key: 'id' }, onDelete: 'CASCADE' },
-    createdById: { type: DataTypes.STRING, allowNull: false, references: { model: 'Users', key: 'id' }, onDelete: 'CASCADE' },
+  await queryInterface.createTable("ApiKeys", {
+    id: { type: import_sequelize.DataTypes.STRING, primaryKey: true, allowNull: false },
+    name: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    permissions: { type: import_sequelize.DataTypes.ENUM("readonly", "edit", "admin"), allowNull: false },
+    keyPrefix: { type: import_sequelize.DataTypes.STRING, allowNull: false, unique: true },
+    secretHash: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    lastUsedAt: { type: import_sequelize.DataTypes.DATE, allowNull: true },
+    createdAt: { allowNull: false, type: import_sequelize.DataTypes.DATE },
+    updatedAt: { allowNull: false, type: import_sequelize.DataTypes.DATE },
+    projectId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Projects", key: "id" }, onDelete: "CASCADE" },
+    createdById: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Users", key: "id" }, onDelete: "CASCADE" }
   });
-
-  await queryInterface.createTable('Comments', {
-    id: { type: DataTypes.STRING, primaryKey: true, allowNull: false },
-    content: { type: DataTypes.TEXT, allowNull: false },
-    termId: { type: DataTypes.STRING, allowNull: false },
-    branchName: { type: DataTypes.STRING, allowNull: false },
-    parentId: { type: DataTypes.STRING, allowNull: true, references: { model: 'Comments', key: 'id' }, onDelete: 'SET NULL' },
-    authorId: { type: DataTypes.STRING, allowNull: true, references: { model: 'Users', key: 'id' }, onDelete: 'SET NULL' },
-    projectId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Projects', key: 'id' }, onDelete: 'CASCADE' },
-    createdAt: { allowNull: false, type: DataTypes.DATE },
-    updatedAt: { allowNull: false, type: DataTypes.DATE },
+  await queryInterface.createTable("Comments", {
+    id: { type: import_sequelize.DataTypes.STRING, primaryKey: true, allowNull: false },
+    content: { type: import_sequelize.DataTypes.TEXT, allowNull: false },
+    termId: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    branchName: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    parentId: { type: import_sequelize.DataTypes.STRING, allowNull: true, references: { model: "Comments", key: "id" }, onDelete: "SET NULL" },
+    authorId: { type: import_sequelize.DataTypes.STRING, allowNull: true, references: { model: "Users", key: "id" }, onDelete: "SET NULL" },
+    projectId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Projects", key: "id" }, onDelete: "CASCADE" },
+    createdAt: { allowNull: false, type: import_sequelize.DataTypes.DATE },
+    updatedAt: { allowNull: false, type: import_sequelize.DataTypes.DATE }
   });
-
-  await queryInterface.createTable('Invitations', {
-    id: { allowNull: false, autoIncrement: true, primaryKey: true, type: DataTypes.INTEGER },
-    email: { type: DataTypes.STRING, allowNull: false },
-    role: { type: DataTypes.ENUM(...Object.values(UserRole)), allowNull: false },
-    languages: { type: DataTypes.JSON, allowNull: false, defaultValue: [] },
-    invitedById: { type: DataTypes.STRING, allowNull: true, references: { model: 'Users', key: 'id' }, onDelete: 'SET NULL' },
-    projectId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Projects', key: 'id' }, onDelete: 'CASCADE' },
-    createdAt: { allowNull: false, type: DataTypes.DATE },
-    updatedAt: { allowNull: false, type: DataTypes.DATE },
+  await queryInterface.createTable("Invitations", {
+    id: { allowNull: false, autoIncrement: true, primaryKey: true, type: import_sequelize.DataTypes.INTEGER },
+    email: { type: import_sequelize.DataTypes.STRING, allowNull: false },
+    role: { type: import_sequelize.DataTypes.ENUM(...Object.values(import_constants.UserRole)), allowNull: false },
+    languages: { type: import_sequelize.DataTypes.JSON, allowNull: false, defaultValue: [] },
+    invitedById: { type: import_sequelize.DataTypes.STRING, allowNull: true, references: { model: "Users", key: "id" }, onDelete: "SET NULL" },
+    projectId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Projects", key: "id" }, onDelete: "CASCADE" },
+    createdAt: { allowNull: false, type: import_sequelize.DataTypes.DATE },
+    updatedAt: { allowNull: false, type: import_sequelize.DataTypes.DATE }
   });
-  await queryInterface.addIndex('Invitations', ['email', 'projectId'], { unique: true, name: 'invitations_email_project_id' });
-
-  await queryInterface.createTable('Notifications', {
-    id: { type: DataTypes.STRING, primaryKey: true, allowNull: false },
-    read: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
-    type: { type: DataTypes.STRING, allowNull: false, defaultValue: 'mention' },
-    recipientId: { type: DataTypes.STRING, allowNull: false, references: { model: 'Users', key: 'id' }, onDelete: 'CASCADE' },
-    commentId: { type: DataTypes.STRING, allowNull: true, references: { model: 'Comments', key: 'id' }, onDelete: 'CASCADE' },
-    createdAt: { allowNull: false, type: DataTypes.DATE },
-    updatedAt: { allowNull: false, type: DataTypes.DATE },
+  await queryInterface.addIndex("Invitations", ["email", "projectId"], { unique: true, name: "invitations_email_project_id" });
+  await queryInterface.createTable("Notifications", {
+    id: { type: import_sequelize.DataTypes.STRING, primaryKey: true, allowNull: false },
+    read: { type: import_sequelize.DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+    type: { type: import_sequelize.DataTypes.STRING, allowNull: false, defaultValue: "mention" },
+    recipientId: { type: import_sequelize.DataTypes.STRING, allowNull: false, references: { model: "Users", key: "id" }, onDelete: "CASCADE" },
+    commentId: { type: import_sequelize.DataTypes.STRING, allowNull: true, references: { model: "Comments", key: "id" }, onDelete: "CASCADE" },
+    createdAt: { allowNull: false, type: import_sequelize.DataTypes.DATE },
+    updatedAt: { allowNull: false, type: import_sequelize.DataTypes.DATE }
   });
 }
-
-export async function down(queryInterface, Sequelize) {
-  await queryInterface.dropTable('Notifications');
-  await queryInterface.removeIndex('Invitations', 'invitations_email_project_id');
-  await queryInterface.dropTable('Invitations');
-  await queryInterface.dropTable('Comments');
-  await queryInterface.dropTable('ApiKeys');
-  await queryInterface.dropTable('TeamMemberships');
-  await queryInterface.dropTable('Commits');
-  await queryInterface.removeIndex('Branches', 'branches_name_project_id');
-  await queryInterface.dropTable('Branches');
-  await queryInterface.dropTable('Projects');
-  await queryInterface.dropTable('Users');
+async function down(queryInterface, Sequelize) {
+  await queryInterface.dropTable("Notifications");
+  await queryInterface.removeIndex("Invitations", "invitations_email_project_id");
+  await queryInterface.dropTable("Invitations");
+  await queryInterface.dropTable("Comments");
+  await queryInterface.dropTable("ApiKeys");
+  await queryInterface.dropTable("TeamMemberships");
+  await queryInterface.dropTable("Commits");
+  await queryInterface.removeIndex("Branches", "branches_name_project_id");
+  await queryInterface.dropTable("Branches");
+  await queryInterface.dropTable("Projects");
+  await queryInterface.dropTable("Users");
 }

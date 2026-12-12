@@ -1,0 +1,19 @@
+# Dependency directories
+node_modules/
+
+# dotenv environment variables file
+.env
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Local SQLite database
+*.sqlite
+*.sqlite-journal
+data/
+
+# OS / IDE
+.idea
+.DS_Store

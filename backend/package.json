@@ -3,7 +3,6 @@
   "version": "1.0.0",
   "description": "Backend server for Localization Manager Pro",
   "main": "app.js",
-  "type": "module",
   "scripts": {
     "start": "npm run db:migrate && node ./bin/www.js",
     "dev": "npm run db:migrate && nodemon ./bin/www.js",

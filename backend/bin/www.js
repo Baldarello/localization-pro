@@ -1,95 +1,77 @@
 #!/usr/bin/env node
-import 'dotenv/config'; // Load .env file
-import app from '../app.js';
-import http from 'http';
-import logger from '../src/helpers/logger.js';
-import { initializeWebSocketServer } from '../src/config/WebSocketServer.js';
-// This import is crucial: it registers all models with Sequelize before any DAO operations.
-import '../src/database/models/index.js';
-
-/**
- * Normalize a port into a number, string, or false.
- */
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var import_config = require("dotenv/config");
+var import_app = __toESM(require("../app.js"));
+var import_http = __toESM(require("http"));
+var import_logger = __toESM(require("../src/helpers/logger.js"));
+var import_WebSocketServer = require("../src/config/WebSocketServer.js");
+var import_models = require("../src/database/models/index.js");
 function normalizePort(val) {
-  const port = parseInt(val, 10);
-
-  if (isNaN(port)) {
-    // named pipe
+  const port2 = parseInt(val, 10);
+  if (isNaN(port2)) {
     return val;
   }
-
-  if (port >= 0) {
-    // port number
-    return port;
+  if (port2 >= 0) {
+    return port2;
   }
-
   return false;
 }
-
-const port = normalizePort(process.env.PORT || '3001');
-app.set('port', port);
-
-/**
- * Create HTTP server.
- */
-const server = http.createServer(app);
-
-/**
- * Event listener for HTTP server "error" event.
- */
+const port = normalizePort(process.env.PORT || "3001");
+import_app.default.set("port", port);
+const server = import_http.default.createServer(import_app.default);
 function onError(error) {
-  if (error.syscall !== 'listen') {
+  if (error.syscall !== "listen") {
     throw error;
   }
-
-  const bind = typeof port === 'string'
-    ? 'Pipe ' + port
-    : 'Port ' + port;
-
-  // handle specific listen errors with friendly messages
+  const bind = typeof port === "string" ? "Pipe " + port : "Port " + port;
   switch (error.code) {
-    case 'EACCES':
-      logger.error(bind + ' requires elevated privileges');
+    case "EACCES":
+      import_logger.default.error(bind + " requires elevated privileges");
       process.exit(1);
       break;
-    case 'EADDRINUSE':
-      logger.error(bind + ' is already in use');
+    case "EADDRINUSE":
+      import_logger.default.error(bind + " is already in use");
       process.exit(1);
       break;
     default:
       throw error;
   }
 }
-
-/**
- * Event listener for HTTP server "listening" event.
- */
 function onListening() {
   const addr = server.address();
-  const bind = typeof addr === 'string'
-    ? 'pipe ' + addr
-    : 'port ' + addr.port;
-  logger.info('Backend server listening on ' + bind);
+  const bind = typeof addr === "string" ? "pipe " + addr : "port " + addr.port;
+  import_logger.default.info("Backend server listening on " + bind);
 }
-
-/**
- * Start server.
- */
 function startServer() {
   try {
-    // Initialize the WebSocket server and attach it to the HTTP server
-    initializeWebSocketServer(server);
-
-    /**
-     * Listen on provided port, on all network interfaces.
-     */
+    (0, import_WebSocketServer.initializeWebSocketServer)(server);
     server.listen(port);
-    server.on('error', onError);
-    server.on('listening', onListening);
+    server.on("error", onError);
+    server.on("listening", onListening);
   } catch (error) {
-    logger.error('Failed to start server:', error);
+    import_logger.default.error("Failed to start server:", error);
     process.exit(1);
   }
 }
-
 startServer();

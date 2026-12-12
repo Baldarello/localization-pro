@@ -1,75 +1,102 @@
-import { DataTypes, Model } from 'sequelize';
-import sequelize from '../Sequelize.js';
-import bcrypt from 'bcrypt';
-
-class User extends Model {
+var __create = Object.create;
+var __defProp = Object.defineProperty;
+var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, { get: all[name], enumerable: true });
+};
+var __copyProps = (to, from, except, desc) => {
+  if (from && typeof from === "object" || typeof from === "function") {
+    for (let key of __getOwnPropNames(from))
+      if (!__hasOwnProp.call(to, key) && key !== except)
+        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+  }
+  return to;
+};
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
+var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+var User_exports = {};
+__export(User_exports, {
+  default: () => User_default
+});
+module.exports = __toCommonJS(User_exports);
+var import_sequelize = require("sequelize");
+var import_Sequelize = __toESM(require("../Sequelize.js"));
+var import_bcrypt = __toESM(require("bcrypt"));
+class User extends import_sequelize.Model {
   // Instance method to validate password
   async validPassword(password) {
-    // A user without a password (e.g., created via OAuth) cannot log in with a password.
     if (!this.password) return false;
-    return bcrypt.compare(password, this.password);
+    return import_bcrypt.default.compare(password, this.password);
   }
 }
-
 User.init({
   id: {
-    type: DataTypes.STRING,
-    primaryKey: true,
+    type: import_sequelize.DataTypes.STRING,
+    primaryKey: true
   },
   googleId: {
-    type: DataTypes.STRING,
+    type: import_sequelize.DataTypes.STRING,
     unique: true,
-    allowNull: true,
+    allowNull: true
   },
   name: {
-    type: DataTypes.STRING,
-    allowNull: false,
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: false
   },
   email: {
-    type: DataTypes.STRING,
+    type: import_sequelize.DataTypes.STRING,
     allowNull: false,
-    unique: true,
+    unique: true
   },
   avatarInitials: {
-    type: DataTypes.STRING,
+    type: import_sequelize.DataTypes.STRING
   },
   password: {
-    type: DataTypes.STRING,
-    allowNull: true, // Allow null for users who sign up via OAuth
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: true
+    // Allow null for users who sign up via OAuth
   },
   settings: {
-    type: DataTypes.JSON,
-    defaultValue: { commitNotifications: true, mentionNotifications: true },
+    type: import_sequelize.DataTypes.JSON,
+    defaultValue: { commitNotifications: true, mentionNotifications: true }
   },
   resetPasswordToken: {
-    type: DataTypes.STRING,
+    type: import_sequelize.DataTypes.STRING,
     allowNull: true,
-    unique: true,
+    unique: true
   },
   resetPasswordExpires: {
-    type: DataTypes.DATE,
-    allowNull: true,
-  },
+    type: import_sequelize.DataTypes.DATE,
+    allowNull: true
+  }
 }, {
-  sequelize,
-  modelName: 'User',
+  sequelize: import_Sequelize.default,
+  modelName: "User",
   timestamps: false,
   hooks: {
     beforeCreate: async (user) => {
-        // Only hash password if it exists
-        if (user.password) {
-            const salt = await bcrypt.genSalt(10);
-            user.password = await bcrypt.hash(user.password, salt);
-        }
+      if (user.password) {
+        const salt = await import_bcrypt.default.genSalt(10);
+        user.password = await import_bcrypt.default.hash(user.password, salt);
+      }
     },
     beforeUpdate: async (user) => {
-        // Only hash password if it has changed and exists
-        if (user.changed('password') && user.password) {
-            const salt = await bcrypt.genSalt(10);
-            user.password = await bcrypt.hash(user.password, salt);
-        }
+      if (user.changed("password") && user.password) {
+        const salt = await import_bcrypt.default.genSalt(10);
+        user.password = await import_bcrypt.default.hash(user.password, salt);
+      }
     }
   }
 });
-
-export default User;
+var User_default = User;
