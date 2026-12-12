@@ -1,0 +1,60 @@
+# AGENTS.md — LocalizationPro (TnT)
+
+Guida rapida per agenti e sviluppatori: canoni di sviluppo e harness del progetto.
+`backend/guidelines.md` è legacy e parzialmente stale: non usarlo, non aggiornarlo.
+
+## Stack
+
+- **Frontend**: React 18 + MobX + MUI v7 + Vite, **JavaScript puro** (`.js`/`.jsx`, niente TypeScript, niente tsconfig). Stile di riferimento: `E:\Project\TND\Prodotti\quix-loader-server`.
+- **Backend**: Node **CommonJS** (`require`/`module.exports`), Express 4 + Sequelize 6, Passport (sessione + Google OAuth), WebSocket (`ws`), Swagger (`swagger-jsdoc` + `swagger-ui-express`).
+- Node **22.23.5** (`.nvmrc` in root e backend), npm.
+
+## Harness (comandi)
+
+```bash
+# frontend (root)
+npm install
+npm run dev        # Vite su http://localhost:5173
+npm run build      # build in dist/
+
+# backend
+cd backend && npm install
+npm run dev        # db:migrate + nodemon bin/www.js su http://localhost:3001
+npm start          # idem senza nodemon
+npm run db:migrate / db:migrate:status / db:seed:all   # sequelize-cli
+```
+
+- Env: root `.env` (`GEMINI_API_KEY`, `API_BASE_URL`, `REACT_APP_IS_PROD`, `NOINDEX`) — vedi `.env.example`; backend `.env` — vedi `backend/.env.example`.
+- API: prefisso `/api/v1`, Swagger UI su `/api-docs`, spec versionato in `openapi.json` (root).
+
+## Canoni di codice
+
+- **JS puro dappertutto**: no tipi TS, no decoratori MobX (`makeAutoObservable` rende i getter computed da soli).
+- Codice minimo: niente astrazioni, guardie o complessità senza una necessità concreta.
+- No `ref`/`useRef` salvo necessità reale: per stato UI e salvataggi usa lo stato React/MobX esistente, senza flag paralleli che lo duplicano.
+- Commit convenzionali: `feat:`, `fix:`, `refactor:`, `chore:`, `docs:`.
+- Backend: modelli in `backend/src/database/models`, DAO in `backend/src/database/dao`, route in `backend/src/routes`, middleware in `backend/src/middleware`, config in `backend/src/database/config/config.js`.
+- Nessuna suite di test: verifica = `npm run build` (frontend), boot backend, smoke test su staging.
+
+## Database e dati — regole d'oro
+
+- Migrazioni **sequelize-cli** in `backend/src/database/migrations/`, eseguite automaticamente da `npm start`/`npm run dev`, tracciate in `SequelizeMeta`.
+- **Mai** eseguire migrazioni a mano su produzione; **mai** modificare migrazioni esistenti — solo nuove migrazioni additive.
+- Ambienti DB separati: dev = SQLite locale (`database.sqlite`, gitignored); staging = SQLite isolato (volume Coolify `tnt-staging-db`); prod = MySQL `tnlone_tnt`. Lo staging non deve mai puntare al DB di prod.
+- Prima di toccare il layer DB: dump dello schema su staging prima/dopo e diff (dev/staging esistono apposta per le prove).
+
+## Ambienti e deploy (Coolify)
+
+- Progetto Coolify **LocalizationPro** (uuid `f0g8kgkgo0w8w0s4okk4404s`), server `193.42.60.186`.
+- **Prod = branch `main`**: frontend `localizationpro.tnl.one`, backend `localizationpro-api.tnl.one` (MySQL `92.42.104.18/tnlone_tnt`).
+- **Staging = branch `dev`, auto-deploy via webhook** (GitHub App `nic1-github`) a ogni push su `dev`:
+  - frontend `staging-localizationpro.tnl.one` (uuid `mkxfktpcvddg49u9q91oanp0`, build con `NOINDEX=true` buildtime)
+  - backend `staging-localizationpro-api.tnl.one` (uuid `k6sqd9ioschsoroolozqce40`, `NOINDEX=true` runtime, SQLite su volume, email disabilitate)
+- DNS: `tnl.one` è su **Google Cloud DNS**, record A manuali verso `193.42.60.186` (Coolify non gestisce la zona). TLS: validare i domini staging in Coolify UI per Let's Encrypt.
+- **Rilascio in prod = merge `dev` → `main`**: webhook redeploya prod e `db:migrate` è no-op (SequelizeMeta già popolato).
+- Staging non indicizzabile: `NOINDEX=true` produce meta robots `noindex, nofollow` + `robots.txt` `Disallow: /` (frontend) e header `X-Robots-Tag: noindex, nofollow` (backend). Mai su prod.
+- Dettagli completi (UUID, env, gotcha webhook) nel documento Hindsight `localizationpro-staging-coolify-auto-deploy-su-dev`.
+
+## Git
+
+- `main` = produzione (non pushare direttamente), `dev` = staging. Si lavora su `dev` (o feature branch da `dev`); il push su `dev` rideploya lo staging automaticamente.
