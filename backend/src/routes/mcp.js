@@ -1,5 +1,6 @@
 // MCP (Model Context Protocol) endpoint: Streamable HTTP stateless su /api/v1/mcp.
 // Auth lato backend riutilizzata: sessione Passport oppure API key (X-Api-Key-Prefix + Authorization: Bearer).
+// I branch sono trattabili come ambienti separati: letture/scritture/history accettano il parametro "branch".
 const express = require("express");
 const { McpServer } = require("@modelcontextprotocol/sdk/server/mcp.js");
 const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/server/streamableHttp.js");
@@ -19,6 +20,21 @@ const getAccessibleProject = async (user, projectId) => {
   if (!project) throw new Error(`Project '${projectId}' not found.`);
   if (!project.team || !project.team[user.id]) throw new Error(`Access denied to project '${projectId}'.`);
   return project;
+};
+
+// Scrittura traduzioni: admin/editor sempre; translator solo sulle lingue assegnate.
+const canWriteTranslation = (project, userId, langCode) => {
+  const membership = project.team && project.team[userId];
+  if (!membership) return false;
+  if (membership.role === "admin" || membership.role === "editor") return true;
+  if (membership.role === "translator") return !langCode || (membership.languages || []).includes(langCode);
+  return false;
+};
+
+const findBranch = (project, branchName) => {
+  const branch = (project.branches || []).find((b) => b.name === branchName);
+  if (!branch) throw new Error(`Branch '${branchName}' not found in project '${project.id}'.`);
+  return branch;
 };
 
 const createMcpServer = (user) => {
@@ -56,8 +72,7 @@ const createMcpServer = (user) => {
     async ({ projectId }) => {
       try {
         await getAccessibleProject(user, projectId);
-        const locales = await ProjectDao.getLocalesForProject(projectId);
-        return toResult(locales);
+        return toResult(await ProjectDao.getLocalesForProject(projectId));
       } catch (e) {
         return toError(e.message);
       }
@@ -67,8 +82,8 @@ const createMcpServer = (user) => {
   server.registerTool(
     "get_translations",
     {
-      title: "Get translations",
-      description: "Get the key->translation map for one locale of a project branch (latest commit state).",
+      title: "Get translations (committed state)",
+      description: "Key->translation map for one locale of a branch, from the LATEST COMMIT (use get_branch_terms for uncommitted working terms).",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
         locale: z.string().describe("Language code, e.g. 'en', 'it'"),
@@ -81,6 +96,211 @@ const createMcpServer = (user) => {
         const translations = await ProjectDao.getTermsForLocale(projectId, locale, branch || "main");
         if (translations === null) return toError(`Project '${projectId}' or branch '${branch || "main"}' not found.`);
         return toResult({ [locale]: translations });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "set_translation",
+    {
+      title: "Set translation (write)",
+      description: "Create or update the translation of a term key in a branch's working terms. Commit the branch afterwards to make it visible in get_translations. Admin/editor can write any locale; translator only assigned languages.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        termKey: z.string().describe("Term key, e.g. 'welcome.title'"),
+        locale: z.string().describe("Language code, e.g. 'en', 'it'"),
+        value: z.string().describe("Translation text"),
+        branch: z.string().optional().describe("Branch to write to (default: the project's current branch)")
+      }
+    },
+    async ({ projectId, termKey, locale, value, branch }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        if (!canWriteTranslation(project, user.id, locale)) return toError(`Access denied: role '${project.team[user.id].role}' cannot write locale '${locale}'.`);
+        const result = await ProjectDao.upsertTranslation(projectId, termKey, locale, value, user.id, branch);
+        return toResult({ branch: branch || project.currentBranchName, ...result });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "add_term",
+    {
+      title: "Add term (write)",
+      description: "Add a new empty term key to a branch's working terms.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        text: z.string().describe("Term key, e.g. 'welcome.title'"),
+        branch: z.string().optional().describe("Branch to write to (default: the project's current branch)")
+      }
+    },
+    async ({ projectId, text, branch }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot add terms.`);
+        const term = await ProjectDao.addTerm(projectId, text, user.id, branch);
+        return toResult({ branch: branch || project.currentBranchName, term });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "list_branches",
+    {
+      title: "List branches",
+      description: "List branches of a project (usable as separate environments, e.g. dev/staging/prod) with protection flag and commit count.",
+      inputSchema: { projectId: z.string().describe("Project ID") }
+    },
+    async ({ projectId }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        return toResult({
+          currentBranch: project.currentBranchName,
+          branches: (project.branches || []).map((b) => ({
+            name: b.name,
+            isProtected: !!b.isProtected,
+            commitCount: (b.commits || []).length,
+            lastCommitAt: b.commits && b.commits[0] ? b.commits[0].timestamp : null,
+            workingTermCount: (b.workingTerms || []).length
+          }))
+        });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_branch_terms",
+    {
+      title: "Get branch working terms",
+      description: "All terms (with translations) in a branch's UNCOMMITTED working state.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        branch: z.string().describe("Branch name")
+      }
+    },
+    async ({ projectId, branch }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        return toResult({ branch, workingTerms: findBranch(project, branch).workingTerms || [] });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "list_commits",
+    {
+      title: "List commits",
+      description: "Commit history of a branch, newest first.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        branch: z.string().describe("Branch name")
+      }
+    },
+    async ({ projectId, branch }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        const commits = findBranch(project, branch).commits || [];
+        return toResult({
+          branch,
+          commits: commits.map((c) => ({
+            id: c.id,
+            message: c.message,
+            timestamp: c.timestamp,
+            author: c.author ? { id: c.author.id, name: c.author.name } : null,
+            termCount: (c.terms || []).length
+          }))
+        });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "get_term_history",
+    {
+      title: "Get term translation history",
+      description: "History of a term's translation in a branch: value at each commit (newest first) plus the current uncommitted working value.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        termKey: z.string().describe("Term key"),
+        branch: z.string().describe("Branch name"),
+        locale: z.string().optional().describe("Filter to one language code; omit for all locales")
+      }
+    },
+    async ({ projectId, termKey, branch, locale }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        const b = findBranch(project, branch);
+        const pick = (terms) => {
+          const t = (terms || []).find((x) => x.text === termKey);
+          if (!t) return null;
+          return locale ? (t.translations || {})[locale] ?? null : t.translations || {};
+        };
+        const history = (b.commits || []).map((c) => ({
+          commitId: c.id,
+          message: c.message,
+          timestamp: c.timestamp,
+          author: c.author ? c.author.name : null,
+          value: pick(c.terms)
+        }));
+        return toResult({ termKey, branch, locale: locale || null, workingValue: pick(b.workingTerms), history });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "create_branch",
+    {
+      title: "Create branch (write)",
+      description: "Create a new branch (e.g. an environment like 'staging' or 'prod') copying working terms and commit history from a source branch.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        name: z.string().describe("New branch name, e.g. 'staging'"),
+        from: z.string().optional().describe("Source branch to copy from (default 'main')")
+      }
+    },
+    async ({ projectId, name, from }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot create branches.`);
+        const branch = await ProjectDao.createBranch(projectId, name, from || "main");
+        return toResult({ name: branch.name, id: branch.id });
+      } catch (e) {
+        return toError(e.message);
+      }
+    }
+  );
+
+  server.registerTool(
+    "commit_branch",
+    {
+      title: "Commit branch (write)",
+      description: "Snapshot a branch's working terms into a new commit, making them visible to get_translations.",
+      inputSchema: {
+        projectId: z.string().describe("Project ID"),
+        branch: z.string().describe("Branch name"),
+        message: z.string().describe("Commit message")
+      }
+    },
+    async ({ projectId, branch, message }) => {
+      try {
+        const project = await getAccessibleProject(user, projectId);
+        if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot commit.`);
+        const commit = await ProjectDao.createCommit(projectId, branch, message, user.id);
+        return toResult({ id: commit.id, message: commit.message, timestamp: commit.timestamp, termCount: (commit.terms || []).length });
       } catch (e) {
         return toError(e.message);
       }

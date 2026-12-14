@@ -292,8 +292,14 @@ const getCurrentBranch = async (projectId) => {
   branch.workingTerms = parseTerms(branch.workingTerms);
   return branch;
 };
-const addTerm = async (projectId, termText, authorId) => {
-  const branch = await getCurrentBranch(projectId);
+const getBranch = async (projectId, branchName) => {
+  const branch = await import_models.Branch.findOne({ where: { projectId, name: branchName } });
+  if (!branch) throw new Error(`Branch '${branchName}' not found`);
+  branch.workingTerms = parseTerms(branch.workingTerms);
+  return branch;
+};
+const addTerm = async (projectId, termText, authorId, branchName) => {
+  const branch = branchName ? await getBranch(projectId, branchName) : await getCurrentBranch(projectId);
   const trimmedText = termText?.trim();
   if (!trimmedText) {
     throw new ValidationError("Term key cannot be empty.");
@@ -362,8 +368,8 @@ const updateTranslation = async (projectId, termId, langCode, value, authorId) =
   await branch.save();
   (0, import_WebSocketServer.broadcastBranchUpdate)(projectId, branch.name, authorId);
 };
-const upsertTranslation = async (projectId, termKey, langCode, translation, authorId) => {
-  const branch = await getCurrentBranch(projectId);
+const upsertTranslation = async (projectId, termKey, langCode, translation, authorId, branchName) => {
+  const branch = branchName ? await getBranch(projectId, branchName) : await getCurrentBranch(projectId);
   const normalizedKey = termKey.trim();
   if (!normalizedKey) {
     throw new ValidationError("Term key cannot be empty.");
@@ -395,8 +401,8 @@ const upsertTranslation = async (projectId, termKey, langCode, translation, auth
   (0, import_WebSocketServer.broadcastBranchUpdate)(projectId, branch.name, authorId);
   return { term, action: resultAction };
 };
-const bulkUpdateTerms = async (projectId, newTerms, authorId) => {
-  const branch = await getCurrentBranch(projectId);
+const bulkUpdateTerms = async (projectId, newTerms, authorId, branchName) => {
+  const branch = branchName ? await getBranch(projectId, branchName) : await getCurrentBranch(projectId);
   if (process.env.ENFORCE_USAGE_LIMITS === "true") {
     if (newTerms.length > 5e3) {
       throw new UsageLimitError(`This import would result in ${newTerms.length} terms, exceeding the 5000 term limit.`);
