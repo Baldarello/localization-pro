@@ -2,6 +2,35 @@ import { makeAutoObservable, runInAction } from "mobx";
 import { UserRole } from "../types";
 import { AVAILABLE_LANGUAGES } from "../constants.js";
 import { GoogleGenAI } from "@google/genai";
+
+// AI gateway: se AI_BASE_URL e' impostata (build-time) usa un endpoint OpenAI-compatible
+// (chat/completions), altrimenti fallback su Google GenAI con GEMINI_API_KEY.
+const aiGenerateText = async (contents, systemInstruction) => {
+  const baseUrl = process.env.AI_BASE_URL;
+  if (baseUrl) {
+    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY || ""}` },
+      body: JSON.stringify({
+        model: process.env.AI_MODEL || "gpt-4o-mini",
+        messages: [
+          ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
+          { role: "user", content: contents }
+        ]
+      })
+    });
+    if (!res.ok) throw new Error(`AI gateway error: ${res.status}`);
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content ?? "";
+  }
+    const response = await ai.models.generateContent({
+    model: "gemini-2.5-flash",
+    contents,
+    ...(systemInstruction ? { config: { systemInstruction } } : {})
+  });
+  return response.text;
+};
+
 const areTermsEqual = (term1, term2) => {
   if (term1.text !== term2.text || term1.context !== term2.context) {
     return false;
@@ -554,15 +583,10 @@ class ProjectStore {
     }
     this.translatingState = { termId, langCode: targetLangCode };
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `Translate this text from ${sourceLang} to ${targetLang}: "${sourceText}"`,
-        config: {
-          systemInstruction: "You are a professional translation API. Your only task is to translate the given text accurately. Do not add any extra text, explanations, or quotation marks. Return only the translated string."
-        }
-      });
-      const translatedText = response.text.trim();
+      const translatedText = (await aiGenerateText(
+        `Translate this text from ${sourceLang} to ${targetLang}: "${sourceText}"`,
+        "You are a professional translation API. Your only task is to translate the given text accurately. Do not add any extra text, explanations, or quotation marks. Return only the translated string."
+      )).trim();
       this.updateTranslation(this.selectedProject.id, termId, targetLangCode, translatedText);
     } catch (error) {
       console.error("Error generating translation:", error);
@@ -984,17 +1008,13 @@ class ProjectStore {
     if (!newLangObject) return;
     const newLanguages = [...this.selectedProject.languages, newLangObject];
     await this.updateProjectLanguages(newLanguages);
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    const operation = async (term) => {
+        const operation = async (term) => {
       const sourceText = term.translations[sourceLangCode];
       if (!sourceText) return null;
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `Translate the following text from ${sourceLang} to ${targetLang}. Return only the translated string, without any extra formatting or quotation marks.
+      const text = await aiGenerateText(`Translate the following text from ${sourceLang} to ${targetLang}. Return only the translated string, without any extra formatting or quotation marks.
 
-Text: "${sourceText}"`
-      });
-      return { termId: term.id, newTranslation: response.text.trim() };
+Text: "${sourceText}"`);
+      return { termId: term.id, newTranslation: text.trim() };
     };
     await this.runAiBatchOperation(operation, targetLangCode);
   }
@@ -1004,20 +1024,16 @@ Text: "${sourceText}"`
     const sourceLang = AVAILABLE_LANGUAGES.find((l) => l.code === sourceLangCode)?.name;
     const targetLang = AVAILABLE_LANGUAGES.find((l) => l.code === targetLangCode)?.name;
     if (!sourceLang || !targetLang) return;
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    const operation = async (term) => {
+        const operation = async (term) => {
       const sourceText = term.translations[sourceLangCode];
       const existingTranslation = term.translations[targetLangCode];
       if (!sourceText || !existingTranslation) return null;
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `You are a professional proofreader. Review and correct the following ${targetLang} translation for the source text in ${sourceLang}. Return only the corrected translation. If the translation is already perfect, return it unchanged.
+      const text = await aiGenerateText(`You are a professional proofreader. Review and correct the following ${targetLang} translation for the source text in ${sourceLang}. Return only the corrected translation. If the translation is already perfect, return it unchanged.
 
 Source Text (${sourceLang}): "${sourceText}"
 
-Existing Translation (${targetLang}): "${existingTranslation}"`
-      });
-      return { termId: term.id, newTranslation: response.text.trim() };
+Existing Translation (${targetLang}): "${existingTranslation}"`);
+      return { termId: term.id, newTranslation: text.trim() };
     };
     await this.runAiBatchOperation(operation, targetLangCode);
   }
@@ -1025,17 +1041,13 @@ Existing Translation (${targetLang}): "${existingTranslation}"`
     if (!this.selectedProject || !this.currentBranch) return;
     const targetLang = AVAILABLE_LANGUAGES.find((l) => l.code === targetLangCode)?.name;
     if (!targetLang) return;
-    const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
-    const operation = async (term) => {
+        const operation = async (term) => {
       const existingTranslation = term.translations[targetLangCode];
       if (!existingTranslation) return null;
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: `Rewrite the following ${targetLang} text to have a more "${tone}" tone. Return only the rewritten string.
+      const text = await aiGenerateText(`Rewrite the following ${targetLang} text to have a more "${tone}" tone. Return only the rewritten string.
 
-Text: "${existingTranslation}"`
-      });
-      return { termId: term.id, newTranslation: response.text.trim() };
+Text: "${existingTranslation}"`);
+      return { termId: term.id, newTranslation: text.trim() };
     };
     await this.runAiBatchOperation(operation, targetLangCode);
   }

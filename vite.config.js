@@ -18,6 +18,10 @@ export default defineConfig(({ mode }) => {
       'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'process.env.API_BASE_URL': JSON.stringify(env.API_BASE_URL || (env.REACT_APP_IS_PROD === 'true' ? 'https://localizationpro-api.tnl.one/api/v1' : 'http://localhost:3001/api/v1')),
+      // AI gateway custom (OpenAI-compatible): se AI_BASE_URL e' vuota si usa Google GenAI con GEMINI_API_KEY
+      'process.env.AI_BASE_URL': JSON.stringify(env.AI_BASE_URL || ''),
+      'process.env.AI_API_KEY': JSON.stringify(env.AI_API_KEY || ''),
+      'process.env.AI_MODEL': JSON.stringify(env.AI_MODEL || ''),
     },
     resolve: {
       alias: {

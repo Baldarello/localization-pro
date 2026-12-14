@@ -24,7 +24,8 @@ npm start          # idem senza nodemon
 npm run db:migrate / db:migrate:status / db:seed:all   # sequelize-cli
 ```
 
-- Env: root `.env` (`GEMINI_API_KEY`, `API_BASE_URL`, `REACT_APP_IS_PROD`, `NOINDEX`) — vedi `.env.example`; backend `.env` — vedi `backend/.env.example`.
+- Env: root `.env` (`GEMINI_API_KEY`, `API_BASE_URL`, `REACT_APP_IS_PROD`, `NOINDEX`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`) — vedi `.env.example`; backend `.env` — vedi `backend/.env.example`.
+- **AI actions**: se `AI_BASE_URL` è impostata (build-time) il frontend chiama un gateway OpenAI-compatible (`/chat/completions`, bearer `AI_API_KEY`, modello `AI_MODEL`); altrimenti usa Google GenAI (`GEMINI_API_KEY`, modello `gemini-2.5-flash`). Helper unico `aiGenerateText` in `stores/ProjectStore.js`.
 - API: prefisso `/api/v1`, Swagger UI su `/api-docs`, spec versionato in `openapi.json` (root).
 
 ## Canoni di codice
