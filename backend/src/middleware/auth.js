@@ -1,70 +1,51 @@
-var __create = Object.create;
-var __defProp = Object.defineProperty;
-var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
-var __getOwnPropNames = Object.getOwnPropertyNames;
-var __getProtoOf = Object.getPrototypeOf;
-var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __export = (target, all) => {
-  for (var name in all)
-    __defProp(target, name, { get: all[name], enumerable: true });
-};
-var __copyProps = (to, from, except, desc) => {
-  if (from && typeof from === "object" || typeof from === "function") {
-    for (let key of __getOwnPropNames(from))
-      if (!__hasOwnProp.call(to, key) && key !== except)
-        __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
-  }
-  return to;
-};
-var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
-  // If the importer is in node compatibility mode or this is not an ESM
-  // file that has been converted to a CommonJS file using a Babel-
-  // compatible transform (i.e. "__esModule" has not been set), then set
-  // "default" to the CommonJS "module.exports" for node compatibility.
-  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
-  mod
-));
-var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
-var auth_exports = {};
-__export(auth_exports, {
-  authenticate: () => authenticate
-});
-module.exports = __toCommonJS(auth_exports);
-var UserDao = __toESM(require("../database/dao/UserDao.js"));
-var ProjectDao = __toESM(require("../database/dao/ProjectDao.js"));
-var import_logger = __toESM(require("../helpers/logger.js"));
-const authenticate = async (req, res, next) => {
-  if (req.isAuthenticated()) {
-    return next();
-  }
+// Auth condivisa: sessione Passport, API key (X-Api-Key-Prefix + Authorization: Bearer) o X-User-ID.
+const UserDao = require("../database/dao/UserDao.js");
+const ProjectDao = require("../database/dao/ProjectDao.js");
+const logger = require("../helpers/logger.js").default;
+
+// Risolve l'utente dalla richiesta. Ritorna { user } (user null se anonimo),
+// { error: 500 } su errore interno, { unauthorized: msg } se credenziali presenti ma non valide.
+const resolveAuthUser = async (req) => {
+  if (req.isAuthenticated()) return { user: req.user };
   const keyPrefix = req.headers["x-api-key-prefix"];
   const authHeader = req.headers["authorization"];
   if (keyPrefix && authHeader && authHeader.startsWith("Bearer ")) {
     const secret = authHeader.substring(7);
     try {
       const user = await ProjectDao.validateAndGetUserFromApiKey(keyPrefix, secret);
-      if (user) {
-        req.user = user;
-        return next();
-      }
+      if (user) return { user };
     } catch (error) {
-      import_logger.default.error("API Key Auth Error:", error);
-      return res.status(500).json({ message: "Internal Server Error" });
+      logger.error("API Key Auth Error:", error);
+      return { error: 500 };
     }
   }
   const userId = req.headers["x-user-id"];
-  if (!userId) {
-    return res.status(401).json({ message: "Unauthorized: No active session or valid API key found." });
-  }
+  if (!userId) return { user: null };
   try {
     const user = await UserDao.getUserById(userId);
-    if (!user) {
-      return res.status(401).json({ message: "Unauthorized: Invalid user ID." });
-    }
-    req.user = user;
-    next();
+    if (!user) return { unauthorized: "Unauthorized: Invalid user ID." };
+    return { user };
   } catch (error) {
-    import_logger.default.error("Authentication error:", error);
-    res.status(500).json({ message: "Internal Server Error" });
+    logger.error("Authentication error:", error);
+    return { error: 500 };
   }
 };
+
+const authenticate = async (req, res, next) => {
+  const { user, error, unauthorized } = await resolveAuthUser(req);
+  if (error) return res.status(500).json({ message: "Internal Server Error" });
+  if (unauthorized) return res.status(401).json({ message: unauthorized });
+  if (!user) return res.status(401).json({ message: "Unauthorized: No active session or valid API key found." });
+  req.user = user;
+  next();
+};
+
+// Come authenticate ma non blocca: req.user resta undefined se anonimo (usato dall'endpoint MCP,
+// che espone solo i tool pubblici agli anonimi).
+const authenticateOptional = async (req, res, next) => {
+  const { user } = await resolveAuthUser(req);
+  if (user) req.user = user;
+  next();
+};
+
+module.exports = { authenticate, authenticateOptional };

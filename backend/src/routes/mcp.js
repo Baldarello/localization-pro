@@ -1,12 +1,14 @@
 // MCP (Model Context Protocol) endpoint: Streamable HTTP stateless su /api/v1/mcp.
 // Auth lato backend riutilizzata: sessione Passport oppure API key (X-Api-Key-Prefix + Authorization: Bearer).
+// Anonimi: solo il tool pubblico "register" (signup via agente); tutti gli altri tool richiedono auth.
 // I branch sono trattabili come ambienti separati: letture/scritture/history accettano il parametro "branch".
 const express = require("express");
 const { McpServer } = require("@modelcontextprotocol/sdk/server/mcp.js");
 const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/server/streamableHttp.js");
 const { z } = require("zod");
 const ProjectDao = require("../database/dao/ProjectDao.js");
-const { authenticate } = require("../middleware/auth.js");
+const UserDao = require("../database/dao/UserDao.js");
+const { authenticateOptional } = require("../middleware/auth.js");
 const logger = require("../helpers/logger.js").default;
 
 const router = express.Router();
@@ -39,6 +41,31 @@ const findBranch = (project, branchName) => {
 
 const createMcpServer = (user) => {
   const server = new McpServer({ name: "tnt-localization-pro", version: "1.0.0" });
+
+  // Utente anonimo: solo tool pubblici (register). Tutto il resto resta irraggiungibile.
+  if (!user) {
+    server.registerTool(
+      "register",
+      {
+        title: "Register",
+        description: "Create a new user account (public, no authentication required). After registering, authenticate via REST POST /api/v1/auth/login (session cookie) or a project API key to unlock all other tools.",
+        inputSchema: {
+          name: z.string().min(1).describe("Full name"),
+          email: z.string().email().describe("Email address"),
+          pass: z.string().min(8).describe("Password (min 8 characters)")
+        }
+      },
+      async ({ name, email, pass }) => {
+        try {
+          const newUser = await UserDao.registerUser(name, email, pass);
+          return toResult({ user: newUser, message: "Registration successful! Log in via /api/v1/auth/login to get a session, or create a project API key." });
+        } catch (e) {
+          return toError(e.message);
+        }
+      }
+    );
+    return server;
+  }
 
   server.registerTool(
     "list_projects",
@@ -340,8 +367,8 @@ const handle = async (req, res) => {
   }
 };
 
-router.post("/mcp", authenticate, handle);
-router.get("/mcp", authenticate, handle);
-router.delete("/mcp", authenticate, handle);
+router.post("/mcp", authenticateOptional, handle);
+router.get("/mcp", authenticateOptional, handle);
+router.delete("/mcp", authenticateOptional, handle);
 
 module.exports = router;

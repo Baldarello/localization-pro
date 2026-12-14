@@ -33,7 +33,11 @@ Returns the list of available locales.
 
 `POST /api/v1/mcp` — [Model Context Protocol](https://modelcontextprotocol.io) over Streamable HTTP (stateless, POST only), same authentication as the REST API (API key headers or session cookie). Protocol: JSON-RPC 2.0 with `Accept: application/json, text/event-stream`.
 
-Available tools:
+Unauthenticated clients get a single public tool:
+
+- `register` — `{ name, email, pass }` create a new account (then log in via `POST /api/v1/auth/login` to get a session cookie, or create a project API key)
+
+Authenticated tools:
 
 - `list_projects` — list all projects the authenticated user is a member of
 - `get_project` — `{ projectId }` full project details (languages, branches, commits, team roles)
