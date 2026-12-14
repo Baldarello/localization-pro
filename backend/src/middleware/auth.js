@@ -19,7 +19,8 @@ const resolveAuthUser = async (req) => {
       return { error: 500 };
     }
   }
-  const userId = req.headers["x-user-id"];
+  // X-User-ID e' una backdoor di sviluppo: la accettiamo solo fuori produzione.
+  const userId = process.env.NODE_ENV === "production" ? undefined : req.headers["x-user-id"];
   if (!userId) return { user: null };
   try {
     const user = await UserDao.getUserById(userId);

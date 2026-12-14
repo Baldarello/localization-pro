@@ -39,6 +39,11 @@ const findBranch = (project, branchName) => {
   return branch;
 };
 
+// I branch protetti non si scrivono/commitano via MCP (come dal frontend).
+const assertBranchWritable = (project, branchName) => {
+  if (findBranch(project, branchName).isProtected) throw new Error(`Branch '${branchName}' is protected.`);
+};
+
 const createMcpServer = (user) => {
   const server = new McpServer({ name: "tnt-localization-pro", version: "1.0.0" });
 
@@ -146,6 +151,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id, locale)) return toError(`Access denied: role '${project.team[user.id].role}' cannot write locale '${locale}'.`);
+        assertBranchWritable(project, branch || project.currentBranchName);
         const result = await ProjectDao.upsertTranslation(projectId, termKey, locale, value, user.id, branch);
         return toResult({ branch: branch || project.currentBranchName, ...result });
       } catch (e) {
@@ -169,6 +175,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot add terms.`);
+        assertBranchWritable(project, branch || project.currentBranchName);
         const term = await ProjectDao.addTerm(projectId, text, user.id, branch);
         return toResult({ branch: branch || project.currentBranchName, term });
       } catch (e) {
@@ -326,6 +333,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot commit.`);
+        assertBranchWritable(project, branch);
         const commit = await ProjectDao.createCommit(projectId, branch, message, user.id);
         return toResult({ id: commit.id, message: commit.message, timestamp: commit.timestamp, termCount: (commit.terms || []).length });
       } catch (e) {
@@ -339,6 +347,10 @@ const createMcpServer = (user) => {
 
 // Transport stateless: una nuova istanza per ogni richiesta POST.
 const handle = async (req, res) => {
+  // Credenziali API key presenti ma non valide -> 401, non richiesta anonima.
+  if (!req.user && (req.headers["x-api-key-prefix"] || req.headers["authorization"])) {
+    return res.status(401).json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Unauthorized: invalid API key." } });
+  }
   if (req.method !== "POST") {
     return res.status(405).json({
       jsonrpc: "2.0",

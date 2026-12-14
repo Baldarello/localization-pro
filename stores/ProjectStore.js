@@ -23,7 +23,8 @@ const aiGenerateText = async (contents, systemInstruction) => {
     const data = await res.json();
     return data.choices?.[0]?.message?.content ?? "";
   }
-    const response = await ai.models.generateContent({
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const response = await ai.models.generateContent({
     model: "gemini-2.5-flash",
     contents,
     ...(systemInstruction ? { config: { systemInstruction } } : {})
