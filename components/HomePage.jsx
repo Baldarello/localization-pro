@@ -430,7 +430,7 @@ const HomePage = () => {
     /* @__PURE__ */ jsx(Box, { sx: { py: { xs: 8, md: 12 } }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "md", children: [
       /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h2", textAlign: "center", sx: { fontWeight: "bold", mb: 4 }, children: faqContent[lang].title }),
       faqContent[lang].items.map((item, i) => /* @__PURE__ */ jsxs(Accordion, { key: i, children: [
-        /* @__PURE__ */ jsx(AccordionSummary, { expandIcon: /* @__PURE__ */ jsx(ExpandMoreIcon, {}) }, /* @__PURE__ */ jsx(Typography, { variant: "h6", component: "h3", sx: { fontWeight: 500 }, children: item.q })),
+        /* @__PURE__ */ jsx(AccordionSummary, { expandIcon: /* @__PURE__ */ jsx(ExpandMoreIcon, {}), children: /* @__PURE__ */ jsx(Typography, { variant: "h6", component: "h3", sx: { fontWeight: 500 }, children: item.q }) }),
         /* @__PURE__ */ jsx(AccordionDetails, { children: /* @__PURE__ */ jsx(Typography, { variant: "body1", color: "text.secondary", children: item.a }) })
       ] }, i))
     ] }) }),
