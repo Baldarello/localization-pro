@@ -311,11 +311,17 @@ echo "Translations downloaded successfully!"
                         ` })
       ] })
     ] }) }),
-    /* @__PURE__ */ jsx(Box, { component: "footer", sx: { py: 4, textAlign: "center", flexShrink: 0, bgcolor: "background.default" }, children: /* @__PURE__ */ jsx(Container, { maxWidth: "lg", children: /* @__PURE__ */ jsxs(Typography, { variant: "body2", color: "text.secondary", children: [
+    /* @__PURE__ */ jsx(Box, { component: "footer", sx: { py: 4, textAlign: "center", flexShrink: 0, bgcolor: "background.default" }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", children: [
+      /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", justifyContent: "center", gap: 3, flexWrap: "wrap", mb: 2 }, children: [
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("home"), children: "Home" }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("privacy"), children: "Privacy" }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("terms"), children: "Terms" })
+      ] }),
+      /* @__PURE__ */ jsxs(Typography, { variant: "body2", color: "text.secondary", children: [
       "\xA9 ",
       (/* @__PURE__ */ new Date()).getFullYear(),
       " TnT. All rights reserved."
-    ] }) }) })
+    ] }) ] }) })
   ] });
 };
 var DocsPage_default = DocsPage;

@@ -107,8 +107,8 @@ const heroContent = {
   }
 };
 const navContent = {
-  en: { docs: "Docs", login: "Login", signup: "Sign Up" },
-  it: { docs: "Docs", login: "Accedi", signup: "Registrati" }
+  en: { docs: "Docs", login: "Login", signup: "Sign Up", privacy: "Privacy", terms: "Terms" },
+  it: { docs: "Docs", login: "Accedi", signup: "Registrati", privacy: "Privacy", terms: "Termini" }
 };
 const faqContent = {
   en: {
@@ -437,6 +437,8 @@ const HomePage = () => {
     /* @__PURE__ */ jsx(Box, { component: "footer", sx: { py: 4, textAlign: "center", borderTop: 1, borderColor: "divider" }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", children: [
       /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", justifyContent: "center", gap: 3, flexWrap: "wrap", mb: 2 }, children: [
         /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("docs"), children: navContent[lang].docs }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("privacy"), children: navContent[lang].privacy }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("terms"), children: navContent[lang].terms }),
         /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", href: "https://github.com/Baldarello/localization-pro", target: "_blank", rel: "noopener noreferrer", children: "GitHub" }),
         /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", href: process.env.API_BASE_URL.replace(/\/api\/v1$/, "") + "/openapi.json", target: "_blank", rel: "noopener noreferrer", children: "OpenAPI" }),
         /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", href: "mailto:mmazzocchetti@tnl.one", children: "Contact" })

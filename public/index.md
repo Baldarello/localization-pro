@@ -64,5 +64,7 @@ The ultimate solution for professional teams, businesses, and enterprises that n
 ## Links
 
 - API & MCP documentation: `/docs` (Markdown version: `/docs.md`)
+- Privacy Policy: `/privacy` (Markdown version: `/privacy.md`)
+- Terms of Service: `/terms` (Markdown version: `/terms.md`)
 - OpenAPI specification: `/api-docs` on the API host (`openapi.json`)
 - Source code: https://github.com/Baldarello/localization-pro

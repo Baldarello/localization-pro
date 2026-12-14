@@ -20,10 +20,14 @@ import ApiKeysManagerDialog from "./components/ApiKeysManagerDialog";
 import GlobalLoader from "./components/GlobalLoader";
 import AiActionsDialog from "./components/AiActionsDialog";
 import DocsPage from "./components/DocsPage";
+import LegalPage from "./components/LegalPage";
+const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms" };
 const DEFAULT_DESCRIPTION = "TnT - Terms and Translations: a powerful localization platform inspired by POEditor. Git-like branching, AI translations, team management and a REST + MCP API for your projects.";
 const VIEW_META = {
   home: { title: "TnT - Terms and Translations", description: DEFAULT_DESCRIPTION, noindex: false },
   docs: { title: "API & MCP Docs - TnT", description: "TnT REST API and MCP endpoint documentation: authentication, translation endpoints, MCP tools for AI agents.", noindex: false },
+  privacy: { title: "Privacy Policy - TnT", description: "How TnT collects, uses and protects your personal data (GDPR): account data, translation content, cookies, security and your rights.", noindex: false },
+  terms: { title: "Terms of Service - TnT", description: "TnT terms of service: account and API keys, acceptable use of the REST and MCP APIs, content ownership, liability and governing law.", noindex: false },
   login: { title: "Login - TnT", noindex: true },
   register: { title: "Sign Up - TnT", noindex: true },
   forgotPassword: { title: "Forgot Password - TnT", noindex: true },
@@ -39,16 +43,18 @@ const App = observer(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const viewParam = urlParams.get("view");
     const token = urlParams.get("token");
-    // Route /docs: supporta sia il path sia il vecchio ?view=docs (redirect a /docs).
-    if (window.location.pathname === "/docs") {
-      uiStore.setView("docs");
+    // Route pubbliche: /, /docs, /privacy, /terms (il vecchio ?view=docs redireziona a /docs).
+    const pathView = PATH_VIEWS[window.location.pathname];
+    if (pathView) {
+      uiStore.setView(pathView);
     } else if (viewParam === "docs") {
       window.history.replaceState({}, document.title, "/docs");
       uiStore.setView("docs");
     }
     const onPopState = () => {
-      if (window.location.pathname === "/docs") uiStore.setView("docs");
-      else if (uiStore.view === "docs" || uiStore.view === "home") uiStore.setView("home");
+      const pv = PATH_VIEWS[window.location.pathname];
+      if (pv) uiStore.setView(pv);
+      else if (["home", "docs", "privacy", "terms"].includes(uiStore.view)) uiStore.setView("home");
     };
     window.addEventListener("popstate", onPopState);
     authStore.checkAuthStatus().then(() => {
@@ -108,6 +114,9 @@ const App = observer(() => {
           return /* @__PURE__ */ jsx(ResetPasswordPage, {});
         case "docs":
           return /* @__PURE__ */ jsx(DocsPage, {});
+        case "privacy":
+        case "terms":
+          return /* @__PURE__ */ jsx(LegalPage, { page: uiStore.view });
         case "home":
         default:
           return /* @__PURE__ */ jsx(HomePage, {});
@@ -115,6 +124,9 @@ const App = observer(() => {
     }
     if (uiStore.view === "docs") {
       return /* @__PURE__ */ jsx(DocsPage, {});
+    }
+    if (uiStore.view === "privacy" || uiStore.view === "terms") {
+      return /* @__PURE__ */ jsx(LegalPage, { page: uiStore.view });
     }
     if (uiStore.view === "profile") {
       return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", height: "100vh", flexDirection: "column" }, children: [
