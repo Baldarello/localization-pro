@@ -103,7 +103,7 @@ export default defineConfig(({ mode, command }) => {
           ? 'User-agent: *\nDisallow: /\n'
           : `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
         const lastmod = new Date().toISOString().slice(0, 10);
-        writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n  <url><loc>${siteUrl}/?view=docs</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n</urlset>\n`);
+        writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n  <url><loc>${siteUrl}/docs</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n</urlset>\n`);
         writeFileSync(path.join(dist, 'llms.txt'), `# TnT - Terms and Translations\n\n> ${description}\n\n## Pages\n\n- [Home](${siteUrl}/index.md): landing page, features, MCP section and plans (Markdown version of ${siteUrl}/)\n- [API & MCP Docs](${siteUrl}/docs.md): REST + MCP API authentication, endpoints and tool list\n\n## API\n\n- OpenAPI spec: ${apiBase.replace(/\/api\/v1$/, '')}/openapi.json (Swagger UI at /api-docs)\n- MCP endpoint for AI agents: POST ${apiBase}/mcp (API key auth, Streamable HTTP; public register tool for agents)\n`);
       }
     }],

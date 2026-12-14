@@ -56,7 +56,7 @@ const DocsPage = () => {
         /* @__PURE__ */ jsx(ApiIcon, { color: "primary", sx: { fontSize: 60, mb: 1 } }),
         /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h1", sx: { fontWeight: "bold" }, children: "API Documentation & Workflows" }),
         /* @__PURE__ */ jsx(Typography, { variant: "h6", color: "text.secondary", sx: { mt: 1 }, children: "Integrate your translations anywhere with our simple and powerful API." }),
-        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", gap: 1, flexWrap: "wrap", justifyContent: "center", mt: 2, mb: 2 }, children: ["authentication", "mcp", "endpoints", "workflows"].map((a) => /* @__PURE__ */ jsx(Chip, { key: a, label: a, component: "a", href: "#" + a, clickable: true, size: "small", variant: "outlined" })) })
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", gap: 1, flexWrap: "wrap", justifyContent: "center", mt: 2, mb: 2 }, children: ["authentication", "mcp", "ci", "endpoints", "workflows"].map((a) => /* @__PURE__ */ jsx(Chip, { key: a, label: a, component: "a", href: "#" + a, clickable: true, size: "small", variant: "outlined" })) })
       ] }),
       /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [
@@ -111,6 +111,82 @@ curl --request GET \\
         /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "Available tools" }),
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexWrap: "wrap", gap: 1 }, children: ["list_projects", "get_project", "get_project_locales", "get_translations", "get_branch_terms", "list_branches", "list_commits", "get_term_history", "set_translation", "add_term", "create_branch", "commit_branch", "register (public)"].map((t) => /* @__PURE__ */ jsx(Chip, { key: t, label: t, size: "small", variant: "outlined", color: t.startsWith("register") ? "secondary" : "default" })) }),
         /* @__PURE__ */ jsx(Typography, { paragraph: true, color: "text.secondary", sx: { mt: 2 }, children: "Every tool accepts a branch parameter, so branches act as separate environments (e.g. main / staging / prod). get_translations reads the latest commit of a branch; get_branch_terms reads the uncommitted working terms; use commit_branch to publish changes." })
+      ] }),
+      /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [
+          /* @__PURE__ */ jsx(TerminalIcon, {}),
+          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", id: "ci", children: "MCP from CI & Scripts" })
+        ] }),
+        /* @__PURE__ */ jsx(Divider, { sx: { mb: 2 } }),
+        /* @__PURE__ */ jsx(Typography, { paragraph: true, children: "The MCP endpoint is stateless: a single POST is enough, no initialize handshake required. Send a JSON-RPC 2.0 tools/call over plain HTTP from any CI system or language. The response is Server-Sent Events: read the data: line and parse the result.content[0].text field." }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "curl" }),
+        /* @__PURE__ */ jsx(CodeBlock, { code: `curl -s -X POST 'https://localizationpro-api.tnl.one/api/v1/mcp' -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H 'X-Api-Key-Prefix: $TNT_KEY_PREFIX' -H "Authorization: Bearer $TNT_API_SECRET" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_translations","arguments":{"projectId":"$TNT_PROJECT_ID","locale":"en","branch":"main"}}}' | sed -n 's/^data: //p' | jq -r '.result.content[0].text'` }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "GitHub Actions" }),
+        /* @__PURE__ */ jsx(CodeBlock, { code: [
+          "# .github/workflows/sync-translations.yml",
+          "name: Sync translations",
+          "on:",
+          "  workflow_dispatch:",
+          "  schedule:",
+          "    - cron: '0 6 * * *'",
+          "jobs:",
+          "  sync:",
+          "    runs-on: ubuntu-latest",
+          "    steps:",
+          "      - name: Fetch translations via MCP",
+          "        env:",
+          "          TNT_KEY_PREFIX: ${{ secrets.TNT_KEY_PREFIX }}",
+          "          TNT_API_SECRET: ${{ secrets.TNT_API_SECRET }}",
+          "          TNT_PROJECT_ID: ${{ vars.TNT_PROJECT_ID }}",
+          "        run: |",
+          '          PAYLOAD=$(jq -n --arg p "$TNT_PROJECT_ID" \'{jsonrpc:"2.0",id:1,method:"tools/call",params:{name:"get_translations",arguments:{projectId:$p,locale:"en",branch:"main"}}}\')',
+          '          curl -s -X POST "https://localizationpro-api.tnl.one/api/v1/mcp" -H "Content-Type: application/json" -H "Accept: application/json, text/event-stream" -H "X-Api-Key-Prefix: $TNT_KEY_PREFIX" -H "Authorization: Bearer $TNT_API_SECRET" -d "$PAYLOAD" | sed -n \'s/^data: //p\' | jq -r \'.result.content[0].text\' > public/locales/en.json'
+        ].join("\n") }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "GitLab CI" }),
+        /* @__PURE__ */ jsx(CodeBlock, { code: `# .gitlab-ci.yml — set TNT_KEY_PREFIX, TNT_API_SECRET, TNT_PROJECT_ID as CI/CD variables
+sync-translations:
+  stage: build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+  script:
+    - mkdir -p public/locales
+    - curl -s -X POST 'https://localizationpro-api.tnl.one/api/v1/mcp' -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H "X-Api-Key-Prefix: $TNT_KEY_PREFIX" -H "Authorization: Bearer $TNT_API_SECRET" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_translations","arguments":{"projectId":"'$TNT_PROJECT_ID'","locale":"en","branch":"main"}}}' | sed -n 's/^data: //p' | jq -r '.result.content[0].text' > public/locales/en.json` }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "Python" }),
+        /* @__PURE__ */ jsx(CodeBlock, { code: `import json, os, urllib.request
+
+req = urllib.request.Request(
+    "https://localizationpro-api.tnl.one/api/v1/mcp",
+    data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_translations",
+                   "arguments": {"projectId": os.environ["TNT_PROJECT_ID"], "locale": "en", "branch": "main"}}}).encode(),
+    headers={"Content-Type": "application/json",
+             "Accept": "application/json, text/event-stream",
+             "X-Api-Key-Prefix": os.environ["TNT_KEY_PREFIX"],
+             "Authorization": "Bearer " + os.environ["TNT_API_SECRET"]},
+)
+with urllib.request.urlopen(req) as r:
+    for line in r.read().decode().splitlines():
+        if line.startswith("data: "):
+            translations = json.loads(json.loads(line[6:])["result"]["content"][0]["text"])
+            print(translations)` }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "Node.js" }),
+        /* @__PURE__ */ jsx(CodeBlock, { code: `const res = await fetch("https://localizationpro-api.tnl.one/api/v1/mcp", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+    "X-Api-Key-Prefix": process.env.TNT_KEY_PREFIX,
+    "Authorization": "Bearer " + process.env.TNT_API_SECRET,
+  },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call",
+    params: { name: "get_translations",
+              arguments: { projectId: process.env.TNT_PROJECT_ID, locale: "en", branch: "main" } } }),
+});
+const sse = await res.text();
+const m = sse.match(/data: (.*)/);
+const translations = JSON.parse(JSON.parse(m[1]).result.content[0].text);` }),
+        /* @__PURE__ */ jsx(Alert, { severity: "info", sx: { mt: 3 }, children: "Write tools (set_translation, add_term, create_branch, commit_branch) work the same way from CI — e.g. to commit translations produced by an agent. Writes on protected branches (main) are rejected; use a feature branch and merge via the UI." })
       ] }),
       /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [

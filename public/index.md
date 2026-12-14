@@ -36,7 +36,7 @@ Configure your MCP client (e.g. `.mcp.json` / `mcp.json`):
 }
 ```
 
-See `/docs.md` for the full tool list and setup steps.
+See `/docs` (Markdown version: `/docs.md`) for the full tool list, CI/language examples and setup steps.
 
 ## Choose Your Plan
 
@@ -63,6 +63,6 @@ The ultimate solution for professional teams, businesses, and enterprises that n
 
 ## Links
 
-- API documentation (Markdown): `/docs.md`
+- API & MCP documentation: `/docs` (Markdown version: `/docs.md`)
 - OpenAPI specification: `/api-docs` on the API host (`openapi.json`)
 - Source code: https://github.com/Baldarello/localization-pro

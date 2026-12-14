@@ -88,6 +88,92 @@ curl -X POST "https://localizationpro-api.tnl.one/api/v1/mcp" \
      -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_translations","arguments":{"projectId":"proj-...","locale":"en"}}}'
 ```
 
+### MCP from CI & scripts
+
+The endpoint is stateless: a single POST is enough, no `initialize` handshake required. Send a JSON-RPC 2.0 `tools/call` over plain HTTP from any CI system or language. The response is Server-Sent Events: read the `data:` line and parse `result.content[0].text`.
+
+curl:
+
+```bash
+curl -s -X POST 'https://localizationpro-api.tnl.one/api/v1/mcp' -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H 'X-Api-Key-Prefix: $TNT_KEY_PREFIX' -H "Authorization: Bearer $TNT_API_SECRET" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_translations","arguments":{"projectId":"$TNT_PROJECT_ID","locale":"en","branch":"main"}}}' | sed -n 's/^data: //p' | jq -r '.result.content[0].text'
+```
+
+GitHub Actions (`.github/workflows/sync-translations.yml`, secrets `TNT_KEY_PREFIX` / `TNT_API_SECRET`, variable `TNT_PROJECT_ID`):
+
+```yaml
+name: Sync translations
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *'
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -s -X POST 'https://localizationpro-api.tnl.one/api/v1/mcp' -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H "X-Api-Key-Prefix: $TNT_KEY_PREFIX" -H "Authorization: Bearer $TNT_API_SECRET" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_translations","arguments":{"projectId":"'$TNT_PROJECT_ID'","locale":"en","branch":"main"}}}' | sed -n 's/^data: //p' | jq -r '.result.content[0].text' > public/locales/en.json
+        env:
+          TNT_KEY_PREFIX: ${{ secrets.TNT_KEY_PREFIX }}
+          TNT_API_SECRET: ${{ secrets.TNT_API_SECRET }}
+          TNT_PROJECT_ID: ${{ vars.TNT_PROJECT_ID }}
+```
+
+GitLab CI (`.gitlab-ci.yml`, CI/CD variables `TNT_KEY_PREFIX` / `TNT_API_SECRET` / `TNT_PROJECT_ID`):
+
+```yaml
+sync-translations:
+  stage: build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - when: manual
+  script:
+    - mkdir -p public/locales
+    - curl -s -X POST 'https://localizationpro-api.tnl.one/api/v1/mcp' -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' -H "X-Api-Key-Prefix: $TNT_KEY_PREFIX" -H "Authorization: Bearer $TNT_API_SECRET" -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_translations","arguments":{"projectId":"'$TNT_PROJECT_ID'","locale":"en","branch":"main"}}}' | sed -n 's/^data: //p' | jq -r '.result.content[0].text' > public/locales/en.json
+```
+
+Python (stdlib only):
+
+```python
+import json, os, urllib.request
+
+req = urllib.request.Request(
+    "https://localizationpro-api.tnl.one/api/v1/mcp",
+    data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+        "params": {"name": "get_translations",
+                   "arguments": {"projectId": os.environ["TNT_PROJECT_ID"], "locale": "en", "branch": "main"}}}).encode(),
+    headers={"Content-Type": "application/json",
+             "Accept": "application/json, text/event-stream",
+             "X-Api-Key-Prefix": os.environ["TNT_KEY_PREFIX"],
+             "Authorization": "Bearer " + os.environ["TNT_API_SECRET"]},
+)
+with urllib.request.urlopen(req) as r:
+    for line in r.read().decode().splitlines():
+        if line.startswith("data: "):
+            translations = json.loads(json.loads(line[6:])["result"]["content"][0]["text"])
+            print(translations)
+```
+
+Node.js (18+, global fetch):
+
+```js
+const res = await fetch("https://localizationpro-api.tnl.one/api/v1/mcp", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Accept": "application/json, text/event-stream",
+    "X-Api-Key-Prefix": process.env.TNT_KEY_PREFIX,
+    "Authorization": "Bearer " + process.env.TNT_API_SECRET,
+  },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call",
+    params: { name: "get_translations",
+              arguments: { projectId: process.env.TNT_PROJECT_ID, locale: "en", branch: "main" } } }),
+});
+const sse = await res.text();
+const m = sse.match(/data: (.*)/);
+const translations = JSON.parse(JSON.parse(m[1]).result.content[0].text);
+```
+
+Write tools (`set_translation`, `add_term`, `create_branch`, `commit_branch`) work the same way from CI — e.g. to commit translations produced by an agent. Writes on protected branches (`main`) are rejected; use a feature branch.
+
 ## Example Workflows
 
 ### Dynamic Loading in a Web App

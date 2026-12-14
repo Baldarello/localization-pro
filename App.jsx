@@ -39,6 +39,18 @@ const App = observer(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const viewParam = urlParams.get("view");
     const token = urlParams.get("token");
+    // Route /docs: supporta sia il path sia il vecchio ?view=docs (redirect a /docs).
+    if (window.location.pathname === "/docs") {
+      uiStore.setView("docs");
+    } else if (viewParam === "docs") {
+      window.history.replaceState({}, document.title, "/docs");
+      uiStore.setView("docs");
+    }
+    const onPopState = () => {
+      if (window.location.pathname === "/docs") uiStore.setView("docs");
+      else if (uiStore.view === "docs" || uiStore.view === "home") uiStore.setView("home");
+    };
+    window.addEventListener("popstate", onPopState);
     authStore.checkAuthStatus().then(() => {
       if (authStore.currentUser) {
         uiStore.fetchNotifications();
@@ -52,6 +64,7 @@ const App = observer(() => {
     });
     return () => {
       uiStore.stopNotificationPolling();
+      window.removeEventListener("popstate", onPopState);
     };
   }, [authStore, uiStore]);
   // SEO SPA: title/description/robots cambiano con la view corrente.

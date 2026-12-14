@@ -54,6 +54,11 @@ class UIStore {
   }
   setView = (view) => {
     this.view = view;
+    // Route vere per le pagine pubbliche: /docs e / (le altre view restano interne).
+    if (view === "home" || view === "docs") {
+      const path = view === "docs" ? "/docs" : "/";
+      if (window.location.pathname !== path) window.history.pushState({}, "", path);
+    }
   };
   setTheme = (theme) => {
     this.theme = theme;
