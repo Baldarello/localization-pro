@@ -29,10 +29,13 @@ const CommitDialog = observer(() => {
   const { uiStore, projectStore } = useStores();
   const { currentBranch, uncommittedChanges, commitChanges, discardChange } = projectStore;
   const [message, setMessage] = useState("");
+  const [isCommitting, setIsCommitting] = useState(false);
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const handleCommit = async () => {
-    if (message.trim()) {
+    if (message.trim() && !isCommitting) {
+      setIsCommitting(true);
       await commitChanges(message.trim());
+      setIsCommitting(false);
       handleClose();
     }
   };
@@ -113,7 +116,7 @@ const CommitDialog = observer(() => {
     ] }),
     /* @__PURE__ */ jsxs(DialogActions, { children: [
       /* @__PURE__ */ jsx(Button, { onClick: handleClose, children: "Cancel" }),
-      /* @__PURE__ */ jsx(Button, { onClick: handleCommit, variant: "contained", disabled: !message.trim() || uncommittedChanges.length === 0, children: "Commit" })
+      /* @__PURE__ */ jsx(Button, { onClick: handleCommit, variant: "contained", disabled: !message.trim() || uncommittedChanges.length === 0 || isCommitting, children: isCommitting ? "Committing..." : "Commit" })
     ] })
   ] });
 });

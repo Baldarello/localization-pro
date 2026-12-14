@@ -25,10 +25,20 @@ const themes = {
     secondary: { main: "#cddc39" }
   }
 };
-const createAppTheme = (mode, themeName) => createTheme({
+// WCAG AA: testo bianco sul colore serve contrasto >= 4.5:1 (L <= 0.1833), altrimenti nero.
+const luminance = (hex) => {
+  const c = hex.replace("#", "");
+  const rgb = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+};
+const withContrastText = (color) => ({ main: color.main, contrastText: luminance(color.main) > 0.179 ? "rgba(0,0,0,0.87)" : "#fff" });
+const createAppTheme = (mode, themeName) => {
+  const t = themes[themeName] || themes.default;
+  return createTheme({
   palette: {
     mode,
-    ...themes[themeName] || themes.default,
+    primary: withContrastText(t.primary),
+    secondary: withContrastText(t.secondary),
     ...mode === "light" ? {
       background: {
         default: "#f5f5f5",
@@ -75,7 +85,8 @@ const createAppTheme = (mode, themeName) => createTheme({
       }
     }
   }
-});
+  });
+};
 export {
   createAppTheme,
   themes

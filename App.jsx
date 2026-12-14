@@ -20,6 +20,17 @@ import ApiKeysManagerDialog from "./components/ApiKeysManagerDialog";
 import GlobalLoader from "./components/GlobalLoader";
 import AiActionsDialog from "./components/AiActionsDialog";
 import DocsPage from "./components/DocsPage";
+const DEFAULT_DESCRIPTION = "TnT - Terms and Translations: a powerful localization platform inspired by POEditor. Git-like branching, AI translations, team management and a REST + MCP API for your projects.";
+const VIEW_META = {
+  home: { title: "TnT - Terms and Translations", description: DEFAULT_DESCRIPTION, noindex: false },
+  docs: { title: "API & MCP Docs - TnT", description: "TnT REST API and MCP endpoint documentation: authentication, translation endpoints, MCP tools for AI agents.", noindex: false },
+  login: { title: "Login - TnT", noindex: true },
+  register: { title: "Sign Up - TnT", noindex: true },
+  forgotPassword: { title: "Forgot Password - TnT", noindex: true },
+  resetPassword: { title: "Reset Password - TnT", noindex: true },
+  app: { title: "Dashboard - TnT", noindex: true },
+  profile: { title: "Profile - TnT", noindex: true }
+};
 const App = observer(() => {
   const { uiStore, authStore, projectStore } = useStores();
   const theme = createAppTheme(uiStore.theme, uiStore.themeName);
@@ -43,10 +54,35 @@ const App = observer(() => {
       uiStore.stopNotificationPolling();
     };
   }, [authStore, uiStore]);
+  // SEO SPA: title/description/robots cambiano con la view corrente.
+  useEffect(() => {
+    const meta = VIEW_META[uiStore.view] || VIEW_META.home;
+    document.title = meta.title;
+    let desc = document.querySelector('meta[name="description"]');
+    if (!desc) {
+      desc = document.createElement("meta");
+      desc.setAttribute("name", "description");
+      document.head.appendChild(desc);
+    }
+    desc.setAttribute("content", meta.description || DEFAULT_DESCRIPTION);
+    let robots = document.querySelector('meta[name="robots"][data-dynamic]');
+    if (meta.noindex) {
+      if (!robots) {
+        robots = document.createElement("meta");
+        robots.setAttribute("name", "robots");
+        robots.setAttribute("data-dynamic", "1");
+        document.head.appendChild(robots);
+      }
+      robots.setAttribute("content", "noindex, nofollow");
+    } else if (robots) {
+      robots.remove();
+    }
+  }, [uiStore.view]);
   const handleCloseAlert = () => {
     uiStore.hideAlert();
   };
   const mainContent = () => {
+    if (!authStore.isAuthCheckComplete) return null;
     if (!authStore.currentUser) {
       switch (uiStore.view) {
         case "login":
@@ -64,6 +100,9 @@ const App = observer(() => {
           return /* @__PURE__ */ jsx(HomePage, {});
       }
     }
+    if (uiStore.view === "docs") {
+      return /* @__PURE__ */ jsx(DocsPage, {});
+    }
     if (uiStore.view === "profile") {
       return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", height: "100vh", flexDirection: "column" }, children: [
         /* @__PURE__ */ jsx(Header, {}),
@@ -72,7 +111,7 @@ const App = observer(() => {
     }
     return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", height: "100vh", flexDirection: "column" }, children: [
       /* @__PURE__ */ jsx(Header, {}),
-      /* @__PURE__ */ jsx(Box, { component: "main", sx: { flexGrow: 1, overflow: "auto", display: "flex", flexDirection: "column" }, children: projectStore.selectedProject ? /* @__PURE__ */ jsx(ProjectDetailView, {}) : /* @__PURE__ */ jsx(ProjectsDashboard, {}) })
+      /* @__PURE__ */ jsx(Box, { component: "main", id: "main", sx: { flexGrow: 1, overflow: "auto", display: "flex", flexDirection: "column" }, children: projectStore.selectedProject ? /* @__PURE__ */ jsx(ProjectDetailView, {}) : /* @__PURE__ */ jsx(ProjectsDashboard, {}) })
     ] });
   };
   return /* @__PURE__ */ jsxs(ThemeProvider, { theme, children: [

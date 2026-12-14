@@ -1,6 +1,6 @@
 import { jsx, jsxs } from "react/jsx-runtime";
-import { useState } from "react";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, SvgIcon, Select, MenuItem, ListItemIcon, ListItemText, Divider, List, ListItem, Chip } from "@mui/material";
+import { useEffect, useState } from "react";
+import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, SvgIcon, Select, MenuItem, ListItemIcon, ListItemText, Divider, List, ListItem, Chip, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import TranslateIcon from "@mui/icons-material/Translate";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import PeopleIcon from "@mui/icons-material/People";
@@ -8,6 +8,8 @@ import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import HistoryIcon from "@mui/icons-material/History";
 import ImportExportIcon from "@mui/icons-material/ImportExport";
 import VpnKeyIcon from "@mui/icons-material/VpnKey";
+import TerminalIcon from "@mui/icons-material/Terminal";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import CallMergeIcon from "@mui/icons-material/CallMerge";
 import CommentIcon from "@mui/icons-material/Comment";
 import CheckIcon from "@mui/icons-material/Check";
@@ -80,16 +82,52 @@ const features = [
       en: "Secure your projects with both traditional email/password login and seamless Google OAuth 2.0 sign-in.",
       it: "Proteggi i tuoi progetti sia con il tradizionale login email/password sia con l'accesso rapido di Google OAuth 2.0."
     }
+  },
+  {
+    icon: TerminalIcon,
+    title: { en: "MCP Server for AI Agents", it: "Server MCP per Agenti AI" },
+    description: {
+      en: "Connect any MCP client (Claude, Cursor, ...) to read and write translations straight from your agent. Branches work as separate environments.",
+      it: "Collega qualsiasi client MCP (Claude, Cursor, ...) per leggere e scrivere traduzioni direttamente dal tuo agente. I branch funzionano come ambienti separati."
+    }
   }
 ];
 const heroContent = {
   en: {
     title: "The Smart Way to Localize Your Projects",
-    subtitle: "A powerful platform inspired by POEditor, designed for developers and translation teams. Streamline your workflow with branching, AI assistance, and robust team management."
+    subtitle: "A powerful platform inspired by POEditor, designed for developers and translation teams. Streamline your workflow with branching, AI assistance, and robust team management.",
+    ctaPrimary: "Get Started for Free",
+    ctaSecondary: "API & MCP Docs"
   },
   it: {
     title: "Il Modo Intelligente per Localizzare i Tuoi Progetti",
-    subtitle: "Una potente piattaforma ispirata a POEditor, pensata per sviluppatori e team di traduzione. Semplifica il tuo flusso di lavoro con branching, assistenza AI e una solida gestione del team."
+    subtitle: "Una potente piattaforma ispirata a POEditor, pensata per sviluppatori e team di traduzione. Semplifica il tuo flusso di lavoro con branching, assistenza AI e una solida gestione del team.",
+    ctaPrimary: "Inizia Gratis",
+    ctaSecondary: "Docs API & MCP"
+  }
+};
+const navContent = {
+  en: { docs: "Docs", login: "Login", signup: "Sign Up" },
+  it: { docs: "Docs", login: "Accedi", signup: "Registrati" }
+};
+const faqContent = {
+  en: {
+    title: "Frequently Asked Questions",
+    items: [
+      { q: "Is TnT free?", a: "Yes. The open-source edition is free forever and self-hostable with unlimited projects, terms and team members. The cloud free plan includes 3 projects with generous limits." },
+      { q: "Can AI agents access my translations?", a: "Yes. TnT exposes an MCP endpoint (POST /api/v1/mcp): agents like Claude or Cursor can read and write translations, browse branches and commit history with a project API key. Agents can even self-register via the public register tool. See the Docs page for setup." },
+      { q: "How do branches work?", a: "Branches are git-like isolated environments per project (e.g. main / staging / prod). Reads and writes accept a branch parameter; changes are published with commits and can be merged back." },
+      { q: "How is the REST API authenticated?", a: "With a project API key: send X-Api-Key-Prefix plus Authorization: Bearer <secret>. The OpenAPI spec is at /openapi.json and Swagger UI at /api-docs." }
+    ]
+  },
+  it: {
+    title: "Domande Frequenti",
+    items: [
+      { q: "TnT e' gratis?", a: "Si. L'edizione open source e' gratuita per sempre e self-hostabile con progetti, termini e membri illimitati. Il piano cloud gratuito include 3 progetti." },
+      { q: "Gli agenti AI possono accedere alle mie traduzioni?", a: "Si. TnT espone un endpoint MCP (POST /api/v1/mcp): agenti come Claude o Cursor possono leggere e scrivere traduzioni, sfogliare branch e cronologia con una API key di progetto. Gli agenti possono anche registrarsi da soli. Vedi la pagina Docs per il setup." },
+      { q: "Come funzionano i branch?", a: "I branch sono ambienti isolati stile Git per progetto (es. main / staging / prod). Letture e scritture accettano un parametro branch; le modifiche si pubblicano con i commit e si possono unire." },
+      { q: "Come si autentica l'API REST?", a: "Con una API key di progetto: invia X-Api-Key-Prefix e Authorization: Bearer <secret>. La spec OpenAPI e' su /openapi.json, Swagger UI su /api-docs." }
+    ]
   }
 };
 const featuresSectionTitle = {
@@ -162,6 +200,41 @@ const supportedLanguages = [
   { code: "en", name: "English" },
   { code: "it", name: "Italiano" }
 ];
+const mcpContent = {
+  en: {
+    title: "Built for AI Agents (MCP)",
+    subtitle: "TnT exposes a Model Context Protocol server: your agents can list projects, read and write translations, browse branches and commit history — authenticated with your project API key.",
+    bullets: [
+      "One endpoint: POST /api/v1/mcp (Streamable HTTP), same API-key auth as the REST API",
+      "Tools: list/get projects, get/set translations, branches as environments, term history, commits",
+      "Agents can even sign up themselves via the public register tool"
+    ],
+    button: "MCP setup docs"
+  },
+  it: {
+    title: "Pensato per gli Agenti AI (MCP)",
+    subtitle: "TnT espone un server Model Context Protocol: i tuoi agenti possono elencare i progetti, leggere e scrivere traduzioni, sfogliare branch e cronologia dei commit — con la stessa API key dell'API REST.",
+    bullets: [
+      "Un endpoint: POST /api/v1/mcp (Streamable HTTP), stessa auth API key della REST",
+      "Tool: lista/dettaglio progetti, lettura/scrittura traduzioni, branch come ambienti, storico, commit",
+      "Gli agenti possono anche registrarsi da soli con il tool pubblico register"
+    ],
+    button: "Docs di setup MCP"
+  }
+};
+const mcpConfigSnippet = [
+  "{",
+  '  "mcpServers": {',
+  '    "tnt": {',
+  '      "url": "https://localizationpro-api.tnl.one/api/v1/mcp",',
+  '      "headers": {',
+  '        "X-Api-Key-Prefix": "tnt_key_...",',
+  '        "Authorization": "Bearer tnt_sec_..."',
+  "      }",
+  "    }",
+  "  }",
+  "}"
+].join("\n");
 const HomePage = () => {
   const { uiStore } = useStores();
   const theme = useTheme();
@@ -169,6 +242,10 @@ const HomePage = () => {
   const handleLangChange = (event) => {
     setLang(event.target.value);
   };
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.title = lang === "it" ? "TnT - Termini e Traduzioni" : "TnT - Terms and Translations";
+  }, [lang]);
   const proPlanContent = pricingContent[lang].cloudPro;
   const mailtoLink = `mailto:${proPlanContent.contactEmail}?subject=${encodeURIComponent(proPlanContent.contactSubject)}&body=${encodeURIComponent(proPlanContent.contactBody)}`;
   return /* @__PURE__ */ jsxs(Box, { sx: { bgcolor: "background.default", color: "text.primary", minHeight: "100vh" }, children: [
@@ -191,6 +268,7 @@ const HomePage = () => {
               sx: {
                 mr: 2,
                 ".MuiOutlinedInput-notchedOutline": { border: "none" },
+                "&.Mui-focused .MuiSelect-select": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2, borderRadius: 1 },
                 "& .MuiSelect-select": {
                   display: "flex",
                   alignItems: "center",
@@ -210,13 +288,14 @@ const HomePage = () => {
             }
           ),
           /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "none", sm: "block" } }, children: [
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: "Docs" }),
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1 }, children: "Login" }),
-            /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: "Sign Up" })
+            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: navContent[lang].docs }),
+            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1 }, children: navContent[lang].login }),
+            /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: navContent[lang].signup })
           ] }),
           /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "block", sm: "none" } }, children: [
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: "Docs" }),
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), children: "Login" })
+            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: navContent[lang].docs }),
+            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), children: navContent[lang].login }),
+            /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", size: "small", onClick: () => uiStore.setView("register"), children: navContent[lang].signup })
           ] })
         ] }) })
       }
@@ -240,18 +319,11 @@ const HomePage = () => {
                 children: heroContent[lang].title
               }
             ),
-            /* @__PURE__ */ jsx(Typography, { variant: "h5", color: "text.secondary", paragraph: true, sx: lang === "it" ? { fontStyle: "italic" } : {}, children: heroContent[lang].subtitle }),
-            /* @__PURE__ */ jsx(
-              Button,
-              {
-                variant: "contained",
-                color: "secondary",
-                size: "large",
-                onClick: () => uiStore.setView("register"),
-                sx: { mt: 2 },
-                children: "Get Started for Free"
-              }
-            )
+            /* @__PURE__ */ jsx(Typography, { variant: "h5", color: "text.secondary", paragraph: true, sx: {}, children: heroContent[lang].subtitle }),
+            /* @__PURE__ */ jsxs(Box, { sx: { mt: 2, display: "flex", gap: 2, justifyContent: "center", flexWrap: "wrap" }, children: [
+              /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", size: "large", onClick: () => uiStore.setView("register"), children: heroContent[lang].ctaPrimary }),
+              /* @__PURE__ */ jsx(Button, { variant: "outlined", color: "primary", size: "large", onClick: () => uiStore.setView("docs"), children: heroContent[lang].ctaSecondary })
+            ] })
           ] })
         }
       ),
@@ -270,16 +342,30 @@ const HomePage = () => {
             children: [
               /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mb: 2 }, children: [
                 /* @__PURE__ */ jsx(SvgIcon, { component: feature.icon, color: "primary", sx: { fontSize: 32, mr: 1.5 } }),
-                /* @__PURE__ */ jsx(Typography, { variant: "h6", component: "h3", sx: { fontWeight: 500, ...lang === "it" && { fontStyle: "italic" } }, children: feature.title[lang] })
+                /* @__PURE__ */ jsx(Typography, { variant: "h6", component: "h3", sx: { fontWeight: 500 }, children: feature.title[lang] })
               ] }),
-              /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", sx: lang === "it" ? { fontStyle: "italic" } : {}, children: feature.description[lang] })
+              /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", sx: {}, children: feature.description[lang] })
             ]
           }
         ) }, index)) })
       ] }) }),
+      /* @__PURE__ */ jsx(Box, { sx: { bgcolor: theme.palette.mode === "dark" ? "grey.900" : "grey.100", py: { xs: 8, md: 12 } }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", children: [
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexWrap: "wrap", alignItems: "center", mx: -2 }, children: [
+          /* @__PURE__ */ jsx(Box, { sx: { width: { xs: "100%", md: "50%" }, p: 2 }, children: [
+            /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h2", sx: { fontWeight: "bold", mb: 2 }, children: mcpContent[lang].title }),
+            /* @__PURE__ */ jsx(Typography, { variant: "h6", color: "text.secondary", paragraph: true, children: mcpContent[lang].subtitle }),
+            /* @__PURE__ */ jsx(List, { dense: true, sx: { mb: 2 }, children: mcpContent[lang].bullets.map((b) => /* @__PURE__ */ jsxs(ListItem, { key: b, disableGutters: true, children: [
+              /* @__PURE__ */ jsx(ListItemIcon, { sx: { minWidth: 32 }, children: /* @__PURE__ */ jsx(TerminalIcon, { color: "primary", fontSize: "small" }) }),
+              /* @__PURE__ */ jsx(ListItemText, { primary: b })
+            ] })) }),
+            /* @__PURE__ */ jsx(Button, { variant: "contained", color: "primary", onClick: () => uiStore.setView("docs"), sx: { mt: 1 }, children: mcpContent[lang].button })
+          ] }),
+          /* @__PURE__ */ jsx(Box, { sx: { width: { xs: "100%", md: "50%" }, p: 2 }, children: /* @__PURE__ */ jsx(Paper, { variant: "outlined", sx: { p: 2, bgcolor: "action.hover" }, children: /* @__PURE__ */ jsx(Box, { component: "pre", sx: { m: 0, fontFamily: "monospace", fontSize: "0.8rem", whiteSpace: "pre-wrap", wordBreak: "break-all" }, children: /* @__PURE__ */ jsx("code", { children: mcpConfigSnippet }) }) }) })
+        ] })
+      ] }) }),
       /* @__PURE__ */ jsx(Box, { sx: { py: { xs: 8, md: 12 } }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", children: [
         /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h2", textAlign: "center", sx: { fontWeight: "bold", mb: 2 }, children: pricingContent[lang].title }),
-        /* @__PURE__ */ jsx(Typography, { variant: "h5", color: "text.secondary", textAlign: "center", paragraph: true, sx: { mb: 8, ...lang === "it" && { fontStyle: "italic" } }, children: pricingContent[lang].subtitle }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", color: "text.secondary", textAlign: "center", paragraph: true, sx: { mb: 8 }, children: pricingContent[lang].subtitle }),
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexWrap: "wrap", mx: -2, alignItems: "stretch", justifyContent: "center" }, children: [
           /* @__PURE__ */ jsx(Box, { sx: { width: { xs: "100%", md: "33.3333%" }, p: 2 }, children: /* @__PURE__ */ jsxs(Paper, { variant: "outlined", sx: { p: { xs: 2, sm: 4 }, height: "100%", display: "flex", flexDirection: "column" }, children: [
             /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { fontWeight: "bold" }, children: pricingContent[lang].openSource.title }),
@@ -341,7 +427,20 @@ const HomePage = () => {
         ] })
       ] }) })
     ] }),
-    /* @__PURE__ */ jsx(Box, { component: "footer", sx: { py: 4, textAlign: "center" }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", children: [
+    /* @__PURE__ */ jsx(Box, { sx: { py: { xs: 8, md: 12 } }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "md", children: [
+      /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h2", textAlign: "center", sx: { fontWeight: "bold", mb: 4 }, children: faqContent[lang].title }),
+      faqContent[lang].items.map((item, i) => /* @__PURE__ */ jsxs(Accordion, { key: i, children: [
+        /* @__PURE__ */ jsx(AccordionSummary, { expandIcon: /* @__PURE__ */ jsx(ExpandMoreIcon, {}) }, /* @__PURE__ */ jsx(Typography, { variant: "h6", component: "h3", sx: { fontWeight: 500 }, children: item.q })),
+        /* @__PURE__ */ jsx(AccordionDetails, { children: /* @__PURE__ */ jsx(Typography, { variant: "body1", color: "text.secondary", children: item.a }) })
+      ] }, i))
+    ] }) }),
+    /* @__PURE__ */ jsx(Box, { component: "footer", sx: { py: 4, textAlign: "center", borderTop: 1, borderColor: "divider" }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", children: [
+      /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", justifyContent: "center", gap: 3, flexWrap: "wrap", mb: 2 }, children: [
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView("docs"), children: navContent[lang].docs }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", href: "https://github.com/Baldarello/localization-pro", target: "_blank", rel: "noopener noreferrer", children: "GitHub" }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", href: process.env.API_BASE_URL.replace(/\/api\/v1$/, "") + "/openapi.json", target: "_blank", rel: "noopener noreferrer", children: "OpenAPI" }),
+        /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", href: "mailto:mmazzocchetti@tnl.one", children: "Contact" })
+      ] }),
       /* @__PURE__ */ jsxs(Typography, { variant: "body2", color: "text.secondary", children: [
         "\xA9 ",
         (/* @__PURE__ */ new Date()).getFullYear(),

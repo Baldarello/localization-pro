@@ -15,6 +15,8 @@ import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CheckIcon from "@mui/icons-material/Check";
+import Brightness4Icon from "@mui/icons-material/Brightness4";
+import ArticleIcon from "@mui/icons-material/Article";
 import { useStores } from "../stores/StoreProvider";
 import BranchSelector from "./BranchSelector";
 import { UserRole } from "../types";
@@ -76,7 +78,8 @@ const Header = observer(() => {
     if (selectedProjectId !== notification.projectId) {
       selectProject(notification.projectId);
     }
-    await switchBranch(notification.branchName);
+    const switched = await switchBranch(notification.branchName);
+    if (switched === false) return;
     selectTerm(notification.termId);
     uiStore.markNotificationsAsRead([notification.id]);
     handleNotificationMenuClose();
@@ -136,7 +139,7 @@ const Header = observer(() => {
     ] }),
     /* @__PURE__ */ jsx(Box, { sx: { flexGrow: 1 } }),
     selectedProject && uiStore.view !== "profile" && /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 0.5 }, children: [
-      uncommittedChangesCount > 0 && canCommit && /* @__PURE__ */ jsx(Tooltip, { title: isCurrentBranchLocked ? "This branch is protected" : "", children: /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsxs(
+      uncommittedChangesCount > 0 && /* @__PURE__ */ jsx(Tooltip, { title: !canCommit ? "You do not have permission to commit" : isCurrentBranchLocked ? "This branch is protected" : "", children: /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsxs(
         Button,
         {
           color: "secondary",
@@ -144,7 +147,7 @@ const Header = observer(() => {
           size: "small",
           startIcon: isMobile ? null : /* @__PURE__ */ jsx(SaveIcon, {}),
           onClick: uiStore.openCommitDialog,
-          disabled: isCurrentBranchLocked,
+          disabled: isCurrentBranchLocked || !canCommit,
           sx: { color: "common.white", mr: 1, ...isMobile && { minWidth: "auto", px: 1 } },
           children: [
             isMobile ? /* @__PURE__ */ jsx(SaveIcon, {}) : "Commit",
@@ -271,6 +274,7 @@ const Header = observer(() => {
           }
         ) }) })
       ] }),
+      /* @__PURE__ */ jsx(Tooltip, { title: uiStore.theme === "light" ? "Dark mode" : "Light mode", children: /* @__PURE__ */ jsx(IconButton, { color: "inherit", onClick: () => uiStore.toggleTheme(), sx: { width: 40, height: 40 }, children: /* @__PURE__ */ jsx(Brightness4Icon, {}) }) }),
       !isMobile && /* @__PURE__ */ jsx(Tooltip, { title: "Notifications", children: /* @__PURE__ */ jsx(IconButton, { color: "inherit", onClick: (e) => handleNotificationMenuOpen(e.currentTarget), sx: { width: 40, height: 40 }, children: uiStore.isFetchingNotifications ? /* @__PURE__ */ jsx(CircularProgress, { size: 24, color: "inherit" }) : /* @__PURE__ */ jsx(Badge, { badgeContent: uiStore.unreadNotificationCount, color: "error", children: /* @__PURE__ */ jsx(NotificationsIcon, {}) }) }) }),
       /* @__PURE__ */ jsxs(
         Menu,
@@ -317,6 +321,10 @@ const Header = observer(() => {
           sx: { mt: 1 },
           children: [
             /* @__PURE__ */ jsx(MenuItem, { onClick: handleProfile, children: "Profile" }),
+            /* @__PURE__ */ jsxs(MenuItem, { onClick: () => { handleClose(); uiStore.setView("docs"); }, children: [
+              /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(ArticleIcon, { fontSize: "small" }) }),
+              /* @__PURE__ */ jsx(ListItemText, { primary: "API & MCP Docs" })
+            ] }),
             /* @__PURE__ */ jsx(MenuItem, { onClick: handleLogout, children: "Logout" })
           ]
         }

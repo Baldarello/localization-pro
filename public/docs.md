@@ -33,9 +33,34 @@ Returns the list of available locales.
 
 `POST /api/v1/mcp` — [Model Context Protocol](https://modelcontextprotocol.io) over Streamable HTTP (stateless, POST only), same authentication as the REST API (API key headers or session cookie). Protocol: JSON-RPC 2.0 with `Accept: application/json, text/event-stream`.
 
-Unauthenticated clients get a single public tool:
+### Setup
 
-- `register` — `{ name, email, pass }` create a new account (then log in via `POST /api/v1/auth/login` to get a session cookie, or create a project API key)
+1. Create an API key in your project settings ("API Keys") — the response shows `keyPrefix` and `secret` once.
+2. Add the server to your MCP client config (e.g. `.mcp.json` / `mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "tnt": {
+      "url": "https://localizationpro-api.tnl.one/api/v1/mcp",
+      "headers": {
+        "X-Api-Key-Prefix": "tnt_key_...",
+        "Authorization": "Bearer tnt_sec_..."
+      }
+    }
+  }
+}
+```
+
+3. Call the tools. Agents without an account can self-register via the public `register` tool, then log in via `POST /api/v1/auth/login` (session cookie, reusable on the MCP endpoint).
+
+### Tools
+
+Every tool accepts a `branch` parameter — branches act as separate environments (e.g. `main` / `staging` / `prod`). `get_translations` reads the latest commit of a branch; `get_branch_terms` reads uncommitted working terms; use `commit_branch` to publish changes.
+
+Public (no auth):
+
+- `register` — `{ name, email, pass }` create a new account
 
 Authenticated tools:
 
@@ -43,6 +68,14 @@ Authenticated tools:
 - `get_project` — `{ projectId }` full project details (languages, branches, commits, team roles)
 - `get_project_locales` — `{ projectId }` configured language locales
 - `get_translations` — `{ projectId, locale, branch? }` key→translation map for a locale (latest commit of the branch)
+- `get_branch_terms` — `{ projectId, branch }` uncommitted working terms of a branch
+- `list_branches` — `{ projectId }` branches with protection flag and commit count
+- `list_commits` — `{ projectId, branch }` commit history (newest first)
+- `get_term_history` — `{ projectId, termKey, branch, locale? }` value of a term at each commit + current working value
+- `set_translation` — `{ projectId, termKey, locale, value, branch? }` create/update a translation (write)
+- `add_term` — `{ projectId, text, branch? }` add a new term key (write)
+- `create_branch` — `{ projectId, name, from? }` new branch copied from a source (write)
+- `commit_branch` — `{ projectId, branch, message }` snapshot working terms into a commit (write)
 
 Example:
 

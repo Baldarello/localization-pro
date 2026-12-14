@@ -6,7 +6,7 @@ import { defineConfig, loadEnv } from 'vite';
 // FIX: `__dirname` is not available in ES modules. This line defines it for the current module.
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, '.', '');
   // NOINDEX=true (build-time, es. staging): il sito non deve essere indicizzato dai motori di ricerca.
   const noindex = env.NOINDEX === 'true';
@@ -31,14 +31,30 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, '.'),
       }
     },
+    build: {
+      chunkSizeWarningLimit: 700,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            vendor: ['react', 'react-dom', 'mobx', 'mobx-react-lite'],
+            mui: ['@mui/material', '@mui/icons-material', '@emotion/react', '@emotion/styled'],
+            grid: ['@mui/x-data-grid'],
+          },
+        },
+      },
+    },
     plugins: [{
       name: 'seo-markdown-agents',
       transformIndexHtml: {
         order: 'post',
-        handler: () => {
+        handler: (html, ctx) => {
+          // In build l'importmap di dev (AI Studio CDN) non serve al bundle Vite: lo rimuoviamo.
+          const cleanHtml = command === 'build' ? html.replace(/<script type="importmap">[\s\S]*?<\/script>/, '') : html;
           const tags = [
             { tag: 'meta', attrs: { name: 'description', content: description }, injectTo: 'head' },
             { tag: 'link', attrs: { rel: 'canonical', href: `${siteUrl}/` }, injectTo: 'head' },
+            { tag: 'link', attrs: { rel: 'alternate', hreflang: 'en', href: `${siteUrl}/` }, injectTo: 'head' },
+            { tag: 'link', attrs: { rel: 'alternate', hreflang: 'x-default', href: `${siteUrl}/` }, injectTo: 'head' },
             // Markdown for Agents: annuncia la versione markdown della pagina
             { tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', href: `${siteUrl}/index.md`, title: 'Markdown version' }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:type', content: 'website' }, injectTo: 'head' },
@@ -46,9 +62,15 @@ export default defineConfig(({ mode }) => {
             { tag: 'meta', attrs: { property: 'og:title', content: 'TnT - Terms and Translations' }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:description', content: description }, injectTo: 'head' },
             { tag: 'meta', attrs: { property: 'og:url', content: `${siteUrl}/` }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:locale', content: 'en_US' }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:image', content: `${siteUrl}/og-image.png` }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:image:height', content: '630' }, injectTo: 'head' },
+            { tag: 'meta', attrs: { property: 'og:image:alt', content: 'TnT - Terms and Translations' }, injectTo: 'head' },
             { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' }, injectTo: 'head' },
             { tag: 'meta', attrs: { name: 'twitter:title', content: 'TnT - Terms and Translations' }, injectTo: 'head' },
             { tag: 'meta', attrs: { name: 'twitter:description', content: description }, injectTo: 'head' },
+            { tag: 'meta', attrs: { name: 'twitter:image', content: `${siteUrl}/og-image.png` }, injectTo: 'head' },
             { tag: 'script', attrs: { type: 'application/ld+json' }, injectTo: 'head', children: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'SoftwareApplication',
@@ -57,11 +79,22 @@ export default defineConfig(({ mode }) => {
               operatingSystem: 'Web',
               description,
               url: `${siteUrl}/`,
+              screenshot: `${siteUrl}/og-image.png`,
               offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+            }) },
+            { tag: 'script', attrs: { type: 'application/ld+json' }, injectTo: 'head', children: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: [
+                { q: 'Is TnT free?', a: 'Yes. The open-source edition is free forever and self-hostable with unlimited projects, terms and team members. The cloud free plan includes 3 projects.' },
+                { q: 'Can AI agents access my translations?', a: 'Yes. TnT exposes an MCP endpoint (POST /api/v1/mcp) so agents like Claude or Cursor can read and write translations, browse branches and commit history using a project API key. Agents can also self-register via the public register tool.' },
+                { q: 'How do branches work?', a: 'Branches are git-like isolated environments per project (e.g. main/staging/prod). Every read/write accepts a branch parameter; changes are published with commits.' },
+                { q: 'How is the REST API authenticated?', a: 'With a project API key sent as X-Api-Key-Prefix plus Authorization: Bearer <secret>. OpenAPI spec at /openapi.json, Swagger UI at /api-docs.' },
+              ].map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
             }) },
           ];
           if (noindex) tags.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex, nofollow' }, injectTo: 'head' });
-          return { tags };
+          return { html: cleanHtml, tags };
         },
       },
       closeBundle() {
@@ -69,8 +102,9 @@ export default defineConfig(({ mode }) => {
         writeFileSync(path.join(dist, 'robots.txt'), noindex
           ? 'User-agent: *\nDisallow: /\n'
           : `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
-        writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc></url>\n</urlset>\n`);
-        writeFileSync(path.join(dist, 'llms.txt'), `# TnT - Terms and Translations\n\n> ${description}\n\n## Pages\n\n- [Home](${siteUrl}/index.md): landing page, features and plans (Markdown version of ${siteUrl}/)\n- [API Docs](${siteUrl}/docs.md): REST + MCP API authentication and translation-fetch endpoints\n\n## API\n\n- OpenAPI spec: ${apiBase.replace(/\/api\/v1$/, '')}/openapi.json (Swagger UI at /api-docs)\n- MCP endpoint for AI agents: POST ${apiBase}/mcp (API key auth, Streamable HTTP)\n`);
+        const lastmod = new Date().toISOString().slice(0, 10);
+        writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n  <url><loc>${siteUrl}/?view=docs</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n</urlset>\n`);
+        writeFileSync(path.join(dist, 'llms.txt'), `# TnT - Terms and Translations\n\n> ${description}\n\n## Pages\n\n- [Home](${siteUrl}/index.md): landing page, features, MCP section and plans (Markdown version of ${siteUrl}/)\n- [API & MCP Docs](${siteUrl}/docs.md): REST + MCP API authentication, endpoints and tool list\n\n## API\n\n- OpenAPI spec: ${apiBase.replace(/\/api\/v1$/, '')}/openapi.json (Swagger UI at /api-docs)\n- MCP endpoint for AI agents: POST ${apiBase}/mcp (API key auth, Streamable HTTP; public register tool for agents)\n`);
       }
     }],
   };

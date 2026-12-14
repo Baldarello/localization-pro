@@ -3,7 +3,12 @@ const PRECACHE_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/vite.svg'
+  '/icon.svg',
+  '/index.md',
+  '/docs.md',
+  '/llms.txt',
+  '/robots.txt',
+  '/sitemap.xml'
 ];
 
 self.addEventListener('install', (event) => {

@@ -8,6 +8,7 @@ import ApiIcon from "@mui/icons-material/Api";
 import CodeIcon from "@mui/icons-material/Code";
 import DnsIcon from "@mui/icons-material/Dns";
 import VpnKeyIcon from "@mui/icons-material/VpnKey";
+import TerminalIcon from "@mui/icons-material/Terminal";
 import { useStores } from "../stores/StoreProvider";
 const CodeBlock = ({ code }) => {
   const [copied, setCopied] = useState(false);
@@ -17,8 +18,8 @@ const CodeBlock = ({ code }) => {
     setTimeout(() => setCopied(false), 2e3);
   };
   return /* @__PURE__ */ jsxs(Paper, { variant: "outlined", sx: { mt: 2, bgcolor: "action.hover", position: "relative" }, children: [
-    /* @__PURE__ */ jsx(Tooltip, { title: copied ? "Copied!" : "Copy code", children: /* @__PURE__ */ jsx(IconButton, { onClick: handleCopy, sx: { position: "absolute", top: 4, right: 4, zIndex: 1, color: "text.secondary" }, children: copied ? /* @__PURE__ */ jsx(CheckIcon, { fontSize: "small", color: "success" }) : /* @__PURE__ */ jsx(ContentCopyIcon, { fontSize: "small" }) }) }),
-    /* @__PURE__ */ jsx(Box, { component: "pre", sx: { m: 0, p: 2, whiteSpace: "pre-wrap", wordBreak: "break-all", fontFamily: "monospace", fontSize: "0.875rem" }, children: /* @__PURE__ */ jsx("code", { children: code.trim() }) })
+    /* @__PURE__ */ jsx(Tooltip, { title: copied ? "Copied!" : "Copy code", children: /* @__PURE__ */ jsx(IconButton, { onClick: handleCopy, "aria-label": copied ? "Copied!" : "Copy code", sx: { position: "absolute", top: 4, right: 4, zIndex: 1, color: "text.secondary" }, children: copied ? /* @__PURE__ */ jsx(CheckIcon, { fontSize: "small", color: "success" }) : /* @__PURE__ */ jsx(ContentCopyIcon, { fontSize: "small" }) }) }),
+    /* @__PURE__ */ jsx(Box, { component: "pre", tabIndex: 0, "aria-label": "Code block", sx: { m: 0, p: 2, pr: 6, whiteSpace: "pre-wrap", wordBreak: "break-all", fontFamily: "monospace", fontSize: "0.875rem" }, children: /* @__PURE__ */ jsx("code", { children: code.trim() }) })
   ] });
 };
 const DocsPage = () => {
@@ -35,7 +36,7 @@ const DocsPage = () => {
           /* @__PURE__ */ jsxs(
             Box,
             {
-              onClick: () => uiStore.setView("home"),
+              component: "a", href: "/", onClick: (e) => { e.preventDefault(); uiStore.setView("home"); },
               sx: { display: "flex", alignItems: "center", cursor: "pointer", textDecoration: "none", color: "inherit" },
               children: [
                 /* @__PURE__ */ jsx(TranslateIcon, { sx: { mr: 2, color: "primary.main" } }),
@@ -50,16 +51,17 @@ const DocsPage = () => {
         ] }) })
       }
     ),
-    /* @__PURE__ */ jsx(Box, { component: "main", sx: { flexGrow: 1 }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", sx: { py: { xs: 3, md: 5 } }, children: [
+    /* @__PURE__ */ jsx(Box, { component: "main", id: "main", sx: { flexGrow: 1 }, children: /* @__PURE__ */ jsxs(Container, { maxWidth: "lg", sx: { py: { xs: 3, md: 5 } }, children: [
       /* @__PURE__ */ jsxs(Box, { sx: { mb: 4, textAlign: "center" }, children: [
         /* @__PURE__ */ jsx(ApiIcon, { color: "primary", sx: { fontSize: 60, mb: 1 } }),
         /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h1", sx: { fontWeight: "bold" }, children: "API Documentation & Workflows" }),
-        /* @__PURE__ */ jsx(Typography, { variant: "h6", color: "text.secondary", sx: { mt: 1 }, children: "Integrate your translations anywhere with our simple and powerful API." })
+        /* @__PURE__ */ jsx(Typography, { variant: "h6", color: "text.secondary", sx: { mt: 1 }, children: "Integrate your translations anywhere with our simple and powerful API." }),
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", gap: 1, flexWrap: "wrap", justifyContent: "center", mt: 2, mb: 2 }, children: ["authentication", "mcp", "endpoints", "workflows"].map((a) => /* @__PURE__ */ jsx(Chip, { key: a, label: a, component: "a", href: "#" + a, clickable: true, size: "small", variant: "outlined" })) })
       ] }),
       /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [
           /* @__PURE__ */ jsx(VpnKeyIcon, {}),
-          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", children: "Authentication" })
+          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", id: "authentication", children: "Authentication" })
         ] }),
         /* @__PURE__ */ jsx(Divider, { sx: { mb: 2 } }),
         /* @__PURE__ */ jsx(Typography, { paragraph: true, children: `All API requests must be authenticated using an API key. You can generate keys within a project's settings under "API Keys". Each request must include two headers:` }),
@@ -87,8 +89,33 @@ curl --request GET \\
       ] }),
       /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [
+          /* @__PURE__ */ jsx(TerminalIcon, {}),
+          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", id: "mcp", children: "MCP Server (AI Agents)" })
+        ] }),
+        /* @__PURE__ */ jsx(Divider, { sx: { mb: 2 } }),
+        /* @__PURE__ */ jsx(Typography, { paragraph: true, children: "TnT exposes a Model Context Protocol endpoint at POST /api/v1/mcp (Streamable HTTP, stateless). Connect any MCP client (Claude Desktop, Cursor, ...) and your agents can list projects, read and write translations, browse branches and commit history. Authentication is the same API key as the REST API (or a session cookie from /api/v1/auth/login)." }),
+        /* @__PURE__ */ jsx(Typography, { paragraph: true, color: "text.secondary", children: "Setup: 1) Create an API key in your project settings (\"API Keys\"). 2) Add the server below to your MCP client config (e.g. .mcp.json / mcp.json). 3) Call the tools. Agents without an account can self-register via the public register tool, then log in via POST /api/v1/auth/login." }),
+        /* @__PURE__ */ jsx(CodeBlock, { code: [
+          "{",
+          '  "mcpServers": {',
+          '    "tnt": {',
+          '      "url": "https://localizationpro-api.tnl.one/api/v1/mcp",',
+          '      "headers": {',
+          '        "X-Api-Key-Prefix": "YOUR_API_KEY_PREFIX",',
+          '        "Authorization": "Bearer YOUR_API_SECRET"',
+          "      }",
+          "    }",
+          "  }",
+          "}"
+        ].join("\n") }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: "Available tools" }),
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexWrap: "wrap", gap: 1 }, children: ["list_projects", "get_project", "get_project_locales", "get_translations", "get_branch_terms", "list_branches", "list_commits", "get_term_history", "set_translation", "add_term", "create_branch", "commit_branch", "register (public)"].map((t) => /* @__PURE__ */ jsx(Chip, { key: t, label: t, size: "small", variant: "outlined", color: t.startsWith("register") ? "secondary" : "default" })) }),
+        /* @__PURE__ */ jsx(Typography, { paragraph: true, color: "text.secondary", sx: { mt: 2 }, children: "Every tool accepts a branch parameter, so branches act as separate environments (e.g. main / staging / prod). get_translations reads the latest commit of a branch; get_branch_terms reads the uncommitted working terms; use commit_branch to publish changes." })
+      ] }),
+      /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [
           /* @__PURE__ */ jsx(DnsIcon, {}),
-          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", children: "Core Endpoints" })
+          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", id: "endpoints", children: "Core Endpoints" })
         ] }),
         /* @__PURE__ */ jsx(Divider, { sx: { mb: 2 } }),
         /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3 }, children: "Check for Updates" }),
@@ -146,7 +173,7 @@ async function fetchTranslations() {
       /* @__PURE__ */ jsxs(Paper, { sx: { p: { xs: 2, md: 4 }, my: 4 }, children: [
         /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1.5, mb: 2 }, children: [
           /* @__PURE__ */ jsx(CodeIcon, {}),
-          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", children: "Example Workflows" })
+          /* @__PURE__ */ jsx(Typography, { variant: "h4", component: "h2", id: "workflows", children: "Example Workflows" })
         ] }),
         /* @__PURE__ */ jsx(Divider, { sx: { mb: 2 } }),
         /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3 }, children: "Dynamic Loading in a Web App" }),

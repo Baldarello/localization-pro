@@ -14,6 +14,29 @@ A powerful platform inspired by POEditor, designed for developers and translatio
 - **Real-time Collaboration** — Discuss translations directly on a term using comments, with @mentions to notify specific team members.
 - **Import & Export** — Easily move your data in and out. Supports JSON for single-language files and CSV for bulk translations.
 - **Secure Authentication** — Secure your projects with both traditional email/password login and seamless Google OAuth 2.0 sign-in.
+- **MCP Server for AI Agents** — Connect any MCP client (Claude, Cursor, ...) to read and write translations straight from your agent. Branches work as separate environments.
+
+## Built for AI Agents (MCP)
+
+TnT exposes a [Model Context Protocol](https://modelcontextprotocol.io) endpoint at `POST /api/v1/mcp` (Streamable HTTP). Agents can list projects, read and write translations, browse branches and commit history — authenticated with the same project API key as the REST API. Agents without an account can self-register via the public `register` tool.
+
+Configure your MCP client (e.g. `.mcp.json` / `mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "tnt": {
+      "url": "https://localizationpro-api.tnl.one/api/v1/mcp",
+      "headers": {
+        "X-Api-Key-Prefix": "tnt_key_...",
+        "Authorization": "Bearer tnt_sec_..."
+      }
+    }
+  }
+}
+```
+
+See `/docs.md` for the full tool list and setup steps.
 
 ## Choose Your Plan
 

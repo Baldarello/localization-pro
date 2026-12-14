@@ -30,9 +30,10 @@ const LanguageSelector = observer(({ asMenuItem = false, onMenuAction }) => {
     if (!lang) return;
     let newLanguages;
     if (isSelected(lang.code)) {
-      if (projectLanguages.length === 1) {
+      if (projectLanguages.length === 1 || lang.code === defaultLanguageCode) {
         return;
       }
+      if (!window.confirm(`Remove ${lang.name}? Its translations in this project will be lost.`)) return;
       newLanguages = projectLanguages.filter((l) => l.code !== lang.code);
     } else {
       newLanguages = [...projectLanguages, lang];

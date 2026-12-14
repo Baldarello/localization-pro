@@ -154,9 +154,9 @@ class ApiClient {
   async getProjects() {
     return await this.apiFetch("/projects");
   }
-  async getProjectById(projectId) {
+  async getProjectById(projectId, noLoader = false) {
     try {
-      return await this.apiFetch(`/projects/${projectId}`);
+      return await this.apiFetch(`/projects/${projectId}`, {}, noLoader);
     } catch (error) {
       console.error(`API call to /projects/${projectId} failed:`, error);
       return null;

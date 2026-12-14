@@ -53,7 +53,7 @@ const ImportExportDialog = observer(() => {
   const [importFile, setImportFile] = useState(null);
   const [importLang, setImportLang] = useState("");
   const [createMissing, setCreateMissing] = useState(true);
-  const [overwriteExisting, setOverwriteExisting] = useState(true);
+  const [overwriteExisting, setOverwriteExisting] = useState(false);
   const handleClose = () => {
     setTabIndex(0);
     setExportFormat("json");

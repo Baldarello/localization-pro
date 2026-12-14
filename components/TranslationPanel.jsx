@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { observer } from "mobx-react-lite";
 import { Box, Typography, TextField, IconButton, InputAdornment, CircularProgress, Button, useMediaQuery, Divider, Alert } from "@mui/material";
 import LockIcon from "@mui/icons-material/Lock";
+import CheckIcon from "@mui/icons-material/Check";
 import StarIcon from "@mui/icons-material/Star";
 import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -28,6 +29,7 @@ const TranslationPanel = observer(() => {
   const [editedKeyText, setEditedKeyText] = useState("");
   const [editedContext, setEditedContext] = useState("");
   const [localTranslations, setLocalTranslations] = useState({});
+  const [savingLangs, setSavingLangs] = useState({});
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   useEffect(() => {
     if (term) {
@@ -66,7 +68,11 @@ const TranslationPanel = observer(() => {
     const localValue = localTranslations[langCode] || "";
     const originalValue = term.translations[langCode] || "";
     if (localValue !== originalValue) {
-      updateTranslation(project.id, term.id, langCode, localValue);
+      setSavingLangs((prev) => ({ ...prev, [langCode]: "saving" }));
+      Promise.resolve(updateTranslation(project.id, term.id, langCode, localValue)).finally(() => {
+        setSavingLangs((prev) => ({ ...prev, [langCode]: "saved" }));
+        setTimeout(() => setSavingLangs((prev) => { const next = { ...prev }; delete next[langCode]; return next; }), 2000);
+      });
     }
   };
   return /* @__PURE__ */ jsxs(Box, { sx: { flexGrow: 1, overflowY: "auto", p: { xs: 2, sm: 3 }, height: "100%" }, children: [
@@ -130,7 +136,9 @@ const TranslationPanel = observer(() => {
           /* @__PURE__ */ jsx(Box, { component: "span", className: `flag-icon flag-icon-${getFlagCode(lang.code)}`, sx: { mr: 1 } }),
           lang.name,
           isDefault && /* @__PURE__ */ jsx(StarIcon, { sx: { ml: 1, color: "warning.main", fontSize: 16 } }),
-          (!canEdit || isCurrentBranchLocked) && /* @__PURE__ */ jsx(LockIcon, { sx: { ml: 1, color: "text.disabled", fontSize: 16 } })
+          (!canEdit || isCurrentBranchLocked) && /* @__PURE__ */ jsx(LockIcon, { sx: { ml: 1, color: "text.disabled", fontSize: 16 } }),
+          savingLangs[lang.code] === "saving" && /* @__PURE__ */ jsx(CircularProgress, { size: 14, sx: { ml: 1 } }),
+          savingLangs[lang.code] === "saved" && /* @__PURE__ */ jsx(CheckIcon, { sx: { ml: 1, color: "success.main", fontSize: 16 } })
         ] }),
         /* @__PURE__ */ jsx(
           TextField,

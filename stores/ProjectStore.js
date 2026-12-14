@@ -221,6 +221,10 @@ class ProjectStore {
   }
   async handleBranchUpdate(payload) {
     if (this.selectedProjectId === payload.projectId && this.currentBranch?.name === payload.branchName) {
+      if (this.uncommittedChangesCount > 0) {
+        this.rootStore.uiStore.showAlert("This branch was updated by another user, but you have uncommitted changes: refresh skipped to avoid losing them. Commit or discard first.", "warning");
+        return;
+      }
       console.log("Refreshing current project due to external update...");
       await this.refreshCurrentProject();
       this.rootStore.uiStore.showAlert("This branch was updated by another user. Your view has been refreshed.", "info");
@@ -229,7 +233,7 @@ class ProjectStore {
   async refreshCurrentProject() {
     if (!this.selectedProjectId) return;
     try {
-      const updatedProject = await this.rootStore.apiClient.getProjectById(this.selectedProjectId);
+      const updatedProject = await this.rootStore.apiClient.getProjectById(this.selectedProjectId, true);
       if (updatedProject) {
         runInAction(() => {
           const projectIndex = this.projects.findIndex((p) => p.id === this.selectedProjectId);
@@ -342,7 +346,9 @@ class ProjectStore {
     const term = branch?.workingTerms.find((t) => t.id === termId);
     if (term) {
       const oldValue = term.translations[langCode];
-      term.translations[langCode] = value;
+      runInAction(() => {
+        term.translations[langCode] = value;
+      });
       try {
         await this.rootStore.apiClient.updateTranslation(projectId, termId, langCode, value, true);
       } catch (error) {
@@ -427,12 +433,21 @@ class ProjectStore {
           this.selectedTermId = this.currentBranch.workingTerms[0]?.id || null;
         }
       });
+    } else {
+      this.rootStore.uiStore.showAlert("Failed to delete term.", "error");
     }
   }
   async commitChanges(message) {
     const user = this.rootStore.authStore.currentUser;
     if (!this.selectedProject || !this.currentBranch || !user) return;
-    const newCommit = await this.rootStore.apiClient.createCommit(this.selectedProject.id, this.currentBranch.name, message, user.id);
+    let newCommit;
+    try {
+      newCommit = await this.rootStore.apiClient.createCommit(this.selectedProject.id, this.currentBranch.name, message, user.id);
+    } catch (error) {
+      console.error("Commit failed:", error);
+      this.rootStore.uiStore.showAlert("Failed to commit changes.", "error");
+      return;
+    }
     if (newCommit) {
       this.rootStore.uiStore.showAlert("Changes committed successfully.", "success");
       const updatedProject = await this.rootStore.apiClient.getProjectById(this.selectedProject.id);
@@ -836,10 +851,10 @@ class ProjectStore {
     }
   }
   async switchBranch(branchName) {
-    if (!this.selectedProject || this.selectedProject.currentBranchName === branchName) return;
+    if (!this.selectedProject || this.selectedProject.currentBranchName === branchName) return true;
     if (this.uncommittedChangesCount > 0) {
       this.rootStore.uiStore.showAlert(`You have ${this.uncommittedChangesCount} uncommitted changes. Please commit or discard them before switching branches.`, "warning");
-      return;
+      return false;
     }
     const success = await this.rootStore.apiClient.switchBranch(this.selectedProject.id, branchName);
     if (success) {
@@ -851,7 +866,9 @@ class ProjectStore {
           this.notifyViewingBranch();
         }
       });
+      return true;
     }
+    return false;
   }
   async deleteBranch(branchName) {
     if (!this.selectedProject || branchName === "main") {

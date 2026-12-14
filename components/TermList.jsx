@@ -123,7 +123,9 @@ const TermList = observer(() => {
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ jsx(List, { sx: { flexGrow: 1, overflowY: "auto", p: 1 }, children: filteredTerms.map((term) => {
+        /* @__PURE__ */ jsx(List, { sx: { flexGrow: 1, overflowY: "auto", p: 1 }, children: filteredTerms.length === 0 ? /* @__PURE__ */ jsxs(Box, { sx: { p: 3, textAlign: "center" }, children: [
+          /* @__PURE__ */ jsx(Typography, { color: "text.secondary", children: "No terms found. Adjust the search or filter, or add a new term." })
+        ] }) : filteredTerms.map((term) => {
           const completion = getCompletionPercentage(term);
           return /* @__PURE__ */ jsxs(
             ListItemButton,
@@ -158,15 +160,11 @@ const TermList = observer(() => {
                       size: "small",
                       onClick: (e) => {
                         e.stopPropagation();
-                        deleteTerm(term.id);
+                        if (window.confirm("Delete this term and all its translations?")) deleteTerm(term.id);
                       },
+                      "aria-label": "Delete term",
                       disabled: isCurrentBranchLocked,
-                      sx: {
-                        visibility: isCurrentBranchLocked ? "hidden" : "hidden",
-                        ".MuiListItemButton-root:hover &": {
-                          visibility: isCurrentBranchLocked ? "hidden" : "visible"
-                        }
-                      },
+                      sx: { opacity: isCurrentBranchLocked ? 0 : 0.4, ".MuiListItemButton-root:hover &": { opacity: 1 } },
                       children: /* @__PURE__ */ jsx(DeleteIcon, { fontSize: "small" })
                     }
                   )

@@ -91,21 +91,21 @@ const StatsView = observer(() => {
             /* @__PURE__ */ jsx(Typography, { variant: "body2", sx: { fontWeight: "bold" }, children: commit.message.split("\n")[0] }),
             /* @__PURE__ */ jsx(Typography, { variant: "caption", color: "inherit", children: new Date(commit.timestamp).toLocaleDateString() }),
             /* @__PURE__ */ jsxs(Box, { sx: { mt: 1 }, children: [
-              /* @__PURE__ */ jsxs(Typography, { variant: "caption", sx: { color: "#66bb6a" }, display: "block", children: [
+              /* @__PURE__ */ jsxs(Typography, { variant: "caption", sx: { color: "success.main" }, display: "block", children: [
                 "Added: ",
                 changes.added
               ] }),
-              /* @__PURE__ */ jsxs(Typography, { variant: "caption", sx: { color: "#ffa726" }, display: "block", children: [
+              /* @__PURE__ */ jsxs(Typography, { variant: "caption", sx: { color: "warning.main" }, display: "block", children: [
                 "Modified: ",
                 changes.modified
               ] }),
-              /* @__PURE__ */ jsxs(Typography, { variant: "caption", sx: { color: "#ef5350" }, display: "block", children: [
+              /* @__PURE__ */ jsxs(Typography, { variant: "caption", sx: { color: "error.main" }, display: "block", children: [
                 "Removed: ",
                 changes.removed
               ] })
             ] })
           ] });
-          return /* @__PURE__ */ jsx(Tooltip, { title: tooltipContent, placement: "top", arrow: true, children: /* @__PURE__ */ jsxs(Box, { sx: { flex: 1, height: `${barHeight}%`, minWidth: "10px", display: "flex", flexDirection: "column", bgcolor: "action.hover", cursor: "pointer", "&:hover": { bgcolor: "action.selected" } }, children: [
+          return /* @__PURE__ */ jsx(Tooltip, { title: tooltipContent, placement: "top", arrow: true, children: /* @__PURE__ */ jsxs(Box, { sx: { flex: 1, height: `${barHeight}%`, minWidth: "10px", display: "flex", flexDirection: "column", bgcolor: "action.hover" }, children: [
             /* @__PURE__ */ jsx(Box, { sx: { height: `${addedHeight}%`, bgcolor: "success.main", width: "100%" } }),
             /* @__PURE__ */ jsx(Box, { sx: { height: `${modifiedHeight}%`, bgcolor: "warning.main", width: "100%" } }),
             /* @__PURE__ */ jsx(Box, { sx: { flexGrow: 1, bgcolor: "error.main", width: "100%" } })
