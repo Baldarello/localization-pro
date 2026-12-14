@@ -20,6 +20,7 @@ ARG NOINDEX
 ARG AI_BASE_URL
 ARG AI_API_KEY
 ARG AI_MODEL
+ARG SITE_URL
 
 # Imposta le variabili d'ambiente per il processo di build
 ENV GEMINI_API_KEY=$GEMINI_API_KEY
@@ -28,6 +29,7 @@ ENV NOINDEX=$NOINDEX
 ENV AI_BASE_URL=$AI_BASE_URL
 ENV AI_API_KEY=$AI_API_KEY
 ENV AI_MODEL=$AI_MODEL
+ENV SITE_URL=$SITE_URL
 
 # Esegue la build (crea la cartella /dist)
 RUN npm run build
@@ -37,17 +39,16 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# Installa 'serve', un server statico leggero
-RUN npm install -g serve
-
-# Copia i file buildati dallo stage precedente
+# Copia i file buildati dallo stage precedente e il server statico custom
+# (fallback SPA + content negotiation Markdown for Agents su Accept: text/markdown)
 COPY --from=builder /app/dist ./dist
+COPY server.cjs ./server.cjs
 
-# Variabile per la porta (serve usa 3000 di default, ma noi esponiamo 5173 come richiesto)
+# Variabile per la porta
 ENV PORT=5173
 
 # Espone la porta
 EXPOSE 5173
 
 # Avvia il server statico sulla porta specificata
-CMD ["serve", "-s", "dist", "-l", "5173"]
+CMD ["node", "server.cjs"]

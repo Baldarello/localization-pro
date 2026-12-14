@@ -24,9 +24,11 @@ npm start          # idem senza nodemon
 npm run db:migrate / db:migrate:status / db:seed:all   # sequelize-cli
 ```
 
-- Env: root `.env` (`GEMINI_API_KEY`, `API_BASE_URL`, `REACT_APP_IS_PROD`, `NOINDEX`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`) — vedi `.env.example`; backend `.env` — vedi `backend/.env.example`.
+- Env: root `.env` (`GEMINI_API_KEY`, `API_BASE_URL`, `REACT_APP_IS_PROD`, `NOINDEX`, `SITE_URL`, `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`) — vedi `.env.example`; backend `.env` — vedi `backend/.env.example`.
 - **AI actions**: se `AI_BASE_URL` è impostata (build-time) il frontend chiama un gateway OpenAI-compatible (`/chat/completions`, bearer `AI_API_KEY`, modello `AI_MODEL`); altrimenti usa Google GenAI (`GEMINI_API_KEY`, modello `gemini-2.5-flash`). Helper unico `aiGenerateText` in `stores/ProjectStore.js`.
 - API: prefisso `/api/v1`, Swagger UI su `/api-docs`, spec versionato in `openapi.json` (root).
+- **MCP endpoint**: `POST /api/v1/mcp` (Streamable HTTP stateless, solo POST; GET/DELETE → 405) in `backend/src/routes/mcp.js`, auth riutilizzata dal middleware `authenticate` (sessione Passport **oppure** API key via header `X-Api-Key-Prefix` + `Authorization: Bearer <secret>`). Tool: `list_projects`, `get_project`, `get_project_locales`, `get_translations` (tutte con check di membership sul progetto). Client: `Accept: application/json, text/event-stream` + `Content-Type: application/json`, body JSON-RPC 2.0.
+- **Markdown for Agents** (https://keep.md/tools/markdown-for-agents): il frontend in prod non usa `serve` ma `server.cjs` (root, CJS), che serve `dist/` con fallback SPA e content negotiation: `Accept: text/markdown` → versione `.md` della pagina (`/`, `/docs`), header `Link: <...>; rel="alternate"; type="text/markdown"` + `Vary: Accept` sulle risposte HTML, URL diretti `/.md`, `/index.md`, `/docs.md`. Contenuti agent in `public/index.md` e `public/docs.md`; `llms.txt`, `sitemap.xml` e `robots.txt` generati a build dal plugin `seo-markdown-agents` in `vite.config.js` (usa `SITE_URL`, default `https://localizationpro.tnl.one`). SEO: meta description/OG/Twitter/canonical/JSON-LD iniettati in `index.html` dallo stesso plugin; `NOINDEX=true` aggiunge meta robots noindex e `robots.txt` Disallow.
 
 ## Canoni di codice
 
