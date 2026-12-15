@@ -48,7 +48,7 @@ router.get("/", import_auth.authenticate, async (req, res, next) => {
     next(error);
   }
 });
-router.get("/:projectId", import_auth.authenticate, async (req, res, next) => {
+router.get("/:projectId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const project = await ProjectDao.getProjectById(req.params.projectId);
     if (project) {
@@ -69,7 +69,7 @@ router.post("/", import_auth.authenticate, async (req, res, next) => {
     next(error);
   }
 });
-router.delete("/:projectId", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can delete projects." });
@@ -84,7 +84,7 @@ router.delete("/:projectId", import_auth.authenticate, async (req, res, next) =>
     next(error);
   }
 });
-router.put("/:projectId/languages", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/languages", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const updatedProject = await ProjectDao.updateProjectLanguages(req.params.projectId, req.body);
     res.json(updatedProject);
@@ -92,7 +92,7 @@ router.put("/:projectId/languages", import_auth.authenticate, async (req, res, n
     next(error);
   }
 });
-router.put("/:projectId/defaultLanguage", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/defaultLanguage", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.setDefaultLanguage(req.params.projectId, req.body.langCode);
     res.sendStatus(204);
@@ -100,7 +100,7 @@ router.put("/:projectId/defaultLanguage", import_auth.authenticate, async (req, 
     next(error);
   }
 });
-router.put("/:projectId/currentBranch", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/currentBranch", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.switchBranch(req.params.projectId, req.body.branchName);
     res.sendStatus(204);
@@ -108,7 +108,7 @@ router.put("/:projectId/currentBranch", import_auth.authenticate, async (req, re
     next(error);
   }
 });
-router.get("/:projectId/api-keys", import_auth.authenticate, async (req, res, next) => {
+router.get("/:projectId/api-keys", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden" });
@@ -119,7 +119,7 @@ router.get("/:projectId/api-keys", import_auth.authenticate, async (req, res, ne
     next(error);
   }
 });
-router.post("/:projectId/api-keys", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/api-keys", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden" });
@@ -131,7 +131,7 @@ router.post("/:projectId/api-keys", import_auth.authenticate, async (req, res, n
     next(error);
   }
 });
-router.delete("/:projectId/api-keys/:keyId", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId/api-keys/:keyId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden" });
@@ -142,7 +142,7 @@ router.delete("/:projectId/api-keys/:keyId", import_auth.authenticate, async (re
     next(error);
   }
 });
-router.post("/:projectId/terms", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/terms", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const newTerm = await ProjectDao.addTerm(req.params.projectId, req.body.termText, req.user.id);
     res.status(201).json(newTerm);
@@ -150,7 +150,7 @@ router.post("/:projectId/terms", import_auth.authenticate, async (req, res, next
     next(error);
   }
 });
-router.put("/:projectId/terms/bulk", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/terms/bulk", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.bulkUpdateTerms(req.params.projectId, req.body, req.user.id);
     res.sendStatus(204);
@@ -158,7 +158,7 @@ router.put("/:projectId/terms/bulk", import_auth.authenticate, async (req, res, 
     next(error);
   }
 });
-router.put("/:projectId/terms/:termId", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/terms/:termId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.updateTermText(req.params.projectId, req.params.termId, req.body.text, req.user.id);
     res.sendStatus(204);
@@ -166,7 +166,7 @@ router.put("/:projectId/terms/:termId", import_auth.authenticate, async (req, re
     next(error);
   }
 });
-router.delete("/:projectId/terms/:termId", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId/terms/:termId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.deleteTerm(req.params.projectId, req.params.termId, req.user.id);
     res.sendStatus(204);
@@ -174,7 +174,7 @@ router.delete("/:projectId/terms/:termId", import_auth.authenticate, async (req,
     next(error);
   }
 });
-router.put("/:projectId/terms/:termId/context", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/terms/:termId/context", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.updateTermContext(req.params.projectId, req.params.termId, req.body.context, req.user.id);
     res.sendStatus(204);
@@ -182,7 +182,7 @@ router.put("/:projectId/terms/:termId/context", import_auth.authenticate, async 
     next(error);
   }
 });
-router.put("/:projectId/terms/:termId/translations/:langCode", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/terms/:termId/translations/:langCode", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.updateTranslation(req.params.projectId, req.params.termId, req.params.langCode, req.body.value, req.user.id);
     res.sendStatus(204);
@@ -190,7 +190,7 @@ router.put("/:projectId/terms/:termId/translations/:langCode", import_auth.authe
     next(error);
   }
 });
-router.put("/:projectId/translations/upsert", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/translations/upsert", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const { termKey, langCode, translation } = req.body;
     const result = await ProjectDao.upsertTranslation(req.params.projectId, termKey, langCode, translation, req.user.id);
@@ -199,7 +199,7 @@ router.put("/:projectId/translations/upsert", import_auth.authenticate, async (r
     next(error);
   }
 });
-router.get("/:projectId/terms/:termId/comments", import_auth.authenticate, async (req, res, next) => {
+router.get("/:projectId/terms/:termId/comments", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const comments = await ProjectDao.getCommentsForTerm(req.params.projectId, req.params.termId);
     res.json(comments);
@@ -207,7 +207,7 @@ router.get("/:projectId/terms/:termId/comments", import_auth.authenticate, async
     next(error);
   }
 });
-router.post("/:projectId/terms/:termId/comments", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/terms/:termId/comments", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const { content, parentId } = req.body;
     const project = await ProjectDao.getProjectById(req.params.projectId);
@@ -225,8 +225,11 @@ router.post("/:projectId/terms/:termId/comments", import_auth.authenticate, asyn
     next(error);
   }
 });
-router.post("/:projectId/team", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/team", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
+    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+      return res.status(403).json({ message: "Forbidden: Only project admins can add members." });
+    }
     const { email, role, languages } = req.body;
     const result = await ProjectDao.addMember(req.params.projectId, email, role, languages, req.user.id);
     res.status(result.success ? 200 : 400).json(result);
@@ -234,7 +237,7 @@ router.post("/:projectId/team", import_auth.authenticate, async (req, res, next)
     next(error);
   }
 });
-router.delete("/:projectId/invitations/:invitationId", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId/invitations/:invitationId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden" });
@@ -249,31 +252,40 @@ router.delete("/:projectId/invitations/:invitationId", import_auth.authenticate,
     next(error);
   }
 });
-router.delete("/:projectId/team/:userId", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId/team/:userId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
+    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+      return res.status(403).json({ message: "Forbidden: Only project admins can remove members." });
+    }
     await ProjectDao.removeMember(req.params.projectId, req.params.userId);
     res.sendStatus(204);
   } catch (error) {
     next(error);
   }
 });
-router.put("/:projectId/team/:userId/role", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/team/:userId/role", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
+    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+      return res.status(403).json({ message: "Forbidden: Only project admins can change roles." });
+    }
     await ProjectDao.updateMemberRole(req.params.projectId, req.params.userId, req.body.role);
     res.sendStatus(204);
   } catch (error) {
     next(error);
   }
 });
-router.put("/:projectId/team/:userId/languages", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/team/:userId/languages", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
+    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+      return res.status(403).json({ message: "Forbidden: Only project admins can change member languages." });
+    }
     await ProjectDao.updateMemberLanguages(req.params.projectId, req.params.userId, req.body);
     res.sendStatus(204);
   } catch (error) {
     next(error);
   }
 });
-router.post("/:projectId/branches/from-commit", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/branches/from-commit", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const { commitId, newBranchName } = req.body;
     const newBranch = await ProjectDao.createBranchFromCommit(req.params.projectId, commitId, newBranchName);
@@ -282,7 +294,7 @@ router.post("/:projectId/branches/from-commit", import_auth.authenticate, async 
     next(error);
   }
 });
-router.post("/:projectId/branches/merge", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/branches/merge", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const { sourceBranchName, targetBranchName } = req.body;
     await ProjectDao.mergeBranches(req.params.projectId, sourceBranchName, targetBranchName, req.user.id);
@@ -291,7 +303,7 @@ router.post("/:projectId/branches/merge", import_auth.authenticate, async (req, 
     next(error);
   }
 });
-router.delete("/:projectId/branches/:branchName/commits/latest", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId/branches/:branchName/commits/latest", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.deleteLatestCommit(req.params.projectId, req.params.branchName, req.user.id);
     res.sendStatus(204);
@@ -299,7 +311,7 @@ router.delete("/:projectId/branches/:branchName/commits/latest", import_auth.aut
     next(error);
   }
 });
-router.post("/:projectId/branches/:branchName/commits", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/branches/:branchName/commits", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const { message } = req.body;
     const newCommit = await ProjectDao.createCommit(req.params.projectId, req.params.branchName, message, req.user.id);
@@ -308,7 +320,7 @@ router.post("/:projectId/branches/:branchName/commits", import_auth.authenticate
     next(error);
   }
 });
-router.delete("/:projectId/branches/:branchName", import_auth.authenticate, async (req, res, next) => {
+router.delete("/:projectId/branches/:branchName", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     await ProjectDao.deleteBranch(req.params.projectId, req.params.branchName);
     res.sendStatus(204);
@@ -316,7 +328,7 @@ router.delete("/:projectId/branches/:branchName", import_auth.authenticate, asyn
     next(error);
   }
 });
-router.put("/:projectId/branches/:branchName/protection", import_auth.authenticate, async (req, res, next) => {
+router.put("/:projectId/branches/:branchName/protection", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change branch protection." });
@@ -328,7 +340,7 @@ router.put("/:projectId/branches/:branchName/protection", import_auth.authentica
     next(error);
   }
 });
-router.post("/:projectId/branches", import_auth.authenticate, async (req, res, next) => {
+router.post("/:projectId/branches", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const { newBranchName, sourceBranchName } = req.body;
     const newBranch = await ProjectDao.createBranch(req.params.projectId, newBranchName, sourceBranchName);
@@ -337,7 +349,7 @@ router.post("/:projectId/branches", import_auth.authenticate, async (req, res, n
     next(error);
   }
 });
-router.get("/:projectId/locales", import_auth.authenticate, async (req, res, next) => {
+router.get("/:projectId/locales", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
     const locales = await ProjectDao.getLocalesForProject(req.params.projectId);
     if (locales) {

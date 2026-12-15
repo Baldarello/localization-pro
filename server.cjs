@@ -32,6 +32,8 @@ const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
+  // CSP: niente script inline (il bundle e' self-hosted); style/font dai CDN dei font gia' usati in index.html
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data:; connect-src 'self' https://localizationpro-api.tnl.one https://staging-localizationpro-api.tnl.one; frame-ancestors 'none'; base-uri 'self'",
 };
 
 // Convenzione: la versione markdown di una pagina vive allo stesso path con suffisso .md.
@@ -95,8 +97,9 @@ const server = http.createServer((req, res) => {
   }
 
   const mdRel = mdPathFor(urlPath);
-  const mdFile = path.join(DIST, mdRel);
-  const hasMd = mdRel !== urlPath && isFile(mdFile);
+  const mdFile = path.normalize(path.join(DIST, mdRel));
+  // stesso guard di filePath: mdFile deve restare dentro DIST (niente path traversal via Accept: text/markdown)
+  const hasMd = mdRel !== urlPath && mdFile.startsWith(DIST) && isFile(mdFile);
 
   // 1) Content negotiation: Accept: text/markdown su una pagina (.html o route SPA) -> versione .md
   if (wantsMd && (urlPath.endsWith('.html') || !path.extname(urlPath) || urlPath.endsWith('/')) && hasMd) {

@@ -40,10 +40,16 @@ var import_auth = require("../routes/auth.js");
 const clients = /* @__PURE__ */ new Map();
 let wss;
 const initializeWebSocketServer = (server) => {
-  wss = new import_ws.WebSocketServer({ noServer: true });
+  wss = new import_ws.WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
   server.on("upgrade", (request, socket, head) => {
-    const { searchParams } = new import_url.URL(request.url, `http://${request.headers.host}`);
-    const ticket = searchParams.get("ticket");
+    let ticket = null;
+    try {
+      ticket = new import_url.URL(request.url, `http://${request.headers.host || "localhost"}`).searchParams.get("ticket");
+    } catch (e) {
+      import_logger.default.warn("WebSocket upgrade with unparsable URL/Host header. Destroying socket.");
+      socket.destroy();
+      return;
+    }
     if (!ticket) {
       import_logger.default.warn("WebSocket connection attempt without a ticket. Destroying socket.");
       socket.destroy();
@@ -65,13 +71,20 @@ const initializeWebSocketServer = (server) => {
   wss.on("connection", (ws, request, userId) => {
     clients.set(userId, { ws, viewing: null });
     import_logger.default.info(`WebSocket client connected: user ${userId}`);
-    ws.on("message", (message) => {
+    ws.on("message", async (message) => {
       try {
         const data = JSON.parse(message);
         const clientState = clients.get(userId);
         switch (data.type) {
           case "client_viewing_branch":
-            if (clientState) {
+            if (clientState && data.payload && data.payload.projectId) {
+              // Verifica membership prima di permettere la "subscription" agli eventi del progetto
+              const ProjectDao = require("../database/dao/ProjectDao.js");
+              const project = await ProjectDao.getProjectById(data.payload.projectId).catch(() => null);
+              if (!project || !project.team || !project.team[userId]) {
+                import_logger.default.warn(`User ${userId} tried to view project ${data.payload.projectId} without membership. Ignored.`);
+                break;
+              }
               clientState.viewing = data.payload;
               import_logger.default.info(`User ${userId} is now viewing branch: ${data.payload.branchName}`);
             }

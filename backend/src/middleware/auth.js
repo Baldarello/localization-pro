@@ -12,8 +12,11 @@ const resolveAuthUser = async (req) => {
   if (keyPrefix && authHeader && authHeader.startsWith("Bearer ")) {
     const secret = authHeader.substring(7);
     try {
-      const user = await ProjectDao.validateAndGetUserFromApiKey(keyPrefix, secret);
-      if (user) return { user };
+      const result = await ProjectDao.validateAndGetApiKey(keyPrefix, secret);
+      if (result) {
+        req.apiKey = result.apiKey;
+        return { user: result.user };
+      }
     } catch (error) {
       logger.error("API Key Auth Error:", error);
       return { error: 500 };
@@ -49,4 +52,41 @@ const authenticateOptional = async (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, authenticateOptional };
+// Verifica che la richiesta riguardi un progetto a cui il chiamante puo' accedere:
+// - API key: la chiave deve appartenere al progetto richiesto (req.apiKey.projectId === projectId)
+// - sessione: l'utente deve essere membro del team del progetto
+const requireProjectMember = async (req, res, next) => {
+  try {
+    const projectId = req.params.projectId || req.params.id;
+    const project = await ProjectDao.getProjectById(projectId);
+    if (!project) return res.status(404).json({ message: "Project not found" });
+    if (req.apiKey) {
+      if (req.apiKey.projectId !== projectId) return res.status(403).json({ message: "Forbidden: API key does not belong to this project." });
+    } else if (!req.user || !project.team || !project.team[req.user.id]) {
+      return res.status(403).json({ message: "Forbidden: you are not a member of this project." });
+    }
+    req.project = project;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Rate limiter in-memory (per IP+path): enough to slow brute force without external deps.
+const rateLimit = (max, windowMs) => {
+  const attempts = new Map();
+  return (req, res, next) => {
+    const key = `${req.ip}:${req.path}`;
+    const now = Date.now();
+    let a = attempts.get(key);
+    if (!a || now > a.reset) {
+      a = { count: 0, reset: now + windowMs };
+      attempts.set(key, a);
+    }
+    a.count += 1;
+    if (a.count > max) return res.status(429).json({ message: "Too many requests, please try again later." });
+    next();
+  };
+};
+
+module.exports = { authenticate, authenticateOptional, requireProjectMember, rateLimit };

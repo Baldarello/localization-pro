@@ -44,7 +44,7 @@ router.use("/auth", import_auth.default);
 router.use("/users", import_users.default);
 router.use("/projects", import_projects.default);
 router.use(import_mcp.default);
-router.get("/check-last-edit/:id", import_auth2.authenticate, async (req, res, next) => {
+router.get("/check-last-edit/:id", import_auth2.authenticate, import_auth2.requireProjectMember, async (req, res, next) => {
   try {
     const projectId = req.params.id;
     const langCode = req.query.locale;
@@ -62,7 +62,7 @@ router.get("/check-last-edit/:id", import_auth2.authenticate, async (req, res, n
     next(error);
   }
 });
-router.get("/read-all/:id", import_auth2.authenticate, async (req, res, next) => {
+router.get("/read-all/:id", import_auth2.authenticate, import_auth2.requireProjectMember, async (req, res, next) => {
   try {
     const projectId = req.params.id;
     const langCode = req.query.locale;

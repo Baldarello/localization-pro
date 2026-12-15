@@ -76,10 +76,16 @@ const findOrCreateGoogleUser = async (profile) => {
     return parseUser(user);
   }
   user = await import_models.User.findOne({ where: { email } });
-  if (user) {
+  // Link the Google account to an existing email ONLY when Google verified that email,
+  // otherwise anyone could claim another user's account via an unverified OAuth email.
+  const emailVerified = profile._json && profile._json.email_verified === true;
+  if (user && emailVerified) {
     user.googleId = googleId;
     await user.save();
     return parseUser(user);
+  }
+  if (user && !emailVerified) {
+    throw new Error("This email is already registered. Log in with your password or verify the email on Google first.");
   }
   const nameParts = displayName.split(" ");
   const avatarInitials = nameParts.length > 1 ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase() : displayName.substring(0, 2).toUpperCase();

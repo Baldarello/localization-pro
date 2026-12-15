@@ -67,7 +67,7 @@ router.post("/ws-ticket", import_auth.authenticate, (req, res) => {
   }
   res.json({ ticket });
 });
-router.post("/login", async (req, res, next) => {
+router.post("/login", import_auth.rateLimit(20, 60e3), async (req, res, next) => {
   const { email, pass } = req.body;
   try {
     const user = await UserDao.login(email, pass);
@@ -107,7 +107,7 @@ router.get("/me", (req, res) => {
     res.status(401).json({ message: "Not authenticated" });
   }
 });
-router.post("/register", async (req, res, next) => {
+router.post("/register", import_auth.rateLimit(5, 60e3), async (req, res, next) => {
   const { name, email, pass } = req.body;
   try {
     const newUser = await UserDao.registerUser(name, email, pass);
@@ -116,7 +116,7 @@ router.post("/register", async (req, res, next) => {
     res.status(400).json({ message: error.message });
   }
 });
-router.post("/forgot-password", async (req, res, next) => {
+router.post("/forgot-password", import_auth.rateLimit(5, 60e3), async (req, res, next) => {
   const { email } = req.body;
   try {
     const token = await UserDao.setResetPasswordToken(email);
@@ -124,7 +124,7 @@ router.post("/forgot-password", async (req, res, next) => {
       const user = await UserDao.findUserByEmail(email);
       const resetUrl = `${process.env.FRONTEND_URL}/?view=resetPassword&token=${token}`;
       const subject = "Your Password Reset Request for TnT";
-      const html = `<p>Hi ${user.name},</p>
+      const html = `<p>Hi ${import_mailer.escapeHtml(user.name)},</p>
                         <p>You are receiving this because you (or someone else) have requested the reset of the password for your account.</p>
                         <p>Please click on the following link, or paste this into your browser to complete the process. This link is valid for one hour:</p>
                         <p><a href="${resetUrl}">${resetUrl}</a></p>
@@ -136,7 +136,7 @@ router.post("/forgot-password", async (req, res, next) => {
     next(error);
   }
 });
-router.post("/reset-password", async (req, res, next) => {
+router.post("/reset-password", import_auth.rateLimit(10, 60e3), async (req, res, next) => {
   try {
     const { token, password } = req.body;
     await UserDao.resetPasswordByToken(token, password);

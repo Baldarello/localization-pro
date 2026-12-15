@@ -65,6 +65,9 @@ router.post("/me/notifications/read", import_auth.authenticate, async (req, res,
 router.put("/:userId/profile", import_auth.authenticate, async (req, res, next) => {
   try {
     const { userId } = req.params;
+    if (req.user.id !== userId) {
+      return res.status(403).json({ message: "Forbidden: you can only modify your own account." });
+    }
     const { name } = req.body;
     const updatedUser = await UserDao.updateUserName(userId, name);
     if (updatedUser) {
@@ -79,6 +82,9 @@ router.put("/:userId/profile", import_auth.authenticate, async (req, res, next) 
 router.put("/:userId/settings", import_auth.authenticate, async (req, res, next) => {
   try {
     const { userId } = req.params;
+    if (req.user.id !== userId) {
+      return res.status(403).json({ message: "Forbidden: you can only modify your own account." });
+    }
     const updatedUser = await UserDao.updateUserSettings(userId, req.body);
     if (updatedUser) {
       res.json(updatedUser);
@@ -92,6 +98,9 @@ router.put("/:userId/settings", import_auth.authenticate, async (req, res, next)
 router.put("/:userId/password", import_auth.authenticate, async (req, res, next) => {
   try {
     const { userId } = req.params;
+    if (req.user.id !== userId) {
+      return res.status(403).json({ message: "Forbidden: you can only modify your own account." });
+    }
     const { currentPassword, newPassword } = req.body;
     const result = await UserDao.changePassword(userId, currentPassword, newPassword);
     if (result.success) {

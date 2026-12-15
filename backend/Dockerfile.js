@@ -18,7 +18,7 @@ COPY . .
 ENV NODE_ENV=production
 ENV PORT=3001
 ENV FRONTEND_URL=http://localhost:5173
-ENV SESSION_SECRET=change_me_to_a_secure_random_string
+# SESSION_SECRET must be provided at runtime (the app refuses to start in production without it)
 
 # Configurazione Database
 # Dialect: postgres, mysql, o sqlite
@@ -27,7 +27,7 @@ ENV DB_HOST=postgres
 ENV DB_PORT=5432
 ENV DB_NAME=tntdb
 ENV DB_USER=tntuser
-ENV DB_PASS=tntpassword
+# DB_PASS must be provided at runtime (no default credentials in the image)
 ENV DB_SSL=false
 ENV DB_LOGGING=false
 

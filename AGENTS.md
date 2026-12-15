@@ -44,6 +44,17 @@ npm run db:migrate / db:migrate:status / db:seed:all   # sequelize-cli
 - Backend: modelli in `backend/src/database/models`, DAO in `backend/src/database/dao`, route in `backend/src/routes`, middleware in `backend/src/middleware`, config in `backend/src/database/config/config.js`.
 - Nessuna suite di test: verifica = `npm run build` (frontend), boot backend, smoke test su staging.
 
+## Canoni di sicurezza
+
+- **Mai secret nel repo**: `.env` (root e backend) ignorati e mai tracciati; niente `ENV <SECRET>=...` con valori di default nei Dockerfile (`SESSION_SECRET`/`DB_PASS` vanno solo a runtime — in prod senza `SESSION_SECRET` il backend esce con errore). Login page e seeder senza credenziali demo hard-coded.
+- **CORS allowlist** in `backend/app.js` (`isAllowedOrigin`): FRONTEND_URL + localhost + `*.tnl.one`, mai reflect di origini arbitrarie con `credentials: true`.
+- **Authz**: ogni route `/api/v1/projects/:projectId*` passa `requireProjectMember` (middleware in `backend/src/middleware/auth.js`): sessione → membro del team; API key → `apiKey.projectId === projectId`. Le route admin/team usano `isProjectAdmin`. `PUT /users/:userId/*` verifica `req.user.id === userId`. Gli endpoint pubblici `read-all`/`check-last-edit` ereditano lo stesso controllo. L'MCP fa il check in `getAccessibleProject`. X-User-ID solo fuori produzione.
+- **Rate limit** in-memory (`rateLimit` in middleware/auth.js) su login/register/forgot-password/reset-password e sull'endpoint MCP.
+- **Email**: interpolare solo valori escapati con `escapeHtml` (helpers/mailer.js) negli HTML delle email.
+- **OAuth**: linking account per email solo se `profile._json.email_verified === true` (UserDao.findOrCreateGoogleUser).
+- **Frontend statico** (`server.cjs`): path normalizzati e `startsWith(DIST)` SIA per i file statici SIA per la variante `.md` (content negotiation); header di sicurezza + CSP su tutte le risposte (niente script inline: lo skip-link usa `:focus` in CSS).
+- **Licenza**: MIT — `LICENSE.md` con `SPDX-License-Identifier: MIT` e anno corrente, campo `license: "MIT"` in entrambi i package.json.
+
 ## Database e dati — regole d'oro
 
 - Migrazioni **sequelize-cli** in `backend/src/database/migrations/`, eseguite automaticamente da `npm start`/`npm run dev`, tracciate in `SequelizeMeta`.

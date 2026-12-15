@@ -26,6 +26,10 @@ import RestoreIcon from "@mui/icons-material/Restore";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import { useStores } from "../stores/StoreProvider";
 const createWordDiff = (oldText = "", newText = "") => {
+  // Cap per evitare O(n*m) ingestibile su stringhe enormi (DoS client-side)
+  if (oldText.length > 20000 || newText.length > 20000) {
+    return [{ value: oldText, type: "removed" }, { value: newText, type: "added" }];
+  }
   const oldWords = oldText.split(/(\s+)/).filter(Boolean);
   const newWords = newText.split(/(\s+)/).filter(Boolean);
   const n = oldWords.length;

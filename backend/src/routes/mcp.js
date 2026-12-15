@@ -379,7 +379,7 @@ const handle = async (req, res) => {
   }
 };
 
-router.post("/mcp", authenticateOptional, handle);
+router.post("/mcp", authenticateOptional, require("../middleware/auth.js").rateLimit(60, 60e3), handle);
 router.get("/mcp", authenticateOptional, handle);
 router.delete("/mcp", authenticateOptional, handle);
 

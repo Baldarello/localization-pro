@@ -27,6 +27,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 var mailer_exports = {};
 __export(mailer_exports, {
+  escapeHtml: () => escapeHtml,
   default: () => mailer_default,
   sendEmail: () => sendEmail
 });
@@ -59,6 +60,7 @@ if (process.env.EMAIL_ENABLED === "true") {
 } else {
   import_logger.default.info('Email sending is disabled (EMAIL_ENABLED is not "true").');
 }
+const escapeHtml = (str) => String(str ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const sendEmail = async (to, subject, html) => {
   if (!transporter) {
     import_logger.default.info(`Email not sent to ${to} (subject: ${subject}) because email sending is disabled or not configured.`);

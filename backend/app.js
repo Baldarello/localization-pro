@@ -50,9 +50,23 @@ if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
 const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+// CORS allowlist: solo l'origine del frontend configurato, localhost di sviluppo e i sottodomini *.tnl.one.
+// Mai reflect di origini arbitrarie: con credentials:true qualsiasi origine permetterebbe a siti maliziosi di leggere le risposte con la sessione della vittima.
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true; // richieste same-origin / non-browser (curl, server-to-server)
+  try {
+    const u = new import_url.URL(origin);
+    if (u.origin === frontendUrl) return true;
+    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return true;
+    if (u.hostname === "tnl.one" || u.hostname.endsWith(".tnl.one")) return true;
+    return false;
+  } catch (e) {
+    return false;
+  }
+};
 app.use((0, import_cors.default)({
   origin: (origin, callback) => {
-    callback(null, true);
+    callback(null, isAllowedOrigin(origin));
   },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
@@ -68,8 +82,8 @@ app.use((0, import_cors.default)({
     "access-control-allow-headers"
   ]
 }));
-app.use(import_express.default.json({ limit: "50mb" }));
-app.use(import_express.default.urlencoded({ extended: false, limit: "50mb" }));
+app.use(import_express.default.json({ limit: "10mb" }));
+app.use(import_express.default.urlencoded({ extended: false, limit: "10mb" }));
 
 // Staging/preview environments must not be indexed by search engines.
 if (process.env.NOINDEX === "true") {

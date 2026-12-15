@@ -61,6 +61,7 @@ __export(ProjectDao_exports, {
   updateTermText: () => updateTermText,
   updateTranslation: () => updateTranslation,
   upsertTranslation: () => upsertTranslation,
+  validateAndGetApiKey: () => validateAndGetApiKey,
   validateAndGetUserFromApiKey: () => validateAndGetUserFromApiKey
 });
 module.exports = __toCommonJS(ProjectDao_exports);
@@ -448,11 +449,11 @@ const addMember = async (projectId, email, role, languages, inviterId) => {
       invitedById: inviterId
     });
     const registrationUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-    const subject = `You've been invited to collaborate on ${project.name}`;
+    const subject = `You've been invited to collaborate on ${import_mailer.escapeHtml(project.name)}`;
     const html = `
             <p>Hi there,</p>
-            <p><b>${inviter.name}</b> has invited you to join the project "<b>${project.name}</b>" on TnT as a <b>${role}</b>.</p>
-            <p>To accept the invitation, please sign up for an account using this email address (${email}).</p>
+            <p><b>${import_mailer.escapeHtml(inviter.name)}</b> has invited you to join the project "<b>${import_mailer.escapeHtml(project.name)}</b>" on TnT as a <b>${import_mailer.escapeHtml(role)}</b>.</p>
+            <p>To accept the invitation, please sign up for an account using this email address (${import_mailer.escapeHtml(email)}).</p>
             <a href="${registrationUrl}?view=register" style="display: inline-block; padding: 10px 20px; background-color: #1976d2; color: white; text-decoration: none; border-radius: 5px;">Click here to Register</a>
             <br/><br/>
             <p>Thanks,<br/>The TnT Team</p>`;
@@ -502,10 +503,10 @@ const createCommit = async (projectId, branchName, message, authorId) => {
   });
   if (project && project.users) {
     const author = fullCommit.author;
-    const subject = `New commit in ${project.name} on branch "${branchName}"`;
+    const subject = `New commit in ${import_mailer.escapeHtml(project.name)} on branch "${import_mailer.escapeHtml(branchName)}"`;
     const html = `
             <p>Hi there,</p>
-            <p>A new commit has been made in <strong>${project.name}</strong> on branch "<strong>${branchName}</strong>" by <strong>${author.name}</strong>.</p>
+            <p>A new commit has been made in <strong>${import_mailer.escapeHtml(project.name)}</strong> on branch "<strong>${import_mailer.escapeHtml(branchName)}</strong>" by <strong>${import_mailer.escapeHtml(author.name)}</strong>.</p>
             <p><strong>Message:</strong> ${message}</p>
             <p>You can view the changes in the project's history tab.</p>
             <hr>
@@ -644,10 +645,10 @@ const createComment = async (projectId, termId, content, parentId, authorId, bra
       if (user.settings?.mentionNotifications) {
         const author = await import_models.User.findByPk(authorId);
         const project = await import_models.Project.findByPk(projectId);
-        const subject = `${author.name} mentioned you in ${project.name}`;
+        const subject = `${import_mailer.escapeHtml(author.name)} mentioned you in ${import_mailer.escapeHtml(project.name)}`;
         const html = `
                     <p>Hi ${user.name},</p>
-                    <p>${author.name} mentioned you in a comment on the term "<strong>${termId}</strong>" in the project "<strong>${project.name}</strong>".</p>
+                    <p>${import_mailer.escapeHtml(author.name)} mentioned you in a comment on the term "<strong>${import_mailer.escapeHtml(termId)}</strong>" in the project "<strong>${import_mailer.escapeHtml(project.name)}</strong>".</p>
                     <blockquote>${content.replace(/\n/g, "<br>")}</blockquote>
                     <p><a href="${process.env.FRONTEND_URL || "http://localhost:5173"}">Click here to view the comment.</a></p>
                     <hr>
@@ -721,13 +722,21 @@ const createApiKey = async (projectId, { name, permissions }, createdById) => {
 const deleteApiKey = async (projectId, keyId) => {
   await import_models.ApiKey.destroy({ where: { projectId, id: keyId } });
 };
-const validateAndGetUserFromApiKey = async (prefix, secret) => {
+const validateAndGetApiKey = async (prefix, secret) => {
   const apiKey = await import_models.ApiKey.findOne({ where: { keyPrefix: prefix }, include: [{ model: import_models.User, as: "createdBy" }] });
   if (!apiKey) return null;
   const isValid = await import_bcrypt.default.compare(secret, apiKey.secretHash);
   if (!isValid) return null;
   apiKey.update({ lastUsedAt: /* @__PURE__ */ new Date() }).catch((err) => console.error("Failed to update API key lastUsedAt:", err));
-  return apiKey.createdBy.get({ plain: true });
+  const user = apiKey.createdBy.get({ plain: true });
+  delete user.password;
+  delete user.resetPasswordToken;
+  delete user.resetPasswordExpires;
+  return { apiKey: apiKey.get({ plain: true }), user };
+};
+const validateAndGetUserFromApiKey = async (prefix, secret) => {
+  const result = await validateAndGetApiKey(prefix, secret);
+  return result ? result.user : null;
 };
 const findLastModifiedTranslation = async (projectId, langCode, branchName = "main") => {
   const project = await import_models.Project.findByPk(projectId, {

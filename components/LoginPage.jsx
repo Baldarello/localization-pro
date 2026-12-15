@@ -35,13 +35,6 @@ const LoginPage = observer(() => {
       }
     ),
     /* @__PURE__ */ jsx(Typography, { component: "h2", variant: "subtitle1", color: "text.secondary", sx: { mb: 2 }, children: "Welcome Back" }),
-    /* @__PURE__ */ jsxs(Alert, { severity: "info", sx: { width: "100%", mb: 2 }, children: [
-      "Use ",
-      /* @__PURE__ */ jsx("b", { children: "alice@example.com" }),
-      " & ",
-      /* @__PURE__ */ jsx("b", { children: "password" }),
-      " or Google Sign-In."
-    ] }),
     /* @__PURE__ */ jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { mt: 1, width: "100%" }, children: [
       /* @__PURE__ */ jsx(
         TextField,

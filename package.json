@@ -25,5 +25,6 @@
   },
   "devDependencies": {
     "vite": "^5.3.3"
-  }
+  },
+  "license": "MIT"
 }
