@@ -1,6 +1,6 @@
 # TnT Privacy Policy
 
-Last updated: 2026-12-14. Italian version available at `/privacy` (toggle IT).
+Last updated: 2026-12-15. Italian version available at `/privacy` (toggle IT).
 
 ## 1. Data controller
 The controller of your personal data is TnT ("we", "us"), an open-source localization platform run by Mauro Adamo Mazzocchetti. Contact: mmazzocchetti@tnl.one.
@@ -18,10 +18,10 @@ We process your data to provide and operate the service (Art. 6(1)(b)), to authe
 When you run an AI action (e.g. auto-translate), the relevant source terms are sent to the configured AI provider (Google Gemini or an OpenAI-compatible gateway) solely to generate the translation. The AI provider acts as an independent controller for that processing.
 
 ## 5. Third parties (processors)
-Hosting on our own EU VPS; authentication may use Google OAuth; transactional email via our SMTP provider. They process data only to deliver their service, under data processing agreements.
+Hosting: app on our own VPS in the EU, production database in a datacenter in Strasbourg, France (EU). Authentication may use Google OAuth; transactional email via our SMTP provider. They process data only to deliver their service, under data processing agreements.
 
 ## 6. International transfers
-Primary hosting is in the EU. Some providers (e.g. Google) may process data outside the EEA under EU Standard Contractual Clauses / adequacy decisions.
+All primary data is hosted in the EU (database in France), so the core service involves no transfer outside the EEA. Some providers (e.g. Google) may process data outside the EEA under EU Standard Contractual Clauses / adequacy decisions.
 
 ## 7. Retention
 Account and project data until you delete them (removed from the production DB; backups purged on rotation). Technical logs kept for a limited period (30 days).
