@@ -115,7 +115,8 @@ router.put("/:projectId/visibility", import_auth.authenticate, import_auth.requi
     if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change visibility." });
     }
-    const updated = await ProjectDao.updateProjectVisibility(req.params.projectId, req.body.visibility);
+    // accetta visibility e/o description (almeno uno dei due)
+    const updated = await ProjectDao.updateProjectShare(req.params.projectId, req.body.visibility, req.body.description);
     res.json(updated);
   } catch (error) {
     next(error);

@@ -60,7 +60,7 @@ __export(ProjectDao_exports, {
   updateMemberLanguages: () => updateMemberLanguages,
   updateMemberRole: () => updateMemberRole,
   updateProjectLanguages: () => updateProjectLanguages,
-  updateProjectVisibility: () => updateProjectVisibility,
+  updateProjectShare: () => updateProjectShare,
   updateTermContext: () => updateTermContext,
   updateTermText: () => updateTermText,
   updateTranslation: () => updateTranslation,
@@ -252,6 +252,7 @@ const toPublicProject = (p, memberCount) => ({
   defaultLanguageCode: p.defaultLanguageCode,
   currentBranchName: p.currentBranchName,
   visibility: p.visibility || "private",
+  description: p.description || "",
   termCount: (p.branches || []).find((b) => b.name === (p.currentBranchName || "main"))?.workingTerms?.length || 0,
   memberCount,
   createdAt: p.createdAt,
@@ -312,11 +313,19 @@ const contributeToProject = async (projectId, user, languages) => {
   if (!branch) branch = await createBranch(projectId, branchName, p.currentBranchName || "main");
   return { projectId, branch: branchName, role: "translator", languages: chosen.length ? chosen : projectLanguages, alreadyMember: !!existing };
 };
-const updateProjectVisibility = async (projectId, visibility) => {
-  if (!["private", "unlisted", "public"].includes(visibility)) {
-    throw new ValidationError("visibility must be one of: private, unlisted, public");
+const updateProjectShare = async (projectId, visibility, description) => {
+  const update = {};
+  if (visibility !== undefined) {
+    if (!["private", "unlisted", "public"].includes(visibility)) {
+      throw new ValidationError("visibility must be one of: private, unlisted, public");
+    }
+    update.visibility = visibility;
   }
-  const [count] = await import_models.Project.update({ visibility }, { where: { id: projectId } });
+  if (description !== undefined) {
+    update.description = String(description || "").slice(0, 2000);
+  }
+  if (!Object.keys(update).length) throw new ValidationError("Nothing to update (visibility or description).");
+  const [count] = await import_models.Project.update(update, { where: { id: projectId } });
   if (!count) throw new ValidationError("Project not found", 404);
   return getProjectById(projectId);
 };

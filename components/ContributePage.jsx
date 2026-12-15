@@ -77,6 +77,7 @@ const ContributePage = observer(() => {
     ] }) }),
     /* @__PURE__ */ jsx(Container, { maxWidth: "md", sx: { py: 5 }, children: error ? /* @__PURE__ */ jsx(Alert, { severity: "error", children: error }) : !project ? /* @__PURE__ */ jsx(Box, { sx: { textAlign: "center", py: 6 }, children: /* @__PURE__ */ jsx(CircularProgress, {}) }) : /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx(Typography, { variant: "h4", gutterBottom: true, sx: { fontWeight: "bold" }, children: project.name }),
+      project.description && /* @__PURE__ */ jsx(Typography, { color: "text.secondary", sx: { mb: 2 }, children: project.description }),
       /* @__PURE__ */ jsx(Box, { sx: { display: "flex", gap: 0.5, flexWrap: "wrap", mb: 2 }, children: (project.languages || []).map((l) => /* @__PURE__ */ jsx(Chip, { size: "small", label: `${l.name} (${l.code})` }, l.code)) }),
       /* @__PURE__ */ jsxs(Typography, { color: "text.secondary", sx: { mb: 3 }, children: [
         project.termCount,

@@ -914,6 +914,14 @@ class ProjectStore {
     });
     this.rootStore.uiStore.showAlert(`Project visibility set to "${visibility}".`, "success");
   }
+  async updateDescription(description) {
+    if (!this.selectedProject) return;
+    const updated = await this.rootStore.apiClient.updateProjectVisibility(this.selectedProject.id, undefined, description);
+    runInAction(() => {
+      this.projects = this.projects.map((p) => (p.id === updated.id ? updated : p));
+    });
+    this.rootStore.uiStore.showAlert("Project description saved.", "success");
+  }
   // --- Comment Actions ---
   async fetchComments(projectId, termId) {
     runInAction(() => {

@@ -3,7 +3,7 @@
 Marketplace of public localization projects open to community contributions.
 
 - Web page: [Explore](/explore) (live list, search and language filter)
-- API: `GET /api/v1/public/projects?q=<query>&lang=<code>` — public projects only (id, name, languages, term count, contributor count)
+- API: `GET /api/v1/public/projects?q=<query>&lang=<code>` — public projects only (id, name, description, languages, term count, contributor count)
 - Project detail: `GET /api/v1/public/projects/<projectId>` — visible for `public` and `unlisted` projects; `private` projects return 404
 - Public translation preview: `GET /api/v1/public/projects/<projectId>/translations?branch=<branch>&locale=<code>` (committed state; defaults: current branch, default language)
 

@@ -43,6 +43,7 @@ const TeamManager = observer(() => {
   const [newMemberRole, setNewMemberRole] = useState(UserRole.Translator);
   const [newMemberLanguages, setNewMemberLanguages] = useState([]);
   const project = projectStore.selectedProject;
+  const [description, setDescription] = useState(project?.description || "");
   if (!project) return null;
   const teamMemberIds = Object.keys(project.team);
   const teamMembers = teamMemberIds.map((id) => projectStore.allUsers.find((u) => u.id === id)).filter((u) => !!u);
@@ -115,7 +116,20 @@ const TeamManager = observer(() => {
             uiStore.showAlert("Contribution link copied (includes your referral code).", "success");
           },
           children: "Copy contribution link"
-        })
+        }),
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1, flexGrow: 1 }, children: [
+          /* @__PURE__ */ jsx(TextField, {
+            size: "small",
+            fullWidth: true,
+            multiline: true,
+            maxRows: 3,
+            label: "Public description",
+            placeholder: "What is this project about? (visible in Explore and on the contribution page)",
+            value: description,
+            onChange: (e) => setDescription(e.target.value)
+          }),
+          /* @__PURE__ */ jsx(Button, { size: "small", variant: "contained", disabled: description === (project.description || ""), onClick: () => projectStore.updateDescription(description), children: "Save" })
+        ] })
       ] }),
       /* @__PURE__ */ jsxs(Typography, { variant: "subtitle1", sx: { px: 2, pt: 2, pb: 1, fontWeight: "bold" }, children: [
         "Project Members (",

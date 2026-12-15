@@ -71,7 +71,10 @@ class AuthStore {
           this.currentUser = user;
         });
         await this.rootStore.projectStore.initializeData();
-        this.rootStore.uiStore.setView("app");
+        // Non sovrascrivere le pagine pubbliche richeste via URL (es. /explore, /contribute/:id, /docs)
+        if (["home", "login", "register", "forgotPassword"].includes(this.rootStore.uiStore.view)) {
+          this.rootStore.uiStore.setView("app");
+        }
       } else {
         localStorage.removeItem("authToken");
         this.rootStore.apiClient.setAuth(null);

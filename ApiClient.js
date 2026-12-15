@@ -436,10 +436,13 @@ class ApiClient {
       body: JSON.stringify({ languages })
     });
   }
-  async updateProjectVisibility(projectId, visibility) {
+  async updateProjectVisibility(projectId, visibility, description) {
     return await this.apiFetch(`/projects/${projectId}/visibility`, {
       method: "PUT",
-      body: JSON.stringify({ visibility })
+      body: JSON.stringify({
+        ...(visibility !== undefined ? { visibility } : {}),
+        ...(description !== undefined ? { description } : {})
+      })
     });
   }
   async getMyReferrals() {

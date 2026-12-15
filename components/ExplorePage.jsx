@@ -56,6 +56,7 @@ const ExplorePage = observer(() => {
       projects === null ? /* @__PURE__ */ jsx(Box, { sx: { textAlign: "center", py: 6 }, children: /* @__PURE__ */ jsx(CircularProgress, {}) }) : projects.length === 0 ? /* @__PURE__ */ jsx(Typography, { color: "text.secondary", children: "No public projects yet." }) : /* @__PURE__ */ jsx(Box, { sx: { display: "grid", gap: 2 }, children: projects.map((p) => /* @__PURE__ */ jsxs(Card, { variant: "outlined", children: [
         /* @__PURE__ */ jsxs(CardContent, { children: [
           /* @__PURE__ */ jsx(Typography, { variant: "h6", children: p.name }),
+          p.description && /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", sx: { mt: 0.5 }, children: p.description }),
           /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", gap: 2, color: "text.secondary", my: 1, flexWrap: "wrap" }, children: [
             /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 0.5 }, children: [
               /* @__PURE__ */ jsx(TranslateIcon, { fontSize: "small" }),

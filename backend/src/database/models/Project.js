@@ -62,6 +62,11 @@ Project.init({
     type: import_sequelize.DataTypes.STRING,
     allowNull: false,
     defaultValue: "private"
+  },
+  // Descrizione pubblica del progetto (marketplace /explore e pagina /contribute/:id)
+  description: {
+    type: import_sequelize.DataTypes.TEXT,
+    allowNull: true
   }
 }, {
   sequelize: import_Sequelize.default,
