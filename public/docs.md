@@ -1,5 +1,9 @@
 # TnT API Documentation & Workflows
 
+> An Italian version of this page is available in the web app at `/docs` (language switcher EN/IT in the top bar).
+
+
+
 Integrate your translations anywhere with our simple and powerful API. Base path: `/api/v1` on the API host (e.g. `https://localizationpro-api.tnl.one/api/v1`). Interactive OpenAPI/Swagger UI: `/api-docs`, raw spec: `/openapi.json`.
 
 ## Authentication
