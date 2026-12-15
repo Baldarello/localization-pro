@@ -316,6 +316,10 @@ const contributeToProject = async (projectId, user, languages) => {
   }
   let branch = await import_models.Branch.findOne({ where: { projectId, name: branchName } });
   if (!branch) branch = await createBranch(projectId, branchName, p.currentBranchName || "main");
+  // Associa il branch all'utente (colonna Branches.contributorId): il guard non dipende dal nome.
+  if (!branch.contributorId) {
+    await import_models.Branch.update({ contributorId: userId }, { where: { projectId, name: branchName } });
+  }
   return { projectId, branch: branchName, role: "translator", languages: chosen.length ? chosen : projectLanguages, alreadyMember: !!existing };
 };
 const updateProjectShare = async (projectId, visibility, description) => {

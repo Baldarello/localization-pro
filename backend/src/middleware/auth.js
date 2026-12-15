@@ -1,6 +1,7 @@
 // Auth condivisa: sessione Passport, API key (X-Api-Key-Prefix + Authorization: Bearer) o X-User-ID.
 const UserDao = require("../database/dao/UserDao.js");
 const ProjectDao = require("../database/dao/ProjectDao.js");
+const { contribBranchName } = require("../constants.js");
 const logger = require("../helpers/logger.js").default;
 
 // Risolve l'utente dalla richiesta. Ritorna { user } (user null se anonimo),
@@ -75,17 +76,22 @@ const requireProjectMember = async (req, res, next) => {
 // Scrittura su branch: admin/editor su qualsiasi branch; translator solo sul proprio branch
 // di contribuzione "contrib-<nome>-<id>" (mai su main/prod). Ritorna anche il langCode opzionale per
 // verificare che il translator traduca solo le lingue assegnate.
+// Risolve il branch di contribuzione del translator: prima la colonna Branches.contributorId,
+// poi fallback legacy (membership.contribBranch o nome branch contrib-<...>-<idSuffix>).
+const resolveContribBranch = (project, user) => {
+  const own = (project.branches || []).find((b) => b.contributorId === user.id);
+  if (own) return own.name;
+  const membership = project && project.team && project.team[user.id];
+  if (membership && membership.contribBranch) return membership.contribBranch;
+  const suffix = `-${String(user.id).replace(/^user-/, "")}`;
+  const legacy = (project.branches || []).find((b) => b.name.startsWith("contrib-") && b.name.endsWith(suffix));
+  return legacy ? legacy.name : contribBranchName(user);
+};
 const canWriteBranch = (project, user, branchName) => {
   const membership = project && project.team && project.team[user.id];
   if (!membership) return false;
   if (membership.role === "admin" || membership.role === "editor") return true;
-  if (membership.role !== "translator") return false;
-  // Il branch di contribuzione e' salvato sul membership (il nome utente puo' cambiare nel tempo).
-  if (membership.contribBranch) return branchName === membership.contribBranch;
-  // Fallback legacy: branch creato prima del campo contribBranch, ricavato dal nome contrib-<...>-<idSuffix>
-  const suffix = `-${String(user.id).replace(/^user-/, "")}`;
-  const legacy = (project.branches || []).find((b) => b.name.startsWith("contrib-") && b.name.endsWith(suffix));
-  return !!legacy && legacy.name === branchName;
+  return membership.role === "translator" && branchName === resolveContribBranch(project, user);
 };
 const canWriteLocale = (project, userId, langCode) => {
   const membership = project && project.team && project.team[userId];
@@ -128,4 +134,4 @@ const rateLimit = (max, windowMs) => {
   };
 };
 
-module.exports = { authenticate, authenticateOptional, requireProjectMember, requireWriteAccess, canWriteBranch, canWriteLocale, rateLimit };
+module.exports = { authenticate, authenticateOptional, requireProjectMember, requireWriteAccess, canWriteBranch, canWriteLocale, resolveContribBranch, rateLimit };

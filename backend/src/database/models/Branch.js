@@ -45,6 +45,12 @@ Branch.init({
     allowNull: false,
     defaultValue: false
   },
+  // Se valorizzato, il branch e' il branch personale di contribuzione di quell'utente (contrib-<nome>-<id>):
+  // solo quell'utente (translator) puo' scriverci; admin/editor sempre.
+  contributorId: {
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: true
+  },
   workingTerms: {
     type: import_sequelize.DataTypes.JSON,
     // Stores the array of Term objects
