@@ -93,9 +93,26 @@ class ProjectStore {
   get selectedProject() {
     return this.projects.find((p) => p.id === this.selectedProjectId);
   }
+  // Un translator puo' scrivere solo sul proprio branch contrib-* (guard backend requireWriteAccess,
+  // rispecchia resolveContribBranch: prima Branches.contributorId, poi membership.contribBranch):
+  // per lui il selettore branch non ha senso, vede solo il proprio branch.
+  get isContributorOnly() {
+    return this.currentUserRole === UserRole.Translator;
+  }
+  resolveViewBranch(project) {
+    if (!project) return null;
+    const user = this.rootStore.authStore.currentUser;
+    if (user && project.team?.[user.id]?.role === UserRole.Translator) {
+      const branches = project.branches || [];
+      const own = branches.find((b) => b.contributorId === user.id)
+        || branches.find((b) => b.name === project.team[user.id]?.contribBranch);
+      if (own) return own;
+    }
+    return project.branches.find((b) => b.name === project.currentBranchName) || null;
+  }
   get currentBranch() {
     if (!this.selectedProject) return null;
-    return this.selectedProject.branches.find((b) => b.name === this.selectedProject.currentBranchName) || null;
+    return this.resolveViewBranch(this.selectedProject);
   }
   // FIX: Add a computed property to check if the current branch is protected.
   get isCurrentBranchLocked() {
@@ -254,7 +271,7 @@ class ProjectStore {
   selectProject(projectId) {
     this.selectedProjectId = projectId;
     const project = this.projects.find((p) => p.id === projectId);
-    const currentTerms = project?.branches.find((b) => b.name === project.currentBranchName)?.workingTerms || [];
+    const currentTerms = this.resolveViewBranch(project)?.workingTerms || [];
     this.selectedTermId = currentTerms[0]?.id || null;
     this.comments = [];
     this.typingUsersOnSelectedTerm.clear();
@@ -343,7 +360,7 @@ class ProjectStore {
   async updateTranslation(projectId, termId, langCode, value) {
     const project = this.projects.find((p) => p.id === projectId);
     if (!project) return;
-    const branch = project.branches.find((b) => b.name === project.currentBranchName);
+    const branch = this.resolveViewBranch(project);
     const term = branch?.workingTerms.find((t) => t.id === termId);
     if (term) {
       const oldValue = term.translations[langCode];

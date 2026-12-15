@@ -9,7 +9,7 @@ import LockIcon from "@mui/icons-material/Lock";
 import { useStores } from "../stores/StoreProvider";
 const BranchSelector = observer(() => {
   const { projectStore } = useStores();
-  const { selectedProject: project, switchBranch, currentBranch } = projectStore;
+  const { selectedProject: project, switchBranch, currentBranch, isContributorOnly } = projectStore;
   const [anchorEl, setAnchorEl] = useState(null);
   const open = Boolean(anchorEl);
   if (!project) return null;
@@ -17,6 +17,18 @@ const BranchSelector = observer(() => {
     switchBranch(branchName);
     setAnchorEl(null);
   };
+  if (isContributorOnly) {
+    return /* @__PURE__ */ jsx(Tooltip, { title: "As a contributor you can only work on your own contribution branch", children: /* @__PURE__ */ jsx("span", { children: /* @__PURE__ */ jsx(
+      Button,
+      {
+        color: "inherit",
+        disabled: true,
+        startIcon: /* @__PURE__ */ jsx(AccountTreeIcon, {}),
+        sx: { textTransform: "none", fontSize: "1rem" },
+        children: currentBranch?.name || project.currentBranchName
+      }
+    ) }) });
+  }
   return /* @__PURE__ */ jsxs("div", { children: [
     /* @__PURE__ */ jsx(Tooltip, { title: "Switch branch", children: /* @__PURE__ */ jsxs(
       Button,
@@ -70,7 +82,7 @@ const BranchSelector = observer(() => {
     )
   ] });
 });
-var BranchSelector_default = BranchSelector;
+var BranchSelector_src_default = BranchSelector;
 export {
-  BranchSelector_default as default
+  BranchSelector_src_default as default
 };
