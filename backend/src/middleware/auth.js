@@ -1,6 +1,7 @@
 // Auth condivisa: sessione Passport, API key (X-Api-Key-Prefix + Authorization: Bearer) o X-User-ID.
 const UserDao = require("../database/dao/UserDao.js");
 const ProjectDao = require("../database/dao/ProjectDao.js");
+const { contribBranchName } = require("../constants.js");
 const logger = require("../helpers/logger.js").default;
 
 // Risolve l'utente dalla richiesta. Ritorna { user } (user null se anonimo),
@@ -73,13 +74,13 @@ const requireProjectMember = async (req, res, next) => {
 };
 
 // Scrittura su branch: admin/editor su qualsiasi branch; translator solo sul proprio branch
-// di contribuzione "contrib-<userId>" (mai su main/prod). Ritorna anche il langCode opzionale per
+// di contribuzione "contrib-<nome>-<id>" (mai su main/prod). Ritorna anche il langCode opzionale per
 // verificare che il translator traduca solo le lingue assegnate.
-const canWriteBranch = (project, userId, branchName) => {
-  const membership = project && project.team && project.team[userId];
+const canWriteBranch = (project, user, branchName) => {
+  const membership = project && project.team && project.team[user.id];
   if (!membership) return false;
   if (membership.role === "admin" || membership.role === "editor") return true;
-  return membership.role === "translator" && branchName === `contrib-${userId}`;
+  return membership.role === "translator" && branchName === contribBranchName(user);
 };
 const canWriteLocale = (project, userId, langCode) => {
   const membership = project && project.team && project.team[userId];
@@ -92,7 +93,7 @@ const canWriteLocale = (project, userId, langCode) => {
 const requireWriteAccess = (getBranchName, getLangCode) => async (req, res, next) => {
   try {
     const branchName = getBranchName(req);
-    if (!canWriteBranch(req.project, req.user.id, branchName)) {
+    if (!canWriteBranch(req.project, req.user, branchName)) {
       return res.status(403).json({ message: "Forbidden: translators can only write to their own contribution branch." });
     }
     const langCode = getLangCode ? getLangCode(req) : null;

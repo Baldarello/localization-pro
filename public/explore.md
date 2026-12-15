@@ -11,9 +11,9 @@ Marketplace of public localization projects open to community contributions.
 
 1. Open a project's contribution link: `/contribute/<projectId>` (append `?ref=<referralCode>` to credit the inviter).
 2. Sign up or log in, then pick the languages you want to translate.
-3. You are added as a **translator** and get a personal branch `contrib-<yourUserId>` copied from the project's current branch.
+3. You are added as a **translator** and get a personal branch `contrib-<nome>-<id>` copied from the project's current branch.
 4. Your translations are written **only to your branch** — never to `main`/protected branches. The project owner reviews the diff and merges it (`POST /api/v1/projects/<projectId>/branches/merge`).
-5. Translators can only write locales assigned to them and only their own `contrib-<userId>` branch; both REST and MCP enforce this.
+5. Translators can only write locales assigned to them and only their own `contrib-<nome>-<id>` branch; both REST and MCP enforce this.
 
 ## Visibility
 

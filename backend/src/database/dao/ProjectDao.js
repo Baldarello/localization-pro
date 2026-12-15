@@ -284,13 +284,14 @@ const getPublicProject = async (projectId) => {
   };
 };
 // Un utente loggato si unisce a un progetto public/unlisted come translator sul proprio branch
-// contrib-<userId> (copia del branch corrente del progetto): mai in scrittura su main/prod.
-const contributeToProject = async (projectId, userId, languages) => {
+// contrib-<nome>-<id> (copia del branch corrente del progetto): mai in scrittura su main/prod.
+const contributeToProject = async (projectId, user, languages) => {
+  const userId = user.id;
   const p = await getProjectById(projectId);
   if (!p || (p.visibility || "private") === "private") {
     throw new ValidationError("Project not found.", 404);
   }
-  const branchName = `contrib-${userId}`;
+  const branchName = import_constants.contribBranchName(user);
   const projectLanguages = (p.languages || []).map((l) => l.code);
   const chosen = (Array.isArray(languages) && languages.length ? languages : projectLanguages).filter((c) => projectLanguages.includes(c));
   const existing = await import_models.TeamMembership.findOne({ where: { projectId, userId } });

@@ -19,7 +19,8 @@ var constants_exports = {};
 __export(constants_exports, {
   AVAILABLE_LANGUAGES: () => AVAILABLE_LANGUAGES,
   ApiKeyPermissions: () => ApiKeyPermissions,
-  UserRole: () => UserRole
+  UserRole: () => UserRole,
+  contribBranchName: () => contribBranchName
 });
 module.exports = __toCommonJS(constants_exports);
 const AVAILABLE_LANGUAGES = [
@@ -106,3 +107,10 @@ const ApiKeyPermissions = Object.freeze({
   Edit: "edit",
   Admin: "admin"
 });
+// Nome del branch personale di contribuzione: leggibile (slug del nome) e univoco (id utente).
+// Niente slash: le route REST :branchName si romperebbero. Es. "Mario Rossi"/user-123 -> contrib-mario-rossi-123
+const contribBranchName = (user) => {
+  const slug = String((user && user.name) || "user").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "user";
+  const idSuffix = String((user && user.id) || "").replace(/^user-/, "");
+  return `contrib-${slug}-${idSuffix}`;
+};

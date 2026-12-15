@@ -49,10 +49,10 @@ router.get("/projects/:projectId/translations", rateLimit(30, 60e3), async (req,
 });
 
 // Contribuisci (richiede login): aggiunge l'utente come translator con le lingue scelte
-// e crea il branch personale contrib-<userId> copiato dal branch corrente del progetto.
+// e crea il branch personale contrib-<nome>-<id> copiato dal branch corrente del progetto.
 router.post("/projects/:projectId/contribute", authenticate, rateLimit(10, 60e3), async (req, res, next) => {
   try {
-    const result = await ProjectDao.contributeToProject(req.params.projectId, req.user.id, req.body.languages);
+    const result = await ProjectDao.contributeToProject(req.params.projectId, req.user, req.body.languages);
     res.status(result.alreadyMember ? 200 : 201).json(result);
   } catch (error) {
     const status = error.status || 400;
