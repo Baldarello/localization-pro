@@ -17,6 +17,7 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CheckIcon from "@mui/icons-material/Check";
 import Brightness4Icon from "@mui/icons-material/Brightness4";
 import ArticleIcon from "@mui/icons-material/Article";
+import ExploreIcon from "@mui/icons-material/Explore";
 import { useStores } from "../stores/StoreProvider";
 import BranchSelector from "./BranchSelector";
 import { UserRole } from "../types";
@@ -245,6 +246,7 @@ const Header = observer(() => {
       ] })
     ] }),
     currentUser && /* @__PURE__ */ jsxs(Fragment, { children: [
+      !isMobile && /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), sx: { textTransform: "none", mr: 1, fontWeight: "bold" }, children: "Explore" }),
       !isMobile && /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mr: 2, ml: 2 }, children: [
         /* @__PURE__ */ jsx(
           Chip,
@@ -324,6 +326,10 @@ const Header = observer(() => {
             /* @__PURE__ */ jsxs(MenuItem, { onClick: () => { handleClose(); uiStore.setView("docs"); }, children: [
               /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(ArticleIcon, { fontSize: "small" }) }),
               /* @__PURE__ */ jsx(ListItemText, { primary: "API & MCP Docs" })
+            ] }),
+            /* @__PURE__ */ jsxs(MenuItem, { onClick: () => { handleClose(); uiStore.setView("explore"); }, children: [
+              /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(ExploreIcon, { fontSize: "small" }) }),
+              /* @__PURE__ */ jsx(ListItemText, { primary: "Explore public projects" })
             ] }),
             /* @__PURE__ */ jsx(MenuItem, { onClick: handleLogout, children: "Logout" })
           ]
