@@ -30,6 +30,7 @@ import {
   Alert
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import PeopleIcon from "@mui/icons-material/People";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
@@ -88,6 +89,34 @@ const TeamManager = observer(() => {
       /* @__PURE__ */ jsx(IconButton, { onClick: closeTeamManager, children: /* @__PURE__ */ jsx(CloseIcon, {}) })
     ] }),
     /* @__PURE__ */ jsxs(DialogContent, { dividers: true, sx: { p: 0, bgcolor: "action.hover" }, children: [
+      /* @__PURE__ */ jsxs(Box, { sx: { px: 2, pt: 2, pb: 1, display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ jsx(Typography, { variant: "subtitle1", sx: { fontWeight: "bold" }, children: "Share & visibility" }),
+        /* @__PURE__ */ jsxs(FormControl, { size: "small", sx: { minWidth: 220 }, children: [
+          /* @__PURE__ */ jsx(InputLabel, { id: "visibility-select-label" }, "Visibility"),
+          /* @__PURE__ */ jsxs(Select, {
+            labelId: "visibility-select-label",
+            label: "Visibility",
+            value: project.visibility || "private",
+            onChange: (e) => projectStore.updateVisibility(e.target.value)
+          }, [
+            /* @__PURE__ */ jsx(MenuItem, { value: "private", children: "Private — team only" }),
+            /* @__PURE__ */ jsx(MenuItem, { value: "unlisted", children: "Unlisted — anyone with the link" }),
+            /* @__PURE__ */ jsx(MenuItem, { value: "public", children: "Public — listed in Explore" })
+          ])
+        ] }),
+        /* @__PURE__ */ jsx(Button, {
+          size: "small",
+          variant: "outlined",
+          startIcon: /* @__PURE__ */ jsx(ContentCopyIcon, {}),
+          onClick: () => {
+            const ref = authStore.currentUser?.referralCode;
+            const link = `${window.location.origin}/contribute/${project.id}${ref ? `?ref=${ref}` : ""}`;
+            navigator.clipboard?.writeText(link);
+            uiStore.showAlert("Contribution link copied (includes your referral code).", "success");
+          },
+          children: "Copy contribution link"
+        })
+      ] }),
       /* @__PURE__ */ jsxs(Typography, { variant: "subtitle1", sx: { px: 2, pt: 2, pb: 1, fontWeight: "bold" }, children: [
         "Project Members (",
         displayList.length,

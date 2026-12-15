@@ -8,7 +8,7 @@ const { StreamableHTTPServerTransport } = require("@modelcontextprotocol/sdk/ser
 const { z } = require("zod");
 const ProjectDao = require("../database/dao/ProjectDao.js");
 const UserDao = require("../database/dao/UserDao.js");
-const { authenticateOptional } = require("../middleware/auth.js");
+const { authenticateOptional, canWriteBranch, canWriteLocale } = require("../middleware/auth.js");
 const logger = require("../helpers/logger.js").default;
 
 const router = express.Router();
@@ -57,13 +57,35 @@ const createMcpServer = (user) => {
         inputSchema: {
           name: z.string().min(1).describe("Full name"),
           email: z.string().email().describe("Email address"),
-          pass: z.string().min(8).describe("Password (min 8 characters)")
+          pass: z.string().min(8).describe("Password (min 8 characters)"),
+          ref: z.string().optional().describe("Optional referral code (from a /register?ref=<code> or /contribute/<projectId>?ref=<code> link)")
         }
       },
-      async ({ name, email, pass }) => {
+      async ({ name, email, pass, ref }) => {
         try {
-          const newUser = await UserDao.registerUser(name, email, pass);
+          const newUser = await UserDao.registerUser(name, email, pass, ref);
           return toResult({ user: newUser, message: "Registration successful! Log in via /api/v1/auth/login to get a session, or create a project API key." });
+        } catch (e) {
+          return toError(e.message);
+        }
+      }
+    );
+    server.registerTool(
+      "list_public_projects",
+      {
+        title: "List public projects (marketplace)",
+        description: "Browse public localization projects open to community contributions (public, no authentication required). Each entry has id, name, languages and term count. Use the project id with the web app at /contribute/<projectId> to contribute.",
+        inputSchema: {
+          q: z.string().optional().describe("Optional name search"),
+          lang: z.string().optional().describe("Optional language code filter, e.g. 'it'")
+        }
+      },
+      async ({ q, lang }) => {
+        try {
+          let projects = await ProjectDao.getPublicProjects();
+          if (q) projects = projects.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()));
+          if (lang) projects = projects.filter((p) => (p.languages || []).some((l) => l.code === lang));
+          return toResult(projects);
         } catch (e) {
           return toError(e.message);
         }
@@ -150,10 +172,12 @@ const createMcpServer = (user) => {
     async ({ projectId, termKey, locale, value, branch }) => {
       try {
         const project = await getAccessibleProject(user, projectId);
+        const targetBranch = branch || project.currentBranchName;
         if (!canWriteTranslation(project, user.id, locale)) return toError(`Access denied: role '${project.team[user.id].role}' cannot write locale '${locale}'.`);
-        assertBranchWritable(project, branch || project.currentBranchName);
+        if (!canWriteBranch(project, user.id, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch 'contrib-<userId>'.`);
+        assertBranchWritable(project, targetBranch);
         const result = await ProjectDao.upsertTranslation(projectId, termKey, locale, value, user.id, branch);
-        return toResult({ branch: branch || project.currentBranchName, ...result });
+        return toResult({ branch: targetBranch, ...result });
       } catch (e) {
         return toError(e.message);
       }
@@ -174,10 +198,12 @@ const createMcpServer = (user) => {
     async ({ projectId, text, branch }) => {
       try {
         const project = await getAccessibleProject(user, projectId);
+        const targetBranch = branch || project.currentBranchName;
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot add terms.`);
-        assertBranchWritable(project, branch || project.currentBranchName);
+        if (!canWriteBranch(project, user.id, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch 'contrib-<userId>'.`);
+        assertBranchWritable(project, targetBranch);
         const term = await ProjectDao.addTerm(projectId, text, user.id, branch);
-        return toResult({ branch: branch || project.currentBranchName, term });
+        return toResult({ branch: targetBranch, term });
       } catch (e) {
         return toError(e.message);
       }
@@ -310,6 +336,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot create branches.`);
+        if (!canWriteBranch(project, user.id, name)) return toError(`Access denied: translators can only create their own contribution branch 'contrib-<userId>'.`);
         const branch = await ProjectDao.createBranch(projectId, name, from || "main");
         return toResult({ name: branch.name, id: branch.id });
       } catch (e) {
@@ -333,6 +360,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot commit.`);
+        if (!canWriteBranch(project, user.id, branch)) return toError(`Access denied: translators can only commit their own contribution branch 'contrib-<userId>'.`);
         assertBranchWritable(project, branch);
         const commit = await ProjectDao.createCommit(projectId, branch, message, user.id);
         return toResult({ id: commit.id, message: commit.message, timestamp: commit.timestamp, termCount: (commit.terms || []).length });

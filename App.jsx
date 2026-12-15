@@ -21,11 +21,16 @@ import GlobalLoader from "./components/GlobalLoader";
 import AiActionsDialog from "./components/AiActionsDialog";
 import DocsPage from "./components/DocsPage";
 import LegalPage from "./components/LegalPage";
-const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms" };
+import ExplorePage from "./components/ExplorePage";
+import ContributePage from "./components/ContributePage";
+const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms", "/explore": "explore" };
+const CONTRIB_MATCH = (path) => path.match(/^\/contribute\/([^/]+)/);
 const DEFAULT_DESCRIPTION = "TnT - Terms and Translations: a powerful localization platform inspired by POEditor. Git-like branching, AI translations, team management and a REST + MCP API for your projects.";
 const VIEW_META = {
   home: { title: "TnT - Terms and Translations", description: DEFAULT_DESCRIPTION, noindex: false },
   docs: { title: "API & MCP Docs - TnT", description: "TnT REST API and MCP endpoint documentation: authentication, translation endpoints, MCP tools for AI agents.", noindex: false },
+  explore: { title: "Explore public projects - TnT", description: "Browse public localization projects open to community contributions: pick a project, sign up and translate on your own branch, reviewed by the owner before merge.", noindex: false },
+  contribute: { title: "Contribute to a project - TnT", noindex: true },
   privacy: { title: "Privacy Policy - TnT", description: "How TnT collects, uses and protects your personal data (GDPR): account data, translation content, cookies, security and your rights.", noindex: false },
   terms: { title: "Terms of Service - TnT", description: "TnT terms of service: account and API keys, acceptable use of the REST and MCP APIs, content ownership, liability and governing law.", noindex: false },
   login: { title: "Login - TnT", noindex: true },
@@ -43,18 +48,29 @@ const App = observer(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const viewParam = urlParams.get("view");
     const token = urlParams.get("token");
-    // Route pubbliche: /, /docs, /privacy, /terms (il vecchio ?view=docs redireziona a /docs).
+    // Route pubbliche: /, /docs, /privacy, /terms, /explore, /contribute/:projectId (il vecchio ?view=docs redireziona a /docs).
     const pathView = PATH_VIEWS[window.location.pathname];
+    const contribMatch = CONTRIB_MATCH(window.location.pathname);
     if (pathView) {
+      uiStore.contributeProjectId = null;
       uiStore.setView(pathView);
+    } else if (contribMatch) {
+      uiStore.contributeProjectId = decodeURIComponent(contribMatch[1]);
+      uiStore.setView("contribute");
     } else if (viewParam === "docs") {
       window.history.replaceState({}, document.title, "/docs");
       uiStore.setView("docs");
     }
     const onPopState = () => {
       const pv = PATH_VIEWS[window.location.pathname];
-      if (pv) uiStore.setView(pv);
-      else if (["home", "docs", "privacy", "terms"].includes(uiStore.view)) uiStore.setView("home");
+      const cm = CONTRIB_MATCH(window.location.pathname);
+      if (pv) {
+        uiStore.contributeProjectId = null;
+        uiStore.setView(pv);
+      } else if (cm) {
+        uiStore.contributeProjectId = decodeURIComponent(cm[1]);
+        uiStore.setView("contribute");
+      } else if (["home", "docs", "privacy", "terms", "explore", "contribute"].includes(uiStore.view)) uiStore.setView("home");
     };
     window.addEventListener("popstate", onPopState);
     authStore.checkAuthStatus().then(() => {
@@ -114,6 +130,10 @@ const App = observer(() => {
           return /* @__PURE__ */ jsx(ResetPasswordPage, {});
         case "docs":
           return /* @__PURE__ */ jsx(DocsPage, {});
+        case "explore":
+          return /* @__PURE__ */ jsx(ExplorePage, {});
+        case "contribute":
+          return /* @__PURE__ */ jsx(ContributePage, {});
         case "privacy":
         case "terms":
           return /* @__PURE__ */ jsx(LegalPage, { page: uiStore.view });
@@ -124,6 +144,12 @@ const App = observer(() => {
     }
     if (uiStore.view === "docs") {
       return /* @__PURE__ */ jsx(DocsPage, {});
+    }
+    if (uiStore.view === "explore") {
+      return /* @__PURE__ */ jsx(ExplorePage, {});
+    }
+    if (uiStore.view === "contribute") {
+      return /* @__PURE__ */ jsx(ContributePage, {});
     }
     if (uiStore.view === "privacy" || uiStore.view === "terms") {
       return /* @__PURE__ */ jsx(LegalPage, { page: uiStore.view });

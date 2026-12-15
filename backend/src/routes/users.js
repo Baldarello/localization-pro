@@ -42,6 +42,13 @@ router.get("/", import_auth.authenticate, async (req, res, next) => {
     next(error);
   }
 });
+router.get("/me/referrals", import_auth.authenticate, async (req, res, next) => {
+  try {
+    res.json(await UserDao.getReferralsForUser(req.user.id));
+  } catch (error) {
+    next(error);
+  }
+});
 router.get("/me/notifications", import_auth.authenticate, async (req, res, next) => {
   try {
     const notifications = await UserDao.getNotificationsForUser(req.user.id);

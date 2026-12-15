@@ -30,7 +30,9 @@ __export(UserDao_exports, {
   changePassword: () => changePassword,
   findOrCreateGoogleUser: () => findOrCreateGoogleUser,
   findUserByEmail: () => findUserByEmail,
+  findUserByReferralCode: () => findUserByReferralCode,
   getAllUsers: () => getAllUsers,
+  getReferralsForUser: () => getReferralsForUser,
   getNotificationsForUser: () => getNotificationsForUser,
   getUserById: () => getUserById,
   login: () => login,
@@ -95,6 +97,7 @@ const findOrCreateGoogleUser = async (profile) => {
     name: displayName,
     email,
     avatarInitials,
+    referralCode: await generateReferralCode(),
     settings: { commitNotifications: true, mentionNotifications: true }
   });
   return parseUser(newUser);
@@ -112,19 +115,52 @@ const getAllUsers = async () => {
 const findUserByEmail = async (email) => {
   return await import_models.User.findOne({ where: { email } });
 };
-const registerUser = async (name, email, password) => {
+const generateReferralCode = async () => {
+  for (let i = 0; i < 5; i++) {
+    const code = `tnt_ref_${import_crypto.default.randomBytes(5).toString("hex")}`;
+    if (!(await import_models.User.findOne({ where: { referralCode: code } }))) return code;
+  }
+  throw new Error("Could not generate a unique referral code.");
+};
+const findUserByReferralCode = async (code) => {
+  if (!code || typeof code !== "string") return null;
+  return await import_models.User.findOne({ where: { referralCode: code.trim() } });
+};
+// Email mascherata per la dashboard referral: m***@domain.tld
+const maskEmail = (email) => {
+  const [local, domain] = String(email).split("@");
+  return `${local[0] || "?"}***@${domain || ""}`;
+};
+const getReferralsForUser = async (userId) => {
+  const me = await import_models.User.findByPk(userId);
+  if (!me) return { code: null, count: 0, referrals: [] };
+  const referred = await import_models.User.findAll({
+    where: { referredBy: userId },
+    attributes: ["email", "referredAt"]
+  });
+  return {
+    code: me.referralCode,
+    count: referred.length,
+    referrals: referred.map((u) => ({ email: maskEmail(u.email), referredAt: u.referredAt }))
+  };
+};
+const registerUser = async (name, email, password, refCode) => {
   const existingUser = await findUserByEmail(email);
   if (existingUser) {
     throw new Error("An account with this email already exists.");
   }
   const nameParts = name.split(" ");
   const avatarInitials = nameParts.length > 1 ? `${nameParts[0][0]}${nameParts[nameParts.length - 1][0]}`.toUpperCase() : name.substring(0, 2).toUpperCase();
+  const referrer = refCode ? await findUserByReferralCode(refCode) : null;
   const newUser = await import_models.User.create({
     id: `user-${Date.now()}`,
     name,
     email,
     password,
     avatarInitials,
+    referralCode: await generateReferralCode(),
+    referredBy: referrer ? referrer.id : null,
+    referredAt: referrer ? /* @__PURE__ */ new Date() : null,
     settings: { commitNotifications: true, mentionNotifications: true }
   });
   const pendingInvitations = await import_models.Invitation.findAll({ where: { email: newUser.email } });

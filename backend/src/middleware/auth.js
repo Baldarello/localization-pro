@@ -72,6 +72,39 @@ const requireProjectMember = async (req, res, next) => {
   }
 };
 
+// Scrittura su branch: admin/editor su qualsiasi branch; translator solo sul proprio branch
+// di contribuzione "contrib-<userId>" (mai su main/prod). Ritorna anche il langCode opzionale per
+// verificare che il translator traduca solo le lingue assegnate.
+const canWriteBranch = (project, userId, branchName) => {
+  const membership = project && project.team && project.team[userId];
+  if (!membership) return false;
+  if (membership.role === "admin" || membership.role === "editor") return true;
+  return membership.role === "translator" && branchName === `contrib-${userId}`;
+};
+const canWriteLocale = (project, userId, langCode) => {
+  const membership = project && project.team && project.team[userId];
+  if (!membership) return false;
+  if (membership.role === "admin" || membership.role === "editor") return true;
+  return membership.role === "translator" && (!langCode || (membership.languages || []).includes(langCode));
+};
+// Da usare DOPO requireProjectMember (usa req.project e req.user).
+// getBranchName/getLangCode sono funzioni di (req) -> string; langCode null = nessuna restrizione lingua.
+const requireWriteAccess = (getBranchName, getLangCode) => async (req, res, next) => {
+  try {
+    const branchName = getBranchName(req);
+    if (!canWriteBranch(req.project, req.user.id, branchName)) {
+      return res.status(403).json({ message: "Forbidden: translators can only write to their own contribution branch." });
+    }
+    const langCode = getLangCode ? getLangCode(req) : null;
+    if (!canWriteLocale(req.project, req.user.id, langCode)) {
+      return res.status(403).json({ message: `Forbidden: you can only translate the languages assigned to you.` });
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Rate limiter in-memory (per IP+path): enough to slow brute force without external deps.
 const rateLimit = (max, windowMs) => {
   const attempts = new Map();
@@ -89,4 +122,4 @@ const rateLimit = (max, windowMs) => {
   };
 };
 
-module.exports = { authenticate, authenticateOptional, requireProjectMember, rateLimit };
+module.exports = { authenticate, authenticateOptional, requireProjectMember, requireWriteAccess, canWriteBranch, canWriteLocale, rateLimit };

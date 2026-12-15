@@ -56,6 +56,12 @@ Project.init({
     type: import_sequelize.DataTypes.STRING,
     allowNull: false,
     defaultValue: "main"
+  },
+  // private = solo il team; unlisted = accessibile via link /contribute/<id>; public = visibile nel marketplace /explore
+  visibility: {
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: false,
+    defaultValue: "private"
   }
 }, {
   sequelize: import_Sequelize.default,

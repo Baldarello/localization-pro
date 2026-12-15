@@ -95,11 +95,11 @@ class ApiClient {
   async getCurrentUser() {
     return await this.apiFetch("/auth/me");
   }
-  async register(name, email, pass) {
+  async register(name, email, pass, ref) {
     try {
       const user = await this.apiFetch("/auth/register", {
         method: "POST",
-        body: JSON.stringify({ name, email, pass })
+        body: JSON.stringify({ name, email, pass, ...(ref ? { ref } : {}) })
       });
       return { user, message: "Registration successful!" };
     } catch (error) {
@@ -417,6 +417,33 @@ class ApiClient {
     } catch (error) {
       return false;
     }
+  }
+  // --- Progetti pubblici / contribuzione / referral ---
+  async getPublicProjects(params = {}) {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+    return await this.apiFetch(`/public/projects${qs ? `?${qs}` : ""}`, {}, true);
+  }
+  async getPublicProject(projectId) {
+    return await this.apiFetch(`/public/projects/${projectId}`, {}, true);
+  }
+  async getPublicTranslations(projectId, branch, locale) {
+    const qs = new URLSearchParams(Object.entries({ branch, locale }).filter(([, v]) => v)).toString();
+    return await this.apiFetch(`/public/projects/${projectId}/translations${qs ? `?${qs}` : ""}`, {}, true);
+  }
+  async contributeToProject(projectId, languages) {
+    return await this.apiFetch(`/public/projects/${projectId}/contribute`, {
+      method: "POST",
+      body: JSON.stringify({ languages })
+    });
+  }
+  async updateProjectVisibility(projectId, visibility) {
+    return await this.apiFetch(`/projects/${projectId}/visibility`, {
+      method: "PUT",
+      body: JSON.stringify({ visibility })
+    });
+  }
+  async getMyReferrals() {
+    return await this.apiFetch("/users/me/referrals", {}, true);
   }
 }
 var ApiClient_default = new ApiClient();

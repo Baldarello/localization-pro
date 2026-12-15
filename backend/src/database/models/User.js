@@ -79,6 +79,20 @@ User.init({
   resetPasswordExpires: {
     type: import_sequelize.DataTypes.DATE,
     allowNull: true
+  },
+  // Referral: codice personale da mettere nei link di registrazione (/register?ref=<code> o /contribute/<id>?ref=<code>)
+  referralCode: {
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: true,
+    unique: true
+  },
+  referredBy: {
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: true
+  },
+  referredAt: {
+    type: import_sequelize.DataTypes.DATE,
+    allowNull: true
   }
 }, {
   sequelize: import_Sequelize.default,

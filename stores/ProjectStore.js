@@ -906,6 +906,14 @@ class ProjectStore {
       this.rootStore.uiStore.showAlert(`Failed to merge branches.`, "error");
     }
   }
+  async updateVisibility(visibility) {
+    if (!this.selectedProject) return;
+    const updated = await this.rootStore.apiClient.updateProjectVisibility(this.selectedProject.id, visibility);
+    runInAction(() => {
+      this.projects = this.projects.map((p) => (p.id === updated.id ? updated : p));
+    });
+    this.rootStore.uiStore.showAlert(`Project visibility set to "${visibility}".`, "success");
+  }
   // --- Comment Actions ---
   async fetchComments(projectId, termId) {
     runInAction(() => {

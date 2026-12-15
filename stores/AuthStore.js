@@ -86,8 +86,8 @@ class AuthStore {
       });
     }
   };
-  register = async (name, email, pass) => {
-    const { user, message } = await this.rootStore.apiClient.register(name, email, pass);
+  register = async (name, email, pass, ref) => {
+    const { user, message } = await this.rootStore.apiClient.register(name, email, pass, ref);
     if (user) {
       this.rootStore.uiStore.showAlert("Registration successful! Please log in.", "success");
       this.rootStore.uiStore.setView("login");

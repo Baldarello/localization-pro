@@ -12,19 +12,23 @@ import {
   Switch,
   FormControlLabel,
   InputAdornment,
-  IconButton
+  IconButton,
+  List,
+  ListItem,
+  ListItemText
 } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
 import PaletteIcon from "@mui/icons-material/Palette";
 import NotificationsIcon from "@mui/icons-material/Notifications";
+import ShareIcon from "@mui/icons-material/Share";
 import SaveIcon from "@mui/icons-material/Save";
 import EditIcon from "@mui/icons-material/Edit";
 import CloseIcon from "@mui/icons-material/Close";
 import { useStores } from "../stores/StoreProvider";
 import ThemeSelector from "./ThemeSelector";
 const ProfilePage = observer(() => {
-  const { authStore, uiStore } = useStores();
+  const { authStore, uiStore, apiClient } = useStores();
   const { currentUser, updateCurrentUserName, changePassword, updateUserSettings } = authStore;
   const [isEditingName, setIsEditingName] = useState(false);
   const [name, setName] = useState(currentUser?.name || "");
@@ -33,12 +37,22 @@ const ProfilePage = observer(() => {
     newPass: "",
     confirmPass: ""
   });
+  const [referrals, setReferrals] = useState(null);
   useEffect(() => {
     setName(currentUser?.name || "");
   }, [currentUser]);
+  useEffect(() => {
+    if (currentUser) apiClient.getMyReferrals().then(setReferrals).catch(() => {});
+  }, [currentUser, apiClient]);
   if (!currentUser) {
     return null;
   }
+  const referralCode = referrals?.code || currentUser.referralCode || "";
+  const registerLink = `${window.location.origin}/register?ref=${referralCode}`;
+  const copyText = (t) => {
+    navigator.clipboard?.writeText(t);
+    uiStore.showAlert("Link copied to clipboard.", "success");
+  };
   const handleNameSave = async () => {
     if (name.trim() && name.trim() !== currentUser.name) {
       await updateCurrentUserName(name.trim());
@@ -219,6 +233,21 @@ const ProfilePage = observer(() => {
           }
         )
       ] })
+    ] }),
+    /* @__PURE__ */ jsxs(Paper, { sx: { p: 3 }, children: [
+      /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mb: 3 }, children: [
+        /* @__PURE__ */ jsx(ShareIcon, { color: "primary", sx: { mr: 1.5 } }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h6", children: "Invite friends (referral)" })
+      ] }),
+      /* @__PURE__ */ jsx(Divider, { sx: { mb: 3 } }),
+      /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", sx: { mb: 2 }, children: "Share your link: anyone who signs up through it is counted as your referral. When premium plans arrive, rewards will be based on your referrals." }),
+      /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", gap: 1, flexWrap: "wrap", mb: 2 }, children: [
+        /* @__PURE__ */ jsx(Button, { variant: "outlined", size: "small", onClick: () => copyText(registerLink), children: "Copy sign-up link" }),
+        /* @__PURE__ */ jsx(Button, { variant: "outlined", size: "small", onClick: () => copyText(`${window.location.origin}/explore`), children: "Copy Explore link" })
+      ] }),
+      /* @__PURE__ */ jsx(Typography, { variant: "body2", sx: { mb: 1 }, children: `Referral code: ${referralCode || "—"}` }),
+      /* @__PURE__ */ jsx(Typography, { variant: "body2", sx: { mb: 1 }, children: `${referrals?.count ?? 0} people signed up via your link` }),
+      (referrals?.referrals || []).length > 0 && /* @__PURE__ */ jsx(List, { dense: true, children: referrals.referrals.map((r, i) => /* @__PURE__ */ jsx(ListItem, { key: i, children: /* @__PURE__ */ jsx(ListItemText, { primary: r.email, secondary: r.referredAt ? new Date(r.referredAt).toLocaleString() : "" }) })) })
     ] })
   ] });
 });

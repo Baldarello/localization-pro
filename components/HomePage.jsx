@@ -107,8 +107,8 @@ const heroContent = {
   }
 };
 const navContent = {
-  en: { docs: "Docs", login: "Login", signup: "Sign Up", privacy: "Privacy", terms: "Terms" },
-  it: { docs: "Docs", login: "Accedi", signup: "Registrati", privacy: "Privacy", terms: "Termini" }
+  en: { docs: "Docs", explore: "Explore", login: "Login", signup: "Sign Up", privacy: "Privacy", terms: "Terms" },
+  it: { docs: "Docs", explore: "Esplora", login: "Accedi", signup: "Registrati", privacy: "Privacy", terms: "Termini" }
 };
 const faqContent = {
   en: {
@@ -289,11 +289,13 @@ const HomePage = () => {
           ),
           /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "none", sm: "block" } }, children: [
             /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: navContent[lang].docs }),
+            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), sx: { mr: 1 }, children: navContent[lang].explore }),
             /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1 }, children: navContent[lang].login }),
             /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: navContent[lang].signup })
           ] }),
           /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "block", sm: "none" } }, children: [
             /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: navContent[lang].docs }),
+            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), children: navContent[lang].explore }),
             /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), children: navContent[lang].login }),
             /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", size: "small", onClick: () => uiStore.setView("register"), children: navContent[lang].signup })
           ] })

@@ -30,6 +30,7 @@ __export(ProjectDao_exports, {
   addMember: () => addMember,
   addTerm: () => addTerm,
   bulkUpdateTerms: () => bulkUpdateTerms,
+  contributeToProject: () => contributeToProject,
   createApiKey: () => createApiKey,
   createBranch: () => createBranch,
   createBranchFromCommit: () => createBranchFromCommit,
@@ -47,6 +48,8 @@ __export(ProjectDao_exports, {
   getCommentsForTerm: () => getCommentsForTerm,
   getLocalesForProject: () => getLocalesForProject,
   getProjectById: () => getProjectById,
+  getPublicProjects: () => getPublicProjects,
+  getPublicProject: () => getPublicProject,
   getTermsForLocale: () => getTermsForLocale,
   mergeBranches: () => mergeBranches,
   removeMember: () => removeMember,
@@ -57,6 +60,7 @@ __export(ProjectDao_exports, {
   updateMemberLanguages: () => updateMemberLanguages,
   updateMemberRole: () => updateMemberRole,
   updateProjectLanguages: () => updateProjectLanguages,
+  updateProjectVisibility: () => updateProjectVisibility,
   updateTermContext: () => updateTermContext,
   updateTermText: () => updateTermText,
   updateTranslation: () => updateTranslation,
@@ -237,6 +241,83 @@ const createProject = async (name, userId) => {
 const deleteProject = async (projectId) => {
   const deletedCount = await import_models.Project.destroy({ where: { id: projectId } });
   return deletedCount > 0;
+};
+
+// --- Progetti pubblici / contribuzione community ---
+// Payload pubblico: niente email del team, niente commit con author.
+const toPublicProject = (p, memberCount) => ({
+  id: p.id,
+  name: p.name,
+  languages: p.languages,
+  defaultLanguageCode: p.defaultLanguageCode,
+  currentBranchName: p.currentBranchName,
+  visibility: p.visibility || "private",
+  termCount: (p.branches || []).find((b) => b.name === (p.currentBranchName || "main"))?.workingTerms?.length || 0,
+  memberCount,
+  createdAt: p.createdAt,
+  updatedAt: p.updatedAt
+});
+const getPublicProjects = async () => {
+  const rows = await import_models.Project.findAll({
+    where: { visibility: "public" },
+    include: [{ model: import_models.Branch, as: "branches" }],
+    order: [["updatedAt", "DESC"]]
+  });
+  return await Promise.all(rows.map(async (r) => {
+    const memberCount = await import_models.TeamMembership.count({ where: { projectId: r.id } });
+    return toPublicProject(formatProject(r), memberCount);
+  }));
+};
+// Ritorna il progetto solo se non e' private (unlisted = accessibile via link diretto).
+const getPublicProject = async (projectId) => {
+  const p = await getProjectById(projectId);
+  if (!p || (p.visibility || "private") === "private") return null;
+  const memberCount = await import_models.TeamMembership.count({ where: { projectId } });
+  return {
+    ...toPublicProject(p, memberCount),
+    branches: (p.branches || []).map((b) => ({
+      name: b.name,
+      isProtected: !!b.isProtected,
+      commitCount: (b.commits || []).length,
+      lastCommitAt: b.commits && b.commits[0] ? b.commits[0].timestamp : null
+    }))
+  };
+};
+// Un utente loggato si unisce a un progetto public/unlisted come translator sul proprio branch
+// contrib-<userId> (copia del branch corrente del progetto): mai in scrittura su main/prod.
+const contributeToProject = async (projectId, userId, languages) => {
+  const p = await getProjectById(projectId);
+  if (!p || (p.visibility || "private") === "private") {
+    throw new ValidationError("Project not found.", 404);
+  }
+  const branchName = `contrib-${userId}`;
+  const projectLanguages = (p.languages || []).map((l) => l.code);
+  const chosen = (Array.isArray(languages) && languages.length ? languages : projectLanguages).filter((c) => projectLanguages.includes(c));
+  const existing = await import_models.TeamMembership.findOne({ where: { projectId, userId } });
+  if (existing) {
+    if (existing.role !== "translator") {
+      throw new ValidationError(`You are already a member of this project as '${existing.role}'.`, 400);
+    }
+    if (chosen.length) await import_models.TeamMembership.update({ languages: chosen }, { where: { projectId, userId } });
+  } else {
+    await import_models.TeamMembership.create({
+      projectId,
+      userId,
+      role: "translator",
+      languages: chosen.length ? chosen : projectLanguages
+    });
+  }
+  let branch = await import_models.Branch.findOne({ where: { projectId, name: branchName } });
+  if (!branch) branch = await createBranch(projectId, branchName, p.currentBranchName || "main");
+  return { projectId, branch: branchName, role: "translator", languages: chosen.length ? chosen : projectLanguages, alreadyMember: !!existing };
+};
+const updateProjectVisibility = async (projectId, visibility) => {
+  if (!["private", "unlisted", "public"].includes(visibility)) {
+    throw new ValidationError("visibility must be one of: private, unlisted, public");
+  }
+  const [count] = await import_models.Project.update({ visibility }, { where: { id: projectId } });
+  if (!count) throw new ValidationError("Project not found", 404);
+  return getProjectById(projectId);
 };
 const updateProjectLanguages = async (projectId, newLanguages) => {
   const project = await findProjectById(projectId);

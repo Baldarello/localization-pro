@@ -11,13 +11,15 @@ const RegisterPage = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // ref di invito (link /register?ref=<code> o /contribute/<id>?ref=<code>)
+  const refCode = new URLSearchParams(window.location.search).get("ref");
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name || !email || !password) {
       uiStore.showAlert("Please fill in all fields.", "warning");
       return;
     }
-    await authStore.register(name, email, password);
+    await authStore.register(name, email, password, refCode);
   };
   return /* @__PURE__ */ jsx(Container, { component: "main", maxWidth: "xs", children: /* @__PURE__ */ jsxs(Paper, { elevation: 3, sx: { mt: 8, p: 4, display: "flex", flexDirection: "column", alignItems: "center" }, children: [
     /* @__PURE__ */ jsxs(
@@ -32,6 +34,7 @@ const RegisterPage = () => {
       }
     ),
     /* @__PURE__ */ jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { mt: 3, width: "100%" }, children: [
+      refCode && /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", sx: { textAlign: "center" }, children: "You were invited via a referral link." }),
       /* @__PURE__ */ jsx(
         TextField,
         {

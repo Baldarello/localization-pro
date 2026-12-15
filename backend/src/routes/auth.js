@@ -109,8 +109,10 @@ router.get("/me", (req, res) => {
 });
 router.post("/register", import_auth.rateLimit(5, 60e3), async (req, res, next) => {
   const { name, email, pass } = req.body;
+  // ref opzionale: codice referral nel body o nella query (link /register?ref=<code> o /contribute/<id>?ref=<code>)
+  const ref = req.body.ref || req.query.ref;
   try {
-    const newUser = await UserDao.registerUser(name, email, pass);
+    const newUser = await UserDao.registerUser(name, email, pass, ref);
     res.status(201).json({ user: newUser, message: "Registration successful!" });
   } catch (error) {
     res.status(400).json({ message: error.message });

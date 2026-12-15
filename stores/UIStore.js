@@ -3,6 +3,8 @@ import { API_BASE_URL } from "../ApiClient";
 class UIStore {
   rootStore;
   view = "home";
+  // Route /contribute/:projectId (pagina pubblica di contribuzione)
+  contributeProjectId = null;
   theme = "light";
   themeName = "default";
   isTeamManagerOpen = false;
@@ -55,7 +57,7 @@ class UIStore {
   setView = (view) => {
     this.view = view;
     // Route vere per le pagine pubbliche (le altre view restano interne).
-    const paths = { home: "/", docs: "/docs", privacy: "/privacy", terms: "/terms" };
+    const paths = { home: "/", docs: "/docs", privacy: "/privacy", terms: "/terms", explore: "/explore" };
     const path = paths[view];
     if (path && window.location.pathname !== path) window.history.pushState({}, "", path);
   };
