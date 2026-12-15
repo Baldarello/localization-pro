@@ -102,8 +102,16 @@ const findOrCreateGoogleUser = async (profile) => {
   });
   return parseUser(newUser);
 };
+// Gli utenti esistenti prima della feature referral hanno referralCode NULL: lo generiamo al primo accesso.
+const ensureReferralCode = async (userInstance) => {
+  if (userInstance.referralCode) return userInstance.referralCode;
+  const code = await generateReferralCode();
+  await import_models.User.update({ referralCode: code }, { where: { id: userInstance.id } });
+  return code;
+};
 const getUserById = async (userId) => {
   const user = await import_models.User.findByPk(userId);
+  if (user) await ensureReferralCode(user);
   return parseUser(user);
 };
 const getAllUsers = async () => {
@@ -139,7 +147,7 @@ const getReferralsForUser = async (userId) => {
     attributes: ["email", "referredAt"]
   });
   return {
-    code: me.referralCode,
+    code: await ensureReferralCode(me),
     count: referred.length,
     referrals: referred.map((u) => ({ email: maskEmail(u.email), referredAt: u.referredAt }))
   };
