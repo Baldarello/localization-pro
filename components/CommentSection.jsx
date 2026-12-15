@@ -16,8 +16,9 @@ const CommentForm = ({ onSubmit, onCancel, submitLabel, placeholder }) => {
   const teamMembers = useMemo(() => {
     if (!projectStore.selectedProject) return [];
     const memberIds = Object.keys(projectStore.selectedProject.team);
-    return projectStore.allUsers.filter((u) => memberIds.includes(u.id));
-  }, [projectStore.selectedProject, projectStore.allUsers]);
+    // niente self-mention: non ha senso taggare se stessi
+    return projectStore.allUsers.filter((u) => memberIds.includes(u.id) && u.id !== authStore.currentUser?.id);
+  }, [projectStore.selectedProject, projectStore.allUsers, authStore.currentUser?.id]);
   const filteredMembers = useMemo(() => {
     if (!mentionQuery) return teamMembers;
     const lowerCaseQuery = mentionQuery.toLowerCase();

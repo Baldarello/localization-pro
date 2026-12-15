@@ -102,7 +102,7 @@ router.put("/:projectId/defaultLanguage", import_auth.authenticate, import_auth.
     next(error);
   }
 });
-router.put("/:projectId/currentBranch", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
+router.put("/:projectId/currentBranch", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess((req) => req.body.branchName), async (req, res, next) => {
   try {
     await ProjectDao.switchBranch(req.params.projectId, req.body.branchName);
     res.sendStatus(204);
