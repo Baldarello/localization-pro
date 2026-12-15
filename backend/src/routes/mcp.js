@@ -175,7 +175,7 @@ const createMcpServer = (user) => {
         const project = await getAccessibleProject(user, projectId);
         const targetBranch = branch || project.currentBranchName;
         if (!canWriteTranslation(project, user.id, locale)) return toError(`Access denied: role '${project.team[user.id].role}' cannot write locale '${locale}'.`);
-        if (!canWriteBranch(project, user, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch ' + contribBranchName(user) + '.`);
+        if (!canWriteBranch(project, user, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch ' + (project.team[user.id].contribBranch || contribBranchName(user)) + '.`);
         assertBranchWritable(project, targetBranch);
         const result = await ProjectDao.upsertTranslation(projectId, termKey, locale, value, user.id, branch);
         return toResult({ branch: targetBranch, ...result });
@@ -201,7 +201,7 @@ const createMcpServer = (user) => {
         const project = await getAccessibleProject(user, projectId);
         const targetBranch = branch || project.currentBranchName;
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot add terms.`);
-        if (!canWriteBranch(project, user, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch ' + contribBranchName(user) + '.`);
+        if (!canWriteBranch(project, user, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch ' + (project.team[user.id].contribBranch || contribBranchName(user)) + '.`);
         assertBranchWritable(project, targetBranch);
         const term = await ProjectDao.addTerm(projectId, text, user.id, branch);
         return toResult({ branch: targetBranch, term });
@@ -337,7 +337,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot create branches.`);
-        if (!canWriteBranch(project, user, name)) return toError(`Access denied: translators can only create their own contribution branch ' + contribBranchName(user) + '.`);
+        if (!canWriteBranch(project, user, name)) return toError(`Access denied: translators can only create their own contribution branch ' + (project.team[user.id].contribBranch || contribBranchName(user)) + '.`);
         const branch = await ProjectDao.createBranch(projectId, name, from || "main");
         return toResult({ name: branch.name, id: branch.id });
       } catch (e) {
@@ -361,7 +361,7 @@ const createMcpServer = (user) => {
       try {
         const project = await getAccessibleProject(user, projectId);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot commit.`);
-        if (!canWriteBranch(project, user, branch)) return toError(`Access denied: translators can only commit their own contribution branch ' + contribBranchName(user) + '.`);
+        if (!canWriteBranch(project, user, branch)) return toError(`Access denied: translators can only commit their own contribution branch ' + (project.team[user.id].contribBranch || contribBranchName(user)) + '.`);
         assertBranchWritable(project, branch);
         const commit = await ProjectDao.createCommit(projectId, branch, message, user.id);
         return toResult({ id: commit.id, message: commit.message, timestamp: commit.timestamp, termCount: (commit.terms || []).length });

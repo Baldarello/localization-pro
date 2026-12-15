@@ -1,7 +1,6 @@
 // Auth condivisa: sessione Passport, API key (X-Api-Key-Prefix + Authorization: Bearer) o X-User-ID.
 const UserDao = require("../database/dao/UserDao.js");
 const ProjectDao = require("../database/dao/ProjectDao.js");
-const { contribBranchName } = require("../constants.js");
 const logger = require("../helpers/logger.js").default;
 
 // Risolve l'utente dalla richiesta. Ritorna { user } (user null se anonimo),
@@ -80,7 +79,13 @@ const canWriteBranch = (project, user, branchName) => {
   const membership = project && project.team && project.team[user.id];
   if (!membership) return false;
   if (membership.role === "admin" || membership.role === "editor") return true;
-  return membership.role === "translator" && branchName === contribBranchName(user);
+  if (membership.role !== "translator") return false;
+  // Il branch di contribuzione e' salvato sul membership (il nome utente puo' cambiare nel tempo).
+  if (membership.contribBranch) return branchName === membership.contribBranch;
+  // Fallback legacy: branch creato prima del campo contribBranch, ricavato dal nome contrib-<...>-<idSuffix>
+  const suffix = `-${String(user.id).replace(/^user-/, "")}`;
+  const legacy = (project.branches || []).find((b) => b.name.startsWith("contrib-") && b.name.endsWith(suffix));
+  return !!legacy && legacy.name === branchName;
 };
 const canWriteLocale = (project, userId, langCode) => {
   const membership = project && project.team && project.team[userId];

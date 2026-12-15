@@ -129,7 +129,8 @@ const formatProject = (project) => {
         plainProject.team[user.id] = {
           role: user.TeamMembership.role,
           // Final fallback to ensure it's an array, handles null/undefined from DB
-          languages: Array.isArray(languages) ? languages : []
+          languages: Array.isArray(languages) ? languages : [],
+          contribBranch: user.TeamMembership.contribBranch || null
         };
       }
     });
@@ -300,13 +301,17 @@ const contributeToProject = async (projectId, user, languages) => {
     if (existing.role !== "translator") {
       throw new ValidationError(`You are already a member of this project as '${existing.role}'.`, 400);
     }
-    if (chosen.length) await import_models.TeamMembership.update({ languages: chosen }, { where: { projectId, userId } });
+    const update = {};
+    if (chosen.length) update.languages = chosen;
+    if (!existing.contribBranch) update.contribBranch = branchName;
+    if (Object.keys(update).length) await import_models.TeamMembership.update(update, { where: { projectId, userId } });
   } else {
     await import_models.TeamMembership.create({
       projectId,
       userId,
       role: "translator",
-      languages: chosen.length ? chosen : projectLanguages
+      languages: chosen.length ? chosen : projectLanguages,
+      contribBranch: branchName
     });
   }
   let branch = await import_models.Branch.findOne({ where: { projectId, name: branchName } });

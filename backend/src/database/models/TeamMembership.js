@@ -46,6 +46,11 @@ TeamMembership.init({
     // Array of lang codes
     allowNull: false,
     defaultValue: []
+  },
+  // Nome del branch personale di contribuzione (translator su progetti pubblici): contrib-<nome>-<id>
+  contribBranch: {
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: true
   }
   // projectId and userId are added via associations
 }, {
