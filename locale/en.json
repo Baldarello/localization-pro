@@ -22,5 +22,9 @@
   "auth.or": "OR",
   "tabs.translate": "Translate",
   "tabs.history": "History",
-  "tabs.stats": "Stats"
+  "tabs.stats": "Stats",
+  "nav.docs": "Docs",
+  "nav.dashboard": "Dashboard",
+  "nav.privacy": "Privacy",
+  "nav.terms": "Terms"
 }

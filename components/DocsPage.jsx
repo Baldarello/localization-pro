@@ -1,8 +1,7 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, Divider, Chip, Tooltip, IconButton, Alert, ListItemText, List, ListItemButton } from "@mui/material";
-import TranslateIcon from "@mui/icons-material/Translate";
+import { Typography, Button, Container, Box, Paper, Divider, Chip, Tooltip, IconButton, Alert, ListItemText, List, ListItemButton } from "@mui/material";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CheckIcon from "@mui/icons-material/Check";
 import ApiIcon from "@mui/icons-material/Api";
@@ -12,7 +11,7 @@ import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import TerminalIcon from "@mui/icons-material/Terminal";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import { useStores } from "../stores/StoreProvider";
-import UiLanguageSelect from "./UiLanguageSelect";
+import PublicHeader from "./PublicHeader";
 const CodeBlock = ({ code }) => {
   const [copied, setCopied] = useState(false);
   const handleCopy = () => {
@@ -26,8 +25,8 @@ const CodeBlock = ({ code }) => {
   ] });
 };
 const uiContent = {
-  en: { onThisPage: "On this page", docs: "Docs", login: "Login", signup: "Sign Up", home: "Home", privacy: "Privacy", terms: "Terms", rights: "All rights reserved." },
-  it: { onThisPage: "In questa pagina", docs: "Docs", login: "Accedi", signup: "Registrati", home: "Home", privacy: "Privacy", terms: "Termini", rights: "Tutti i diritti riservati." }
+  en: { onThisPage: "On this page", docs: "Docs", home: "Home", privacy: "Privacy", terms: "Terms", rights: "All rights reserved." },
+  it: { onThisPage: "In questa pagina", docs: "Docs", home: "Home", privacy: "Privacy", terms: "Termini", rights: "Tutti i diritti riservati." }
 };
 const heroContent = {
   en: { title: "Documentation", subtitle: "REST API, MCP server for AI agents and CI integration — everything you need to manage translations programmatically." },
@@ -331,32 +330,7 @@ const DocsPage = observer(() => {
     document.title = lang === "it" ? "Documentazione API & MCP - TnT" : "API & MCP Docs - TnT";
   }, [lang, uiStore.uiLanguage]);
   return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "background.default" }, children: [
-    /* @__PURE__ */ jsx(
-      AppBar,
-      {
-        position: "static",
-        color: "transparent",
-        elevation: 0,
-        sx: { borderBottom: 1, borderColor: "divider", flexShrink: 0 },
-        children: /* @__PURE__ */ jsx(Container, { maxWidth: "lg", children: /* @__PURE__ */ jsxs(Toolbar, { disableGutters: true, children: [
-          /* @__PURE__ */ jsxs(
-            Box,
-            {
-              component: "a", href: "/", onClick: (e) => { e.preventDefault(); uiStore.setView("home"); },
-              sx: { display: "flex", alignItems: "center", cursor: "pointer", textDecoration: "none", color: "inherit" },
-              children: [
-                /* @__PURE__ */ jsx(TranslateIcon, { sx: { mr: 2, color: "primary.main" } }),
-                /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { fontWeight: "bold" }, children: "TnT" })
-              ]
-            }
-          ),
-          /* @__PURE__ */ jsx(Box, { sx: { flexGrow: 1 } }),
-          /* @__PURE__ */ jsx(UiLanguageSelect, {}),
-          /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1, display: { xs: "none", sm: "inline-flex" } }, children: uiContent[lang].login }),
-          /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: uiContent[lang].signup })
-        ] }) })
-      }
-    ),
+    /* @__PURE__ */ jsx(PublicHeader, { active: "docs" }),
     /* @__PURE__ */ jsx(Box, { component: "main", id: "main", sx: { flexGrow: 1 }, children: /* @__PURE__ */ jsx(Container, { maxWidth: "lg", sx: { py: { xs: 3, md: 5 } }, children: /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", gap: { md: 5 } }, children: [
       /* @__PURE__ */ jsx(Box, { component: "nav", "aria-label": "Docs sections", sx: { display: { xs: "none", md: "block" }, width: 200, flexShrink: 0 }, children: /* @__PURE__ */ jsxs(List, { dense: true, sx: { position: "sticky", top: 24 }, children: [
         /* @__PURE__ */ jsx(Typography, { variant: "overline", color: "text.secondary", sx: { px: 2 }, children: uiContent[lang].onThisPage }),

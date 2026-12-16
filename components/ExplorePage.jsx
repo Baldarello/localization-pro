@@ -1,14 +1,14 @@
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
-import { AppBar, Toolbar, Typography, Button, Container, Box, TextField, Card, CardContent, CardActions, Chip, CircularProgress, InputAdornment, MenuItem } from "@mui/material";
+import { Typography, Button, Container, Box, TextField, Card, CardContent, CardActions, Chip, CircularProgress, InputAdornment, MenuItem } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import TranslateIcon from "@mui/icons-material/Translate";
 import PeopleIcon from "@mui/icons-material/People";
 import { useStores } from "../stores/StoreProvider";
-import UiLanguageSelect from "./UiLanguageSelect";
+import PublicHeader from "./PublicHeader";
 const ExplorePage = observer(() => {
-  const { uiStore, authStore, apiClient } = useStores();
+  const { uiStore, apiClient } = useStores();
   const [projects, setProjects] = useState(null);
   const [q, setQ] = useState("");
   const [lang, setLang] = useState("");
@@ -25,17 +25,7 @@ const ExplorePage = observer(() => {
   }, [q, lang, apiClient]);
   const allLangs = [...new Set((projects || []).flatMap((p) => (p.languages || []).map((l) => l.code)))].sort();
   return /* @__PURE__ */ jsxs(Box, { children: [
-    /* @__PURE__ */ jsx(AppBar, { position: "static", color: "transparent", elevation: 0, sx: { borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }, children: /* @__PURE__ */ jsxs(Toolbar, { children: [
-      /* @__PURE__ */ jsx(TranslateIcon, { color: "primary", sx: { mr: 1 } }),
-      /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { flexGrow: 1, cursor: "pointer", fontWeight: "bold" }, onClick: () => uiStore.setView("home"), children: "TnT" }),
-      /* @__PURE__ */ jsx(UiLanguageSelect, {}),
-      /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), children: "Explore" }),
-      /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: "Docs" }),
-      authStore.currentUser ? /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("app"), children: "Dashboard" }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), children: "Login" }),
-        /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: "Sign Up" })
-      ] })
-    ] }) }),
+    /* @__PURE__ */ jsx(PublicHeader, { active: "explore" }),
     /* @__PURE__ */ jsxs(Container, { maxWidth: "md", sx: { py: 5 }, children: [
       /* @__PURE__ */ jsx(Typography, { variant: "h4", gutterBottom: true, sx: { fontWeight: "bold" }, children: "Explore public projects" }),
       /* @__PURE__ */ jsx(Typography, { color: "text.secondary", sx: { mb: 3 }, children: "Community localization projects open to everyone. Pick one, sign up and contribute translations on your own branch \u2014 the project owner reviews and merges them." }),

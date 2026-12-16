@@ -2,10 +2,9 @@ import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react-lite";
 import { runInAction } from "mobx";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Card, CardContent, Chip, CircularProgress, Checkbox, FormControlLabel, FormGroup, Alert, Paper, Table, TableBody, TableCell, TableRow } from "@mui/material";
-import TranslateIcon from "@mui/icons-material/Translate";
+import { Typography, Button, Container, Box, Card, CardContent, Chip, CircularProgress, Checkbox, FormControlLabel, FormGroup, Alert, Paper, Table, TableBody, TableCell, TableRow } from "@mui/material";
 import { useStores } from "../stores/StoreProvider";
-import UiLanguageSelect from "./UiLanguageSelect";
+import PublicHeader from "./PublicHeader";
 const ContributePage = observer(() => {
   const { uiStore, authStore, projectStore, apiClient } = useStores();
   const projectId = uiStore.contributeProjectId;
@@ -66,17 +65,7 @@ const ContributePage = observer(() => {
     }
   };
   return /* @__PURE__ */ jsxs(Box, { children: [
-    /* @__PURE__ */ jsx(AppBar, { position: "static", color: "transparent", elevation: 0, sx: { borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }, children: /* @__PURE__ */ jsxs(Toolbar, { children: [
-      /* @__PURE__ */ jsx(TranslateIcon, { color: "primary", sx: { mr: 1 } }),
-      /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { flexGrow: 1, cursor: "pointer", fontWeight: "bold" }, onClick: () => uiStore.setView("home"), children: "TnT" }),
-      /* @__PURE__ */ jsx(UiLanguageSelect, {}),
-      /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), children: "Explore" }),
-      /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: "Docs" }),
-      authStore.currentUser ? /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("app"), children: "Dashboard" }) : /* @__PURE__ */ jsxs(Fragment, { children: [
-        /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), children: "Login" }),
-        /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: "Sign Up" })
-      ] })
-    ] }) }),
+    /* @__PURE__ */ jsx(PublicHeader, { active: "explore" }),
     /* @__PURE__ */ jsx(Container, { maxWidth: "md", sx: { py: 5 }, children: error ? /* @__PURE__ */ jsx(Alert, { severity: "error", children: error }) : !project ? /* @__PURE__ */ jsx(Box, { sx: { textAlign: "center", py: 6 }, children: /* @__PURE__ */ jsx(CircularProgress, {}) }) : /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx(Typography, { variant: "h4", gutterBottom: true, sx: { fontWeight: "bold" }, children: project.name }),
       project.description && /* @__PURE__ */ jsx(Typography, { color: "text.secondary", sx: { mb: 2 }, children: project.description }),

@@ -1,8 +1,10 @@
 import { jsx, jsxs } from "react/jsx-runtime";
-import { useEffect, useState } from "react";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Divider } from "@mui/material";
-import TranslateIcon from "@mui/icons-material/Translate";
+import { useEffect } from "react";
+import { observer } from "mobx-react-lite";
+import { Typography, Button, Container, Box, Divider } from "@mui/material";
 import { useStores } from "../stores/StoreProvider";
+import { translate } from "../locale/index.js";
+import PublicHeader from "./PublicHeader";
 const legal = {
   en: {
     privacy: {
@@ -81,39 +83,22 @@ const legal = {
     }
   }
 };
-const LegalPage = ({ page }) => {
+const LegalPage = observer(({ page }) => {
   const { uiStore } = useStores();
-  const [lang, setLang] = useState("en");
+  const t = (key) => translate(uiStore.uiLanguage, key);
+  // Contenuti legali disponibili solo in en/it: per le altre lingue UI si usa il fallback en.
+  const lang = ["en", "it"].includes(uiStore.uiLanguage) ? uiStore.uiLanguage : "en";
   const content = legal[lang][page];
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = uiStore.uiLanguage;
     document.title = content.title + " - TnT";
-  }, [lang, content.title]);
-  const navLink = (view, label) => /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => uiStore.setView(view), sx: { textTransform: "none" }, children: label });
+  }, [lang, uiStore.uiLanguage, content.title]);
+  const navLink = (view, label) => /* @__PURE__ */ jsx(Button, { color: uiStore.view === view ? "primary" : "inherit", size: "small", onClick: () => uiStore.setView(view), sx: { textTransform: "none", mr: 1 }, children: label });
   return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "background.default" }, children: [
-    /* @__PURE__ */ jsx(
-      AppBar,
-      {
-        position: "static",
-        color: "transparent",
-        elevation: 0,
-        sx: { borderBottom: 1, borderColor: "divider", flexShrink: 0 },
-        children: /* @__PURE__ */ jsx(Container, { maxWidth: "lg", children: /* @__PURE__ */ jsxs(Toolbar, { disableGutters: true, children: [
-          /* @__PURE__ */ jsxs(Box, { component: "a", href: "/", onClick: (e) => { e.preventDefault(); uiStore.setView("home"); }, sx: { display: "flex", alignItems: "center", cursor: "pointer", textDecoration: "none", color: "inherit" }, children: [
-            /* @__PURE__ */ jsx(TranslateIcon, { sx: { mr: 2, color: "primary.main" } }),
-            /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { fontWeight: "bold" }, children: "TnT" })
-          ] }),
-          /* @__PURE__ */ jsx(Box, { sx: { flexGrow: 1 } }),
-          /* @__PURE__ */ jsx(Button, { color: uiStore.view === "docs" ? "primary" : "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: "Docs" }),
-          /* @__PURE__ */ jsx(Button, { color: uiStore.view === "privacy" ? "primary" : "inherit", onClick: () => uiStore.setView("privacy"), sx: { mr: 1 }, children: "Privacy" }),
-          /* @__PURE__ */ jsx(Button, { color: uiStore.view === "terms" ? "primary" : "inherit", onClick: () => uiStore.setView("terms"), sx: { mr: 1 }, children: "Terms" }),
-          /* @__PURE__ */ jsxs(Button, { variant: lang === "en" ? "contained" : "text", color: "inherit", size: "small", onClick: () => setLang("en"), sx: { minWidth: 0, px: 1 }, children: ["EN"] }),
-          /* @__PURE__ */ jsxs(Button, { variant: lang === "it" ? "contained" : "text", color: "inherit", size: "small", onClick: () => setLang("it"), sx: { minWidth: 0, px: 1, mr: 1 }, children: ["IT"] }),
-          /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1, display: { xs: "none", sm: "inline-flex" } }, children: "Login" }),
-          /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), sx: { display: { xs: "none", sm: "inline-flex" } }, children: "Sign Up" })
-        ] }) })
-      }
-    ),
+    /* @__PURE__ */ jsx(PublicHeader, { active: uiStore.view, children: [
+      navLink("privacy", t("nav.privacy")),
+      navLink("terms", t("nav.terms"))
+    ] }),
     /* @__PURE__ */ jsx(Box, { component: "main", id: "main", sx: { flexGrow: 1 }, children: /* @__PURE__ */ jsx(Container, { maxWidth: "md", sx: { py: { xs: 3, md: 5 } }, children: [
       /* @__PURE__ */ jsx(Typography, { variant: "h3", component: "h1", sx: { fontWeight: "bold", mb: 1 }, children: content.title }),
       /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", sx: { mb: 3 }, children: (lang === "it" ? "Ultimo aggiornamento: " : "Last updated: ") + content.updated }),
@@ -139,7 +124,7 @@ const LegalPage = ({ page }) => {
       ] })
     ] }) })
   ] });
-};
+});
 var LegalPage_default = LegalPage;
 export {
   LegalPage_default as default

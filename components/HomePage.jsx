@@ -1,8 +1,7 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, SvgIcon, ListItemIcon, ListItemText, Divider, List, ListItem, Chip, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
-import TranslateIcon from "@mui/icons-material/Translate";
+import { Typography, Button, Container, Box, Paper, SvgIcon, ListItemIcon, ListItemText, Divider, List, ListItem, Chip, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import PeopleIcon from "@mui/icons-material/People";
 import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
@@ -18,7 +17,7 @@ import StarIcon from "@mui/icons-material/Star";
 import { useStores } from "../stores/StoreProvider";
 import { useTheme } from "@mui/material/styles";
 import { GitHubIcon } from "./icons";
-import UiLanguageSelect from "./UiLanguageSelect";
+import PublicHeader from "./PublicHeader";
 const features = [
   {
     icon: AccountTreeIcon,
@@ -246,32 +245,7 @@ const HomePage = observer(() => {
   const proPlanContent = pricingContent[lang].cloudPro;
   const mailtoLink = `mailto:${proPlanContent.contactEmail}?subject=${encodeURIComponent(proPlanContent.contactSubject)}&body=${encodeURIComponent(proPlanContent.contactBody)}`;
   return /* @__PURE__ */ jsxs(Box, { sx: { bgcolor: "background.default", color: "text.primary", minHeight: "100vh" }, children: [
-    /* @__PURE__ */ jsx(
-      AppBar,
-      {
-        position: "static",
-        color: "transparent",
-        elevation: 0,
-        sx: { borderBottom: 1, borderColor: "divider" },
-        children: /* @__PURE__ */ jsx(Container, { maxWidth: "lg", children: /* @__PURE__ */ jsxs(Toolbar, { disableGutters: true, children: [
-          /* @__PURE__ */ jsx(TranslateIcon, { sx: { mr: 2, color: "primary.main" } }),
-          /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { flexGrow: 1, fontWeight: "bold" }, children: "TnT" }),
-          /* @__PURE__ */ jsx(UiLanguageSelect, {}),
-          /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "none", sm: "block" } }, children: [
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: navContent[lang].docs }),
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), sx: { mr: 1 }, children: navContent[lang].explore }),
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1 }, children: navContent[lang].login }),
-            /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: navContent[lang].signup })
-          ] }),
-          /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "block", sm: "none" } }, children: [
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: navContent[lang].docs }),
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), children: navContent[lang].explore }),
-            /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), children: navContent[lang].login }),
-            /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", size: "small", onClick: () => uiStore.setView("register"), children: navContent[lang].signup })
-          ] })
-        ] }) })
-      }
-    ),
+    /* @__PURE__ */ jsx(PublicHeader, { active: "home" }),
     /* @__PURE__ */ jsxs("main", { children: [
       /* @__PURE__ */ jsx(
         Box,
