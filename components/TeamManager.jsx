@@ -117,7 +117,7 @@ const TeamManager = observer(() => {
           },
           children: "Copy contribution link"
         }),
-        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1, flexGrow: 1 }, children: [
+        /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1, flex: "1 1 100%", minWidth: 0 }, children: [
           /* @__PURE__ */ jsx(TextField, {
             size: "small",
             fullWidth: true,
