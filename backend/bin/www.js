@@ -74,4 +74,6 @@ function startServer() {
     process.exit(1);
   }
 }
+// Progetto pubblico "LocalizationPro" (self) creato idempotente all'avvio, dopo le migrazioni.
+require("../src/database/ensureSelfProject.js").ensureSelfProject().catch((err) => import_logger.default.error("Failed to ensure self project:", err));
 startServer();
