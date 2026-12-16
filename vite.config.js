@@ -18,13 +18,7 @@ export default defineConfig(({ mode, command }) => {
       hmr: false,
     },
     define: {
-      'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
       'process.env.API_BASE_URL': JSON.stringify(apiBase),
-      // AI gateway custom (OpenAI-compatible): se AI_BASE_URL e' vuota si usa Google GenAI con GEMINI_API_KEY
-      'process.env.AI_BASE_URL': JSON.stringify(env.AI_BASE_URL || ''),
-      'process.env.AI_API_KEY': JSON.stringify(env.AI_API_KEY || ''),
-      'process.env.AI_MODEL': JSON.stringify(env.AI_MODEL || ''),
     },
     resolve: {
       alias: {

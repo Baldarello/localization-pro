@@ -95,11 +95,20 @@ const initializeWebSocketServer = (server) => {
             }
             break;
           case "client_typing_start":
-            broadcastTypingEvent(userId, data.payload, true);
+          case "client_typing_stop": {
+            // Come client_viewing_branch: membership check prima di fare broadcast sul progetto
+            const payload = data.payload;
+            if (payload && payload.projectId) {
+              const ProjectDao = require("../database/dao/ProjectDao.js");
+              const project = await ProjectDao.getProjectById(payload.projectId).catch(() => null);
+              if (!project || !project.team || !project.team[userId]) {
+                import_logger.default.warn(`User ${userId} tried to send typing event for project ${payload.projectId} without membership. Ignored.`);
+                break;
+              }
+            }
+            broadcastTypingEvent(userId, payload, data.type === "client_typing_start");
             break;
-          case "client_typing_stop":
-            broadcastTypingEvent(userId, data.payload, false);
-            break;
+          }
         }
       } catch (error) {
         import_logger.default.error(`Error processing WebSocket message from user ${userId}:`, error);

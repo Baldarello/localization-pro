@@ -82,6 +82,16 @@ app.use((0, import_cors.default)({
     "access-control-allow-headers"
   ]
 }));
+// CSRF defense-in-depth: le richieste che modificano stato con un header Origin non allowlistato
+// vengono rifiutate (il cookie SameSite=lax copre gia' i cross-site, questo blocca anche client furbi).
+app.use((req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS") return next();
+  const origin = req.headers.origin;
+  if (origin && !isAllowedOrigin(origin)) {
+    return res.status(403).json({ message: "Forbidden: origin not allowed" });
+  }
+  next();
+});
 app.use(import_express.default.json({ limit: "10mb" }));
 app.use(import_express.default.urlencoded({ extended: false, limit: "10mb" }));
 
@@ -143,8 +153,9 @@ const sessionParser = (0, import_express_session.default)({
     // This keeps the user logged in across page reloads and browser sessions.
     maxAge: 7 * 24 * 60 * 60 * 1e3,
     // 7 days in milliseconds
-    // Explicitly set SameSite for cross-origin session persistence
-    sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    // SameSite=lax: le richieste same-site (sottodomini tnl.one) continuano a portare il cookie
+    // anche via fetch, mentre un sito esterno non puo' farle (CSRF bloccato a livello di cookie).
+    sameSite: "lax",
     // Set the domain to allow cookies to be shared across subdomains in production
     domain: cookieDomain
   }

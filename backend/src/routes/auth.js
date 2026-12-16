@@ -115,7 +115,8 @@ router.post("/register", import_auth.rateLimit(5, 60e3), async (req, res, next) 
     const newUser = await UserDao.registerUser(name, email, pass, ref);
     res.status(201).json({ user: newUser, message: "Registration successful!" });
   } catch (error) {
-    res.status(400).json({ message: error.message });
+    // Messaggio generico: niente account enumeration via messaggio di errore.
+    res.status(400).json({ message: "Registration failed: invalid data or email already in use." });
   }
 });
 router.post("/forgot-password", import_auth.rateLimit(5, 60e3), async (req, res, next) => {

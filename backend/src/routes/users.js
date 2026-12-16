@@ -36,7 +36,8 @@ var import_auth = require("../middleware/auth.js");
 const router = (0, import_express.Router)();
 router.get("/", import_auth.authenticate, async (req, res, next) => {
   try {
-    const users = await UserDao.getAllUsers();
+    // Solo self + co-membri dei miei progetti: niente elenco utenti globale con email.
+    const users = await UserDao.getAllUsersForMember(req.user.id);
     res.json(users);
   } catch (error) {
     next(error);

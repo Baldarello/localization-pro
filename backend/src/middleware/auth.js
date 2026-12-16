@@ -23,8 +23,9 @@ const resolveAuthUser = async (req) => {
       return { error: 500 };
     }
   }
-  // X-User-ID e' una backdoor di sviluppo: la accettiamo solo fuori produzione.
-  const userId = process.env.NODE_ENV === "production" ? undefined : req.headers["x-user-id"];
+  // X-User-ID e' una backdoor di sviluppo: la accettiamo solo fuori produzione E solo se
+  // DEV_USER_ID_HEADER=true e' impostato esplicitamente (mai in prod, mai di default).
+  const userId = process.env.NODE_ENV === "production" || process.env.DEV_USER_ID_HEADER !== "true" ? undefined : req.headers["x-user-id"];
   if (!userId) return { user: null };
   try {
     const user = await UserDao.getUserById(userId);
@@ -117,6 +118,21 @@ const requireWriteAccess = (getBranchName, getLangCode) => async (req, res, next
   }
 };
 
+// Blocca le écriture su branch protetti (isProtected). Da usare DOPO requireProjectMember
+// (usa req.project) e requireWriteAccess, sulle route che modificano il branch.
+const requireBranchNotProtected = (getBranchName) => async (req, res, next) => {
+  try {
+    const branchName = getBranchName(req);
+    const branch = (req.project.branches || []).find((b) => b.name === branchName);
+    if (branch && branch.isProtected) {
+      return res.status(403).json({ message: "Forbidden: this branch is protected." });
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
 // Rate limiter in-memory (per IP+path): enough to slow brute force without external deps.
 const rateLimit = (max, windowMs) => {
   const attempts = new Map();
@@ -134,4 +150,4 @@ const rateLimit = (max, windowMs) => {
   };
 };
 
-module.exports = { authenticate, authenticateOptional, requireProjectMember, requireWriteAccess, canWriteBranch, canWriteLocale, resolveContribBranch, rateLimit };
+module.exports = { authenticate, authenticateOptional, requireProjectMember, requireWriteAccess, requireBranchNotProtected, canWriteBranch, canWriteLocale, resolveContribBranch, rateLimit };

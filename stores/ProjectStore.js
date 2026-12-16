@@ -1,35 +1,24 @@
 import { makeAutoObservable, runInAction } from "mobx";
 import { UserRole } from "../types";
 import { AVAILABLE_LANGUAGES } from "../constants.js";
-import { GoogleGenAI } from "@google/genai";
 
-// AI gateway: se AI_BASE_URL e' impostata (build-time) usa un endpoint OpenAI-compatible
-// (chat/completions), altrimenti fallback su Google GenAI con GEMINI_API_KEY.
+const API_BASE_URL = process.env.API_BASE_URL || "https://localizationpro-api.tnl.one/api/v1";
+
+// AI actions: la chiamata va al backend (POST /api/v1/ai/generate) che detiene le chiavi AI
+// (AI_BASE_URL/AI_API_KEY/AI_MODEL oppure GEMINI_API_KEY). Nessuna chiave nel bundle client.
 const aiGenerateText = async (contents, systemInstruction) => {
-  const baseUrl = process.env.AI_BASE_URL;
-  if (baseUrl) {
-    const res = await fetch(`${baseUrl.replace(/\/+$/, "")}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.AI_API_KEY || ""}` },
-      body: JSON.stringify({
-        model: process.env.AI_MODEL || "gpt-4o-mini",
-        messages: [
-          ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
-          { role: "user", content: contents }
-        ]
-      })
-    });
-    if (!res.ok) throw new Error(`AI gateway error: ${res.status}`);
-    const data = await res.json();
-    return data.choices?.[0]?.message?.content ?? "";
-  }
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const response = await ai.models.generateContent({
-    model: "gemini-2.5-flash",
-    contents,
-    ...(systemInstruction ? { config: { systemInstruction } } : {})
+  const res = await fetch(`${API_BASE_URL}/ai/generate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ contents, systemInstruction })
   });
-  return response.text;
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.message || `AI request failed: ${res.status}`);
+  }
+  const data = await res.json();
+  return data.text ?? "";
 };
 
 const areTermsEqual = (term1, term2) => {
@@ -669,6 +658,8 @@ class ProjectStore {
         const row = [term.text];
         languageCodes.forEach((langCode) => {
           let value = term.translations[langCode] || "";
+          // CSV formula injection: le celle che iniziano con = + - @ vengono neutralizzate
+          if (/^[=+\-@]/.test(value)) value = "'" + value;
           if (value.includes(",") || value.includes('"') || value.includes("\n")) {
             value = `"${value.replace(/"/g, '""')}"`;
           }

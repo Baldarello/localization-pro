@@ -35,8 +35,9 @@ import LockOpenIcon from "@mui/icons-material/LockOpen";
 import { useStores } from "../stores/StoreProvider";
 import { UserRole } from "../types";
 const createWordDiff = (oldText = "", newText = "") => {
-  const oldWords = oldText.split(/(\s+)/).filter(Boolean);
-  const newWords = newText.split(/(\s+)/).filter(Boolean);
+  // Cap ai testi: la DP e' O(n*m) e i testi delle traduzioni sono user-controlled (niente DoS client)
+  const oldWords = oldText.slice(0, 4000).split(/(\s+)/).filter(Boolean);
+  const newWords = newText.slice(0, 4000).split(/(\s+)/).filter(Boolean);
   const n = oldWords.length;
   const m = newWords.length;
   const dp = Array(n + 1).fill(null).map(() => Array(m + 1).fill(0));

@@ -1,18 +1,12 @@
 const API_BASE_URL = process.env.API_BASE_URL || "https://localizationpro-api.tnl.one/api/v1";
 class ApiClient {
-  // The currentUserId is no longer needed for auth, as the session cookie handles it.
-  // It's kept here as the backend still uses it for mock authentication. This could be removed
-  // if the backend fully switches to session-only auth for all endpoints.
-  currentUserId = null;
+  // Auth solo via cookie di sessione (credentials: "include"): niente X-User-ID né token in localStorage.
   uiStore = null;
   getBaseUrl() {
     return API_BASE_URL;
   }
   setUiStore(uiStore) {
     this.uiStore = uiStore;
-  }
-  setAuth(userId) {
-    this.currentUserId = userId;
   }
   async apiFetch(endpoint, options = {}, noLoader = false) {
     if (!noLoader) {
@@ -22,9 +16,6 @@ class ApiClient {
       "Content-Type": "application/json",
       ...options.headers
     };
-    if (this.currentUserId) {
-      headers["X-User-ID"] = this.currentUserId;
-    }
     try {
       const response = await fetch(`${API_BASE_URL}${endpoint}`, {
         ...options,
@@ -61,9 +52,6 @@ class ApiClient {
         method: "POST",
         body: JSON.stringify({ email, pass })
       });
-      if (user) {
-        this.setAuth(user.id);
-      }
       return user;
     } catch (error) {
       return null;
@@ -87,7 +75,6 @@ class ApiClient {
   async logout() {
     try {
       await this.apiFetch("/auth/logout", { method: "POST" });
-      this.setAuth(null);
     } catch (error) {
       console.error("Logout failed:", error);
     }

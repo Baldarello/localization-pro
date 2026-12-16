@@ -32,6 +32,7 @@ __export(UserDao_exports, {
   findUserByEmail: () => findUserByEmail,
   findUserByReferralCode: () => findUserByReferralCode,
   getAllUsers: () => getAllUsers,
+  getAllUsersForMember: () => getAllUsersForMember,
   getReferralsForUser: () => getReferralsForUser,
   getNotificationsForUser: () => getNotificationsForUser,
   getUserById: () => getUserById,
@@ -120,6 +121,22 @@ const getAllUsers = async () => {
   });
   return users.map((u) => parseUser(u));
 };
+// Solo l'utente stesso + gli utenti che condividono almeno un progetto con lui (per la UI team).
+// Niente email/googleId/referralCode di estranei.
+const getAllUsersForMember = async (requesterId) => {
+  const myMemberships = await import_models.TeamMembership.findAll({ where: { userId: requesterId } });
+  const projectIds = myMemberships.map((m) => m.projectId);
+  const ids = new Set([requesterId]);
+  if (projectIds.length) {
+    const coMemberships = await import_models.TeamMembership.findAll({ where: { projectId: { [import_sequelize.Op.in]: projectIds } } });
+    for (const m of coMemberships) ids.add(m.userId);
+  }
+  const users = await import_models.User.findAll({
+    where: { id: { [import_sequelize.Op.in]: [...ids] } },
+    attributes: { exclude: ["password", "resetPasswordToken", "resetPasswordExpires", "googleId", "referralCode"] }
+  });
+  return users.map((u) => parseUser(u));
+};
 const findUserByEmail = async (email) => {
   return await import_models.User.findOne({ where: { email } });
 };
@@ -196,10 +213,16 @@ const updateUserName = async (userId, newName) => {
   }
   return null;
 };
+// Allowlist delle chiavi settings modificabili via API (niente mass assignment di req.body).
+const ALLOWED_SETTINGS = ["commitNotifications", "mentionNotifications"];
 const updateUserSettings = async (userId, settings) => {
   const user = await import_models.User.findByPk(userId);
   if (user) {
-    user.settings = { ...user.settings, ...settings };
+    const clean = {};
+    for (const k of ALLOWED_SETTINGS) {
+      if (settings && Object.prototype.hasOwnProperty.call(settings, k)) clean[k] = Boolean(settings[k]);
+    }
+    user.settings = { ...user.settings, ...clean };
     await user.save();
     return parseUser(user);
   }

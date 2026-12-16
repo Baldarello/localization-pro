@@ -68,7 +68,8 @@ const createMcpServer = (user) => {
           const newUser = await UserDao.registerUser(name, email, pass, ref);
           return toResult({ user: newUser, message: "Registration successful! Log in via /api/v1/auth/login to get a session, or create a project API key." });
         } catch (e) {
-          return toError(e.message);
+          // Messaggio generico: niente account enumeration via messaggio di errore.
+          return toError("Registration failed: invalid data or email already in use.");
         }
       }
     );

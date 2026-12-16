@@ -215,7 +215,7 @@ const createProject = async (name, userId) => {
   }
   const englishLang = import_constants.AVAILABLE_LANGUAGES.find((l) => l.code === "en") || { code: "en", name: "English" };
   const newProject = await import_models.Project.create({
-    id: `proj-${Date.now()}`,
+    id: `proj-${import_crypto.default.randomBytes(8).toString("hex")}`,
     name,
     languages: [englishLang],
     defaultLanguageCode: "en",
@@ -572,6 +572,8 @@ const revokeInvitation = async (projectId, invitationId) => {
 };
 const removeMember = async (projectId, userId) => {
   await import_models.TeamMembership.destroy({ where: { projectId, userId } });
+  // Le API key del membro rimosso non devono restare valide
+  await import_models.ApiKey.destroy({ where: { projectId, createdById: userId } });
 };
 const updateMemberRole = async (projectId, userId, role) => {
   await import_models.TeamMembership.update({ role }, { where: { projectId, userId } });
@@ -607,7 +609,7 @@ const createCommit = async (projectId, branchName, message, authorId) => {
     const html = `
             <p>Hi there,</p>
             <p>A new commit has been made in <strong>${import_mailer.escapeHtml(project.name)}</strong> on branch "<strong>${import_mailer.escapeHtml(branchName)}</strong>" by <strong>${import_mailer.escapeHtml(author.name)}</strong>.</p>
-            <p><strong>Message:</strong> ${message}</p>
+            <p><strong>Message:</strong> ${import_mailer.escapeHtml(message)}</p>
             <p>You can view the changes in the project's history tab.</p>
             <hr>
             <p><small>You are receiving this because you have commit notifications enabled.</small></p>`;
@@ -660,8 +662,12 @@ const updateBranchProtection = async (projectId, branchName, isProtected, author
   (0, import_WebSocketServer.broadcastBranchUpdate)(projectId, branchName, authorId);
 };
 const createBranchFromCommit = async (projectId, commitId, newBranchName) => {
-  const commit = await import_models.Commit.findByPk(commitId);
-  if (!commit) throw new Error("Commit not found");
+  // Commit cercati solo dentro i branch del progetto: niente IDOR cross-project.
+  const commit = await import_models.Commit.findOne({
+    where: { id: commitId },
+    include: [{ model: import_models.Branch, as: "branch", where: { projectId } }]
+  });
+  if (!commit) throw new ValidationError("Commit not found in this project", 404);
   const newBranch = await import_models.Branch.create({ name: newBranchName, projectId, workingTerms: commit.terms });
   await import_models.Commit.create({
     id: `commit-${Date.now()}`,
@@ -675,6 +681,8 @@ const createBranchFromCommit = async (projectId, commitId, newBranchName) => {
 };
 const deleteBranch = async (projectId, branchName) => {
   if (branchName === "main") throw new Error("Cannot delete the main branch");
+  const branch = await import_models.Branch.findOne({ where: { projectId, name: branchName } });
+  if (branch && branch.isProtected) throw new Error("Cannot delete a protected branch");
   await import_models.Branch.destroy({ where: { projectId, name: branchName } });
 };
 const mergeBranches = async (projectId, sourceBranchName, targetBranchName, authorId) => {
@@ -747,9 +755,9 @@ const createComment = async (projectId, termId, content, parentId, authorId, bra
         const project = await import_models.Project.findByPk(projectId);
         const subject = `${import_mailer.escapeHtml(author.name)} mentioned you in ${import_mailer.escapeHtml(project.name)}`;
         const html = `
-                    <p>Hi ${user.name},</p>
+                    <p>Hi ${import_mailer.escapeHtml(user.name)},</p>
                     <p>${import_mailer.escapeHtml(author.name)} mentioned you in a comment on the term "<strong>${import_mailer.escapeHtml(termId)}</strong>" in the project "<strong>${import_mailer.escapeHtml(project.name)}</strong>".</p>
-                    <blockquote>${content.replace(/\n/g, "<br>")}</blockquote>
+                    <blockquote>${import_mailer.escapeHtml(content).replace(/\n/g, "<br>")}</blockquote>
                     <p><a href="${process.env.FRONTEND_URL || "http://localhost:5173"}">Click here to view the comment.</a></p>
                     <hr>
                     <p><small>You are receiving this because you have mention notifications enabled.</small></p>`;

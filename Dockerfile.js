@@ -14,21 +14,13 @@ COPY . .
 
 # Argomenti di build per le variabili d'ambiente (necessari per Vite durante la build)
 # Possono essere passati con --build-arg
-ARG GEMINI_API_KEY
 ARG REACT_APP_IS_PROD=true
 ARG NOINDEX
-ARG AI_BASE_URL
-ARG AI_API_KEY
-ARG AI_MODEL
 ARG SITE_URL
 
 # Imposta le variabili d'ambiente per il processo di build
-ENV GEMINI_API_KEY=$GEMINI_API_KEY
 ENV REACT_APP_IS_PROD=$REACT_APP_IS_PROD
 ENV NOINDEX=$NOINDEX
-ENV AI_BASE_URL=$AI_BASE_URL
-ENV AI_API_KEY=$AI_API_KEY
-ENV AI_MODEL=$AI_MODEL
 ENV SITE_URL=$SITE_URL
 
 # Esegue la build (crea la cartella /dist)

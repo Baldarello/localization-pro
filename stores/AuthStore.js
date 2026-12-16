@@ -12,10 +12,6 @@ class AuthStore {
   constructor(rootStore) {
     makeAutoObservable(this);
     this.rootStore = rootStore;
-    const token = localStorage.getItem("authToken");
-    if (token) {
-      this.rootStore.apiClient.setAuth(token);
-    }
   }
   fetchAuthConfig = async () => {
     try {
@@ -41,7 +37,6 @@ class AuthStore {
   login = async (email, pass) => {
     const user = await this.rootStore.apiClient.login(email, pass);
     if (user) {
-      localStorage.setItem("authToken", user.id);
       runInAction(() => {
         this.currentUser = user;
       });
@@ -57,14 +52,8 @@ class AuthStore {
   };
   checkAuthStatus = async () => {
     if (this.isAuthCheckComplete) return;
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      runInAction(() => {
-        this.isAuthCheckComplete = true;
-      });
-      return;
-    }
     try {
+      // Auth solo via cookie di sessione
       const user = await this.rootStore.apiClient.getCurrentUser();
       if (user) {
         runInAction(() => {
@@ -75,14 +64,9 @@ class AuthStore {
         if (["home", "login", "register", "forgotPassword"].includes(this.rootStore.uiStore.view)) {
           this.rootStore.uiStore.setView("app");
         }
-      } else {
-        localStorage.removeItem("authToken");
-        this.rootStore.apiClient.setAuth(null);
       }
     } catch (error) {
-      console.log("User not authenticated, clearing invalid token.");
-      localStorage.removeItem("authToken");
-      this.rootStore.apiClient.setAuth(null);
+      console.log("User not authenticated.");
     } finally {
       runInAction(() => {
         this.isAuthCheckComplete = true;
@@ -115,8 +99,6 @@ class AuthStore {
   logout = async () => {
     this.rootStore.uiStore.closeWebSocket();
     this.rootStore.uiStore.stopNotificationPolling();
-    localStorage.removeItem("authToken");
-    this.rootStore.apiClient.setAuth(null);
     await this.rootStore.apiClient.logout();
     runInAction(() => {
       this.currentUser = null;
