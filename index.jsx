@@ -4,6 +4,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { RootStore } from "./stores/RootStore";
 import { StoreProvider } from "./stores/StoreProvider";
+import "flag-icon-css/css/flag-icons.min.css";
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     setTimeout(() => {

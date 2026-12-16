@@ -33,7 +33,7 @@ const SECURITY_HEADERS = {
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'X-Frame-Options': 'DENY',
   // CSP: niente script inline (il bundle e' self-hosted); style/font dai CDN dei font gia' usati in index.html
-  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: https://cdnjs.cloudflare.com; connect-src 'self' https://localizationpro-api.tnl.one https://staging-localizationpro-api.tnl.one wss://localizationpro-api.tnl.one wss://staging-localizationpro-api.tnl.one; frame-ancestors 'none'; base-uri 'self'",
+  'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://localizationpro-api.tnl.one https://staging-localizationpro-api.tnl.one wss://localizationpro-api.tnl.one wss://staging-localizationpro-api.tnl.one; frame-ancestors 'none'; base-uri 'self'",
 };
 
 // Convenzione: la versione markdown di una pagina vive allo stesso path con suffisso .md.
