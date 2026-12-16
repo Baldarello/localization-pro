@@ -1,4 +1,4 @@
-import { createTheme } from "@mui/material/styles";
+import { createTheme, lighten } from "@mui/material/styles";
 const themes = {
   default: {
     primary: { main: "#1976d2" },
@@ -34,21 +34,33 @@ const luminance = (hex) => {
 const withContrastText = (color) => ({ main: color.main, contrastText: luminance(color.main) > 0.179 ? "rgba(0,0,0,0.87)" : "#fff" });
 const createAppTheme = (mode, themeName) => {
   const t = themes[themeName] || themes.default;
+  // In dark mode i colori brand scuri (es. #1976d2, #f50057) hanno poco contrasto sullo sfondo:
+  // si usa una variante schiarita, cosi' AppBar/bottoni/progress restano leggibili.
+  const dark = mode === "dark";
   return createTheme({
   palette: {
     mode,
-    primary: withContrastText(t.primary),
-    secondary: withContrastText(t.secondary),
-    ...mode === "light" ? {
+    primary: withContrastText({ main: dark ? lighten(t.primary.main, 0.45) : t.primary.main }),
+    secondary: withContrastText({ main: dark ? lighten(t.secondary.main, 0.45) : t.secondary.main }),
+    ...dark ? {
+      background: {
+        default: "#121212",
+        paper: "#1e1e1e"
+      },
+      text: {
+        primary: "rgba(255,255,255,0.95)",
+        secondary: "rgba(255,255,255,0.72)"
+      },
+      divider: "rgba(255,255,255,0.14)",
+      action: {
+        hover: "rgba(255,255,255,0.08)",
+        selected: "rgba(255,255,255,0.16)"
+      }
+    } : {
       background: {
         default: "#f5f5f5",
         // grey[100]
         paper: "#ffffff"
-      }
-    } : {
-      background: {
-        default: "#121212",
-        paper: "#1e1e1e"
       }
     }
   },

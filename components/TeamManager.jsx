@@ -106,7 +106,7 @@ const TeamManager = observer(() => {
             ]
           })
         ] }),
-        /* @__PURE__ */ jsx(Button, {
+        (project.visibility && project.visibility !== "private") && /* @__PURE__ */ jsx(Button, {
           size: "small",
           variant: "outlined",
           startIcon: /* @__PURE__ */ jsx(ContentCopyIcon, {}),
