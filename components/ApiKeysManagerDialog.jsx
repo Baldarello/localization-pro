@@ -187,7 +187,7 @@ const ApiKeysManagerDialog = observer(() => {
                     /* @__PURE__ */ jsx(
                       Chip,
                       {
-                        label: key.permissions,
+                        label: typeof key.permissions === "string" ? key.permissions : "unknown",
                         color: getPermissionChipColor(key.permissions),
                         size: "small",
                         sx: { textTransform: "capitalize" }

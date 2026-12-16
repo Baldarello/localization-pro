@@ -802,6 +802,11 @@ const getApiKeysForProject = async (projectId) => {
   });
 };
 const createApiKey = async (projectId, { name, permissions }, createdById) => {
+  // permissions deve essere uno dei valori ENUM: SQLite non valida gli ENUM e salverebbe
+  // "[object Object]" se dal client arriva un oggetto.
+  if (!Object.values(import_constants.ApiKeyPermissions).includes(permissions)) {
+    throw new ValidationError(`permissions must be one of: ${Object.values(import_constants.ApiKeyPermissions).join(", ")}`, 400);
+  }
   const prefix = `tnt_key_${import_crypto.default.randomBytes(12).toString("hex")}`;
   const secret = `tnt_sec_${import_crypto.default.randomBytes(24).toString("hex")}`;
   const secretHash = await import_bcrypt.default.hash(secret, 10);
