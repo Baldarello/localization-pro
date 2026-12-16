@@ -26,5 +26,17 @@
   "nav.docs": "Docs",
   "nav.dashboard": "Dashboard",
   "nav.privacy": "Privacy",
-  "nav.terms": "Termini"
+  "nav.terms": "Termini",
+  "menu.account": "Account",
+  "menu.notifications": "Notifiche",
+  "menu.apiSpec": "Spec API",
+  "menu.importExport": "Importa / Esporta",
+  "menu.manageBranches": "Gestisci branch",
+  "menu.apiKeys": "Chiavi API",
+  "menu.aiActions": "Azioni AI",
+  "menu.manageTeam": "Gestisci team",
+  "menu.darkMode": "Modalità scura",
+  "menu.lightMode": "Modalità chiara",
+  "nav.back": "Torna ai progetti",
+  "action.commit": "Commit"
 }

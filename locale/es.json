@@ -26,5 +26,17 @@
   "nav.docs": "Docs",
   "nav.dashboard": "Panel",
   "nav.privacy": "Privacidad",
-  "nav.terms": "Términos"
+  "nav.terms": "Términos",
+  "menu.account": "Cuenta",
+  "menu.notifications": "Notificaciones",
+  "menu.apiSpec": "Especificación API",
+  "menu.importExport": "Importar / Exportar",
+  "menu.manageBranches": "Gestionar ramas",
+  "menu.apiKeys": "Claves API",
+  "menu.aiActions": "Acciones de IA",
+  "menu.manageTeam": "Gestionar equipo",
+  "menu.darkMode": "Modo oscuro",
+  "menu.lightMode": "Modo claro",
+  "nav.back": "Volver a los proyectos",
+  "action.commit": "Confirmar"
 }

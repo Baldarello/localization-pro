@@ -26,5 +26,17 @@
   "nav.docs": "Doku",
   "nav.dashboard": "Übersicht",
   "nav.privacy": "Datenschutz",
-  "nav.terms": "AGB"
+  "nav.terms": "AGB",
+  "menu.account": "Konto",
+  "menu.notifications": "Benachrichtigungen",
+  "menu.apiSpec": "API-Spezifikation",
+  "menu.importExport": "Import / Export",
+  "menu.manageBranches": "Branches verwalten",
+  "menu.apiKeys": "API-Schlüssel",
+  "menu.aiActions": "KI-Aktionen",
+  "menu.manageTeam": "Team verwalten",
+  "menu.darkMode": "Dunkelmodus",
+  "menu.lightMode": "Hellmodus",
+  "nav.back": "Zurück zu den Projekten",
+  "action.commit": "Commit"
 }

@@ -98,12 +98,13 @@ const TeamManager = observer(() => {
             labelId: "visibility-select-label",
             label: "Visibility",
             value: project.visibility || "private",
-            onChange: (e) => projectStore.updateVisibility(e.target.value)
-          }, [
-            /* @__PURE__ */ jsx(MenuItem, { value: "private", children: "Private — team only" }),
-            /* @__PURE__ */ jsx(MenuItem, { value: "unlisted", children: "Unlisted — anyone with the link" }),
-            /* @__PURE__ */ jsx(MenuItem, { value: "public", children: "Public — listed in Explore" })
-          ])
+            onChange: (e) => projectStore.updateVisibility(e.target.value),
+            children: [
+              /* @__PURE__ */ jsx(MenuItem, { value: "private", children: "Private — team only" }),
+              /* @__PURE__ */ jsx(MenuItem, { value: "unlisted", children: "Unlisted — anyone with the link" }),
+              /* @__PURE__ */ jsx(MenuItem, { value: "public", children: "Public — listed in Explore" })
+            ]
+          })
         ] }),
         /* @__PURE__ */ jsx(Button, {
           size: "small",

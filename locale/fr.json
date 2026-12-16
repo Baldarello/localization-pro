@@ -26,5 +26,17 @@
   "nav.docs": "Docs",
   "nav.dashboard": "Tableau de bord",
   "nav.privacy": "Confidentialité",
-  "nav.terms": "Conditions"
+  "nav.terms": "Conditions",
+  "menu.account": "Compte",
+  "menu.notifications": "Notifications",
+  "menu.apiSpec": "Spécification API",
+  "menu.importExport": "Importer / Exporter",
+  "menu.manageBranches": "Gérer les branches",
+  "menu.apiKeys": "Clés API",
+  "menu.aiActions": "Actions IA",
+  "menu.manageTeam": "Gérer l'équipe",
+  "menu.darkMode": "Mode sombre",
+  "menu.lightMode": "Mode clair",
+  "nav.back": "Retour aux projets",
+  "action.commit": "Valider"
 }

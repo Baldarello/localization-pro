@@ -26,5 +26,17 @@
   "nav.docs": "Docs",
   "nav.dashboard": "Dashboard",
   "nav.privacy": "Privacy",
-  "nav.terms": "Terms"
+  "nav.terms": "Terms",
+  "menu.account": "Account",
+  "menu.notifications": "Notifications",
+  "menu.apiSpec": "API Spec",
+  "menu.importExport": "Import / Export",
+  "menu.manageBranches": "Manage Branches",
+  "menu.apiKeys": "API Keys",
+  "menu.aiActions": "AI Actions",
+  "menu.manageTeam": "Manage Team",
+  "menu.darkMode": "Dark mode",
+  "menu.lightMode": "Light mode",
+  "nav.back": "Back to Projects",
+  "action.commit": "Commit"
 }
