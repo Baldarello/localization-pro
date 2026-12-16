@@ -1,5 +1,6 @@
 import { jsx, jsxs } from "react/jsx-runtime";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { observer } from "mobx-react-lite";
 import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, SvgIcon, Select, MenuItem, ListItemIcon, ListItemText, Divider, List, ListItem, Chip, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import TranslateIcon from "@mui/icons-material/Translate";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
@@ -235,12 +236,13 @@ const mcpConfigSnippet = [
   "  }",
   "}"
 ].join("\n");
-const HomePage = () => {
+const HomePage = observer(() => {
   const { uiStore } = useStores();
   const theme = useTheme();
-  const [lang, setLang] = useState("en");
+  // Lingua UI persistita (condivisa con il selettore nel menu account dell'app).
+  const lang = uiStore.uiLanguage;
   const handleLangChange = (event) => {
-    setLang(event.target.value);
+    uiStore.setUiLanguage(event.target.value);
   };
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -453,7 +455,7 @@ const HomePage = () => {
       /* @__PURE__ */ jsx(Typography, { variant: "caption", color: "text.secondary", sx: { mt: 0.5, display: "block" }, children: "FE Version: 0.1.0 | BE Version: 1.0.0" })
     ] }) })
   ] });
-};
+});
 var HomePage_default = HomePage;
 export {
   HomePage_default as default

@@ -22,11 +22,14 @@ import { useStores } from "../stores/StoreProvider";
 import BranchSelector from "./BranchSelector";
 import { UserRole } from "../types";
 import LanguageSelector from "./LanguageSelector";
+import UiLanguageMenuItem from "./UiLanguageMenuItem";
+import { translate } from "../locale/index.js";
 const Header = observer(() => {
   const { authStore, uiStore, projectStore } = useStores();
   const { currentUser, logout } = authStore;
   const { selectedProject, deselectProject, uncommittedChangesCount, currentUserRole, selectProject, switchBranch, selectTerm, canCommit, isCurrentBranchLocked } = projectStore;
   const canManageProject = currentUserRole === UserRole.Admin || currentUserRole === UserRole.Editor;
+  const t = (key) => translate(uiStore.uiLanguage, key);
   const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [adminMenuAnchorEl, setAdminMenuAnchorEl] = React.useState(null);
@@ -246,12 +249,12 @@ const Header = observer(() => {
       ] })
     ] }),
     currentUser && /* @__PURE__ */ jsxs(Fragment, { children: [
-      !isMobile && /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), sx: { textTransform: "none", mr: 1, fontWeight: "bold" }, children: "Explore" }),
+      !isMobile && /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), sx: { textTransform: "none", mr: 1, fontWeight: "bold" }, children: t("nav.explore") }),
       !isMobile && /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mr: 2, ml: 2 }, children: [
         /* @__PURE__ */ jsx(
           Chip,
           {
-            label: "Free",
+            label: t("nav.free"),
             size: "small",
             sx: {
               bgcolor: "rgba(255, 255, 255, 0.15)",
@@ -272,7 +275,7 @@ const Header = observer(() => {
               borderColor: "rgba(255, 255, 255, 0.3) !important",
               textTransform: "none"
             },
-            children: "Upgrade"
+            children: t("nav.upgrade")
           }
         ) }) })
       ] }),
@@ -322,16 +325,17 @@ const Header = observer(() => {
           onClose: handleClose,
           sx: { mt: 1 },
           children: [
-            /* @__PURE__ */ jsx(MenuItem, { onClick: handleProfile, children: "Profile" }),
+            /* @__PURE__ */ jsx(MenuItem, { onClick: handleProfile, children: t("menu.profile") }),
+            /* @__PURE__ */ jsx(UiLanguageMenuItem, { onSelect: handleClose }),
             /* @__PURE__ */ jsxs(MenuItem, { onClick: () => { handleClose(); uiStore.setView("docs"); }, children: [
               /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(ArticleIcon, { fontSize: "small" }) }),
-              /* @__PURE__ */ jsx(ListItemText, { primary: "API & MCP Docs" })
+              /* @__PURE__ */ jsx(ListItemText, { primary: t("menu.apiDocs") })
             ] }),
             /* @__PURE__ */ jsxs(MenuItem, { onClick: () => { handleClose(); uiStore.setView("explore"); }, children: [
               /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(ExploreIcon, { fontSize: "small" }) }),
-              /* @__PURE__ */ jsx(ListItemText, { primary: "Explore public projects" })
+              /* @__PURE__ */ jsx(ListItemText, { primary: t("menu.exploreProjects") })
             ] }),
-            /* @__PURE__ */ jsx(MenuItem, { onClick: handleLogout, children: "Logout" })
+            /* @__PURE__ */ jsx(MenuItem, { onClick: handleLogout, children: t("common.logout") })
           ]
         }
       )

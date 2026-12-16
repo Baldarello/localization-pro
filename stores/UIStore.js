@@ -7,6 +7,8 @@ class UIStore {
   contributeProjectId = null;
   theme = "light";
   themeName = "default";
+  // Lingua dell'interfaccia dell'app (selettore nel menu account, persistita)
+  uiLanguage = "en";
   isTeamManagerOpen = false;
   isBranchManagerOpen = false;
   isCreateProjectDialogOpen = false;
@@ -38,6 +40,8 @@ class UIStore {
     this.rootStore = rootStore;
     const savedThemeMode = localStorage.getItem("themeMode");
     const savedThemeName = localStorage.getItem("themeName");
+    const savedUiLanguage = localStorage.getItem("uiLanguage");
+    if (savedUiLanguage) this.uiLanguage = savedUiLanguage;
     const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
     this.setTheme(savedThemeMode || (prefersDark ? "dark" : "light"));
     this.setThemeName(savedThemeName || "default");
@@ -71,6 +75,10 @@ class UIStore {
   setThemeName = (name) => {
     this.themeName = name;
     localStorage.setItem("themeName", name);
+  };
+  setUiLanguage = (lang) => {
+    this.uiLanguage = lang;
+    localStorage.setItem("uiLanguage", lang);
   };
   openTeamManager = () => {
     this.isTeamManagerOpen = true;

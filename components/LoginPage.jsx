@@ -7,8 +7,10 @@ import LockIcon from "@mui/icons-material/Lock";
 import { GoogleIcon } from "./icons";
 import { useStores } from "../stores/StoreProvider";
 import { observer } from "mobx-react-lite";
+import { translate } from "../locale/index.js";
 const LoginPage = observer(() => {
   const { authStore, uiStore } = useStores();
+  const t = (key) => translate(uiStore.uiLanguage, key);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const handleSubmit = async (e) => {
@@ -34,7 +36,7 @@ const LoginPage = observer(() => {
         ]
       }
     ),
-    /* @__PURE__ */ jsx(Typography, { component: "h2", variant: "subtitle1", color: "text.secondary", sx: { mb: 2 }, children: "Welcome Back" }),
+    /* @__PURE__ */ jsx(Typography, { component: "h2", variant: "subtitle1", color: "text.secondary", sx: { mb: 2 }, children: t("auth.welcomeBack") }),
     /* @__PURE__ */ jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { mt: 1, width: "100%" }, children: [
       /* @__PURE__ */ jsx(
         TextField,
@@ -43,7 +45,7 @@ const LoginPage = observer(() => {
           required: true,
           fullWidth: true,
           id: "email",
-          label: "Email Address",
+          label: t("auth.email"),
           name: "email",
           autoComplete: "email",
           autoFocus: true,
@@ -61,7 +63,7 @@ const LoginPage = observer(() => {
           required: true,
           fullWidth: true,
           name: "password",
-          label: "Password",
+          label: t("auth.password"),
           type: "password",
           id: "password",
           autoComplete: "current-password",
@@ -72,7 +74,7 @@ const LoginPage = observer(() => {
           }
         }
       ),
-      /* @__PURE__ */ jsx(Link, { href: "#", variant: "body2", sx: { display: "block", textAlign: "right", mt: 1 }, onClick: () => uiStore.setView("forgotPassword"), children: "Forgot password?" }),
+      /* @__PURE__ */ jsx(Link, { href: "#", variant: "body2", sx: { display: "block", textAlign: "right", mt: 1 }, onClick: () => uiStore.setView("forgotPassword"), children: t("auth.forgotPassword") }),
       /* @__PURE__ */ jsx(
         Button,
         {
@@ -80,7 +82,7 @@ const LoginPage = observer(() => {
           fullWidth: true,
           variant: "contained",
           sx: { mt: 3, mb: 2 },
-          children: "Log In"
+          children: t("auth.logIn")
         }
       ),
       authStore.isGoogleAuthEnabled && /* @__PURE__ */ jsxs(Fragment, { children: [
@@ -92,14 +94,14 @@ const LoginPage = observer(() => {
             variant: "outlined",
             startIcon: /* @__PURE__ */ jsx(GoogleIcon, {}),
             onClick: handleGoogleLogin,
-            children: "Sign in with Google"
+            children: t("auth.signInGoogle")
           }
         )
       ] }),
       /* @__PURE__ */ jsxs(Typography, { variant: "body2", sx: { mt: 3, textAlign: "center" }, children: [
         "Don't have an account?",
         " ",
-        /* @__PURE__ */ jsx(Link, { href: "#", onClick: () => uiStore.setView("register"), children: "Sign up" })
+        /* @__PURE__ */ jsx(Link, { href: "#", onClick: () => uiStore.setView("register"), children: t("auth.signUp") })
       ] })
     ] })
   ] }) });
