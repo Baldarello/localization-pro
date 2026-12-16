@@ -37,6 +37,9 @@ const LoginPage = observer(() => {
       }
     ),
     /* @__PURE__ */ jsx(Typography, { component: "h2", variant: "subtitle1", color: "text.secondary", sx: { mb: 2 }, children: t("auth.welcomeBack") }),
+    authStore.pendingVerificationEmail && /* @__PURE__ */ jsx(Alert, { severity: "info", sx: { mb: 2, width: "100%" }, onClose: () => {
+      authStore.pendingVerificationEmail = null;
+    }, action: /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => authStore.resendVerificationEmail(authStore.pendingVerificationEmail), children: t("auth.resendVerification") }), children: t("auth.emailNotVerified") }),
     /* @__PURE__ */ jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { mt: 1, width: "100%" }, children: [
       /* @__PURE__ */ jsx(
         TextField,

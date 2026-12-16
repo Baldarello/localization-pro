@@ -23,7 +23,8 @@ import DocsPage from "./components/DocsPage";
 import LegalPage from "./components/LegalPage";
 import ExplorePage from "./components/ExplorePage";
 import ContributePage from "./components/ContributePage";
-const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms", "/explore": "explore" };
+import VerifyEmailPage from "./components/VerifyEmailPage";
+const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms", "/explore": "explore", "/verify-email": "verifyEmail" };
 const CONTRIB_MATCH = (path) => path.match(/^\/contribute\/([^/]+)/);
 const DEFAULT_DESCRIPTION = "TnT - Terms and Translations: a powerful localization platform inspired by POEditor. Git-like branching, AI translations, team management and a REST + MCP API for your projects.";
 const VIEW_META = {
@@ -36,6 +37,7 @@ const VIEW_META = {
   login: { title: "Login - TnT", noindex: true },
   register: { title: "Sign Up - TnT", noindex: true },
   forgotPassword: { title: "Forgot Password - TnT", noindex: true },
+  verifyEmail: { title: "Verify Email - TnT", noindex: true },
   resetPassword: { title: "Reset Password - TnT", noindex: true },
   app: { title: "Dashboard - TnT", noindex: true },
   profile: { title: "Profile - TnT", noindex: true }
@@ -70,7 +72,7 @@ const App = observer(() => {
       } else if (cm) {
         uiStore.contributeProjectId = decodeURIComponent(cm[1]);
         uiStore.setView("contribute");
-      } else if (["home", "docs", "privacy", "terms", "explore", "contribute"].includes(uiStore.view)) uiStore.setView("home");
+      } else if (["home", "docs", "privacy", "terms", "explore", "contribute", "verifyEmail"].includes(uiStore.view)) uiStore.setView("home");
     };
     window.addEventListener("popstate", onPopState);
     authStore.checkAuthStatus().then(() => {
@@ -128,6 +130,8 @@ const App = observer(() => {
           return /* @__PURE__ */ jsx(ForgotPasswordPage, {});
         case "resetPassword":
           return /* @__PURE__ */ jsx(ResetPasswordPage, {});
+        case "verifyEmail":
+          return /* @__PURE__ */ jsx(VerifyEmailPage, {});
         case "docs":
           return /* @__PURE__ */ jsx(DocsPage, {});
         case "explore":
@@ -141,6 +145,9 @@ const App = observer(() => {
         default:
           return /* @__PURE__ */ jsx(HomePage, {});
       }
+    }
+    if (uiStore.view === "verifyEmail") {
+      return /* @__PURE__ */ jsx(VerifyEmailPage, {});
     }
     if (uiStore.view === "docs") {
       return /* @__PURE__ */ jsx(DocsPage, {});

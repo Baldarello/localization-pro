@@ -12,6 +12,7 @@ const { authenticateOptional, canWriteBranch, canWriteLocale } = require("../mid
 const { contribBranchName } = require("../constants.js");
 const { resolveContribBranch } = require("../middleware/auth.js");
 const logger = require("../helpers/logger.js").default;
+const { sendVerificationEmail } = require("../helpers/mailer.js");
 
 const router = express.Router();
 
@@ -66,7 +67,16 @@ const createMcpServer = (user) => {
       async ({ name, email, pass, ref }) => {
         try {
           const newUser = await UserDao.registerUser(name, email, pass, ref);
-          return toResult({ user: newUser, message: "Registration successful! Log in via /api/v1/auth/login to get a session, or create a project API key." });
+          const verification = await UserDao.setupEmailVerification(newUser.id);
+          if (verification.required) {
+            await sendVerificationEmail({ name: newUser.name, email: newUser.email }, verification.token);
+          }
+          return toResult({
+            user: newUser,
+            message: verification.required
+              ? "Registration successful! A verification link was sent to your email — verify it, then log in via /api/v1/auth/login to get a session, or create a project API key."
+              : "Registration successful! Log in via /api/v1/auth/login to get a session, or create a project API key."
+          });
         } catch (e) {
           // Messaggio generico: niente account enumeration via messaggio di errore.
           return toError("Registration failed: invalid data or email already in use.");

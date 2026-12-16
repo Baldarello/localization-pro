@@ -29,7 +29,9 @@ var mailer_exports = {};
 __export(mailer_exports, {
   escapeHtml: () => escapeHtml,
   default: () => mailer_default,
-  sendEmail: () => sendEmail
+  isEmailEnabled: () => isEmailEnabled,
+  sendEmail: () => sendEmail,
+  sendVerificationEmail: () => sendVerificationEmail
 });
 module.exports = __toCommonJS(mailer_exports);
 var import_nodemailer = __toESM(require("nodemailer"));
@@ -79,4 +81,16 @@ const sendEmail = async (to, subject, html) => {
     import_logger.default.error(`Failed to send email to ${to}:`, error);
   }
 };
-var mailer_default = { sendEmail };
+const isEmailEnabled = () => !!transporter;
+// Mail di verifica indirizzo alla registrazione: link valido 24h. Con mailer disabilitato (dev/staging) non viene mai chiamata.
+const sendVerificationEmail = async (user, token) => {
+  const baseUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+  const verifyUrl = `${baseUrl}/verify-email?token=${token}`;
+  const subject = "Verify your email address for TnT";
+  const html = `<p>Hi ${escapeHtml(user.name)},</p>
+                <p>Thanks for signing up! Please confirm your email address by clicking the link below. The link is valid for 24 hours:</p>
+                <p><a href="${verifyUrl}">${verifyUrl}</a></p>
+                <p>If you did not create an account, you can ignore this email.</p>`;
+  await sendEmail(user.email, subject, html);
+};
+var mailer_default = { sendEmail, sendVerificationEmail, isEmailEnabled };

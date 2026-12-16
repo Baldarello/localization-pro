@@ -4,6 +4,8 @@ class AuthStore {
   currentUser = null;
   isAuthCheckComplete = false;
   isGoogleAuthEnabled = false;
+  // Email in attesa di verifica (login bloccato con 403 email_not_verified): mostrata nella LoginPage con bottone "reinvia".
+  pendingVerificationEmail = null;
   // Usage Limits State
   isUsageLimitsEnforced = false;
   projectLimit = Infinity;
@@ -35,14 +37,20 @@ class AuthStore {
     }
   };
   login = async (email, pass) => {
-    const user = await this.rootStore.apiClient.login(email, pass);
-    if (user) {
+    const result = await this.rootStore.apiClient.login(email, pass);
+    if (result && result.id) {
       runInAction(() => {
-        this.currentUser = user;
+        this.currentUser = result;
+        this.pendingVerificationEmail = null;
       });
       await this.rootStore.projectStore.initializeData();
       this.rootStore.uiStore.setView("app");
       this.rootStore.uiStore.startNotificationPolling();
+    } else if (result && result.emailNotVerified) {
+      runInAction(() => {
+        this.pendingVerificationEmail = email;
+      });
+      this.rootStore.uiStore.showAlert("Please verify your email before logging in — check your inbox for the verification link.", "warning");
     } else {
       this.rootStore.uiStore.showAlert("Invalid email or password.", "error");
     }
@@ -74,13 +82,23 @@ class AuthStore {
     }
   };
   register = async (name, email, pass, ref) => {
-    const { user, message } = await this.rootStore.apiClient.register(name, email, pass, ref);
+    const { user, message, emailVerificationRequired } = await this.rootStore.apiClient.register(name, email, pass, ref);
     if (user) {
-      this.rootStore.uiStore.showAlert("Registration successful! Please log in.", "success");
+      this.rootStore.uiStore.showAlert(
+        emailVerificationRequired ? "Registration successful! We sent you a verification link — please verify your email, then log in." : "Registration successful! Please log in.",
+        "success"
+      );
       this.rootStore.uiStore.setView("login");
     } else {
       this.rootStore.uiStore.showAlert(message, "error");
     }
+  };
+  verifyEmail = async (token) => {
+    return await this.rootStore.apiClient.verifyEmail(token);
+  };
+  resendVerificationEmail = async (email) => {
+    const result = await this.rootStore.apiClient.resendVerificationEmail(email);
+    this.rootStore.uiStore.showAlert(result.message, result.success ? "success" : "error");
   };
   forgotPassword = async (email) => {
     const { message } = await this.rootStore.apiClient.forgotPassword(email);

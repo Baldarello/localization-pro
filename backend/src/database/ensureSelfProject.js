@@ -79,7 +79,8 @@ async function ensureSelfProject() {
       name: "LocalizationPro",
       email: SELF_OWNER_EMAIL,
       password: await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10),
-      avatarInitials: "TN"
+      avatarInitials: "TN",
+      emailVerified: true
     });
   }
   const project = await ProjectDao.createProject(SELF_PROJECT_NAME, owner.id);

@@ -27,6 +27,7 @@ class ApiClient {
         const errorBody = await response.json().catch(() => ({ message: response.statusText }));
         const error = new Error(errorBody.message || "An API error occurred");
         error.status = response.status;
+        error.code = errorBody.code;
         throw error;
       }
       if (response.status === 204) {
@@ -54,6 +55,7 @@ class ApiClient {
       });
       return user;
     } catch (error) {
+      if (error.status === 403 && error.code === "email_not_verified") return { emailNotVerified: true };
       return null;
     }
   }
@@ -84,13 +86,35 @@ class ApiClient {
   }
   async register(name, email, pass, ref) {
     try {
-      const user = await this.apiFetch("/auth/register", {
+      const data = await this.apiFetch("/auth/register", {
         method: "POST",
         body: JSON.stringify({ name, email, pass, ...(ref ? { ref } : {}) })
       });
-      return { user, message: "Registration successful!" };
+      return { user: data.user, message: data.message, emailVerificationRequired: !!data.emailVerificationRequired };
     } catch (error) {
       return { user: null, message: error.message || "Registration failed." };
+    }
+  }
+  async verifyEmail(token) {
+    try {
+      const result = await this.apiFetch("/auth/verify-email", {
+        method: "POST",
+        body: JSON.stringify({ token })
+      });
+      return { success: true, message: result.message };
+    } catch (error) {
+      return { success: false, message: error.message };
+    }
+  }
+  async resendVerificationEmail(email) {
+    try {
+      const result = await this.apiFetch("/auth/resend-verification", {
+        method: "POST",
+        body: JSON.stringify({ email })
+      });
+      return { success: true, message: result.message };
+    } catch (error) {
+      return { success: false, message: error.message };
     }
   }
   async forgotPassword(email) {

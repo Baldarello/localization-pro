@@ -74,6 +74,10 @@ router.post("/login", import_auth.rateLimit(20, 60e3), async (req, res, next) =>
     if (!user) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
+    // Login bloccato finche' l'email non e' verificata (gli account pre-esistenti sono verificati dalla migrazione).
+    if (!user.emailVerified) {
+      return res.status(403).json({ message: "Email not verified. Please click the verification link we sent to your email address.", code: "email_not_verified" });
+    }
     req.login(user, (err) => {
       if (err) {
         return next(err);
@@ -113,7 +117,15 @@ router.post("/register", import_auth.rateLimit(5, 60e3), async (req, res, next) 
   const ref = req.body.ref || req.query.ref;
   try {
     const newUser = await UserDao.registerUser(name, email, pass, ref);
-    res.status(201).json({ user: newUser, message: "Registration successful!" });
+    const verification = await UserDao.setupEmailVerification(newUser.id);
+    if (verification.required) {
+      await import_mailer.sendVerificationEmail({ name: newUser.name, email: newUser.email }, verification.token);
+    }
+    res.status(201).json({
+      user: newUser,
+      message: verification.required ? "Registration successful! Please verify your email via the link we sent you." : "Registration successful!",
+      emailVerificationRequired: verification.required
+    });
   } catch (error) {
     // Messaggio generico: niente account enumeration via messaggio di errore.
     res.status(400).json({ message: "Registration failed: invalid data or email already in use." });
@@ -146,6 +158,32 @@ router.post("/reset-password", import_auth.rateLimit(10, 60e3), async (req, res,
     res.json({ message: "Password has been reset successfully. Please log in." });
   } catch (error) {
     res.status(400).json({ message: error.message });
+  }
+});
+router.post("/verify-email", import_auth.rateLimit(10, 60e3), async (req, res, next) => {
+  try {
+    const { token } = req.body;
+    const user = await UserDao.verifyEmailByToken(token);
+    if (!user) {
+      return res.status(400).json({ message: "Verification link is invalid or has expired." });
+    }
+    res.json({ message: "Email verified successfully! You can now log in." });
+  } catch (error) {
+    next(error);
+  }
+});
+router.post("/resend-verification", import_auth.rateLimit(3, 60e3), async (req, res, next) => {
+  const { email } = req.body;
+  try {
+    const user = await UserDao.findUserByEmail(email);
+    if (user && !user.emailVerified) {
+      const token = await UserDao.createEmailVerificationToken(user.id);
+      await import_mailer.sendVerificationEmail(user, token);
+    }
+    // Messaggio generico: niente account enumeration.
+    res.json({ message: "If an unverified account with that email exists, a new verification link has been sent." });
+  } catch (error) {
+    next(error);
   }
 });
 if (isGoogleAuthEnabled) {

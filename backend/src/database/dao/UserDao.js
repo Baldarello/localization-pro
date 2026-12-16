@@ -28,6 +28,7 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 var UserDao_exports = {};
 __export(UserDao_exports, {
   changePassword: () => changePassword,
+  createEmailVerificationToken: () => createEmailVerificationToken,
   findOrCreateGoogleUser: () => findOrCreateGoogleUser,
   findUserByEmail: () => findUserByEmail,
   findUserByReferralCode: () => findUserByReferralCode,
@@ -41,11 +42,14 @@ __export(UserDao_exports, {
   registerUser: () => registerUser,
   resetPasswordByToken: () => resetPasswordByToken,
   setResetPasswordToken: () => setResetPasswordToken,
+  setupEmailVerification: () => setupEmailVerification,
+  verifyEmailByToken: () => verifyEmailByToken,
   updateUserName: () => updateUserName,
   updateUserSettings: () => updateUserSettings
 });
 module.exports = __toCommonJS(UserDao_exports);
 var import_models = require("../models/index.js");
+var import_mailer = require("../../helpers/mailer.js");
 var import_bcrypt = __toESM(require("bcrypt"));
 var import_sequelize = require("sequelize");
 var import_crypto = __toESM(require("crypto"));
@@ -55,6 +59,8 @@ const parseUser = (user) => {
   delete plainUser.password;
   delete plainUser.resetPasswordToken;
   delete plainUser.resetPasswordExpires;
+  delete plainUser.emailVerificationToken;
+  delete plainUser.emailVerificationExpires;
   if (typeof plainUser.settings === "string") {
     try {
       plainUser.settings = JSON.parse(plainUser.settings);
@@ -84,6 +90,7 @@ const findOrCreateGoogleUser = async (profile) => {
   const emailVerified = profile._json && profile._json.email_verified === true;
   if (user && emailVerified) {
     user.googleId = googleId;
+    user.emailVerified = true;
     await user.save();
     return parseUser(user);
   }
@@ -99,6 +106,7 @@ const findOrCreateGoogleUser = async (profile) => {
     email,
     avatarInitials,
     referralCode: await generateReferralCode(),
+    emailVerified: true,
     settings: { commitNotifications: true, mentionNotifications: true }
   });
   return parseUser(newUser);
@@ -186,6 +194,8 @@ const registerUser = async (name, email, password, refCode) => {
     referralCode: await generateReferralCode(),
     referredBy: referrer ? referrer.id : null,
     referredAt: referrer ? /* @__PURE__ */ new Date() : null,
+    // Senza mailer configurato (dev/staging) l'account e' subito verificato; in prod serve il click sul link.
+    emailVerified: !import_mailer.isEmailEnabled(),
     settings: { commitNotifications: true, mentionNotifications: true }
   });
   const pendingInvitations = await import_models.Invitation.findAll({ where: { email: newUser.email } });
@@ -271,6 +281,42 @@ const resetPasswordByToken = async (token, newPassword) => {
   await user.save();
   return parseUser(user);
 };
+// --- Verifica email ---
+const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+
+// Chiamata dopo la registrazione: senza mailer (dev/staging) il flag resta true (gia' impostato in registerUser);
+// in prod genera il token monouso da mettere nel link della mail.
+const setupEmailVerification = async (userId) => {
+  if (!import_mailer.isEmailEnabled()) return { required: false, token: null };
+  const token = await createEmailVerificationToken(userId);
+  return { required: true, token };
+};
+
+const createEmailVerificationToken = async (userId) => {
+  const token = import_crypto.default.randomBytes(20).toString("hex");
+  await import_models.User.update(
+    { emailVerificationToken: token, emailVerificationExpires: Date.now() + EMAIL_VERIFICATION_TTL_MS },
+    { where: { id: userId } }
+  );
+  return token;
+};
+
+const verifyEmailByToken = async (token) => {
+  if (!token || typeof token !== "string") return null;
+  const user = await import_models.User.findOne({
+    where: {
+      emailVerificationToken: token,
+      emailVerificationExpires: { [import_sequelize.Op.gt]: Date.now() }
+    }
+  });
+  if (!user) return null;
+  user.emailVerified = true;
+  user.emailVerificationToken = null;
+  user.emailVerificationExpires = null;
+  await user.save();
+  return parseUser(user);
+};
+
 const getNotificationsForUser = async (userId) => {
   const notifications = await import_models.Notification.findAll({
     where: { recipientId: userId },
