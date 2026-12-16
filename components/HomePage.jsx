@@ -1,7 +1,7 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect } from "react";
 import { observer } from "mobx-react-lite";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, SvgIcon, Select, MenuItem, ListItemIcon, ListItemText, Divider, List, ListItem, Chip, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
+import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, SvgIcon, ListItemIcon, ListItemText, Divider, List, ListItem, Chip, Accordion, AccordionSummary, AccordionDetails } from "@mui/material";
 import TranslateIcon from "@mui/icons-material/Translate";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import PeopleIcon from "@mui/icons-material/People";
@@ -17,8 +17,8 @@ import CheckIcon from "@mui/icons-material/Check";
 import StarIcon from "@mui/icons-material/Star";
 import { useStores } from "../stores/StoreProvider";
 import { useTheme } from "@mui/material/styles";
-import { getFlagCode } from "../constants";
 import { GitHubIcon } from "./icons";
+import UiLanguageSelect from "./UiLanguageSelect";
 const features = [
   {
     icon: AccountTreeIcon,
@@ -197,10 +197,6 @@ const pricingContent = {
     }
   }
 };
-const supportedLanguages = [
-  { code: "en", name: "English" },
-  { code: "it", name: "Italiano" }
-];
 const mcpContent = {
   en: {
     title: "Built for AI Agents (MCP)",
@@ -239,15 +235,14 @@ const mcpConfigSnippet = [
 const HomePage = observer(() => {
   const { uiStore } = useStores();
   const theme = useTheme();
-  // Lingua UI persistita (condivisa con il selettore nel menu account dell'app).
-  const lang = uiStore.uiLanguage;
-  const handleLangChange = (event) => {
-    uiStore.setUiLanguage(event.target.value);
-  };
+  // Lingua UI persistita (condivisa con il selettore nel menu account dell'app). I contenuti
+  // della landing esistono solo in en/it: per le altre lingue UI si usa il fallback en.
+  const uiLang = uiStore.uiLanguage;
+  const lang = ["en", "it"].includes(uiLang) ? uiLang : "en";
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = uiLang;
     document.title = lang === "it" ? "TnT - Termini e Traduzioni" : "TnT - Terms and Translations";
-  }, [lang]);
+  }, [uiLang, lang]);
   const proPlanContent = pricingContent[lang].cloudPro;
   const mailtoLink = `mailto:${proPlanContent.contactEmail}?subject=${encodeURIComponent(proPlanContent.contactSubject)}&body=${encodeURIComponent(proPlanContent.contactBody)}`;
   return /* @__PURE__ */ jsxs(Box, { sx: { bgcolor: "background.default", color: "text.primary", minHeight: "100vh" }, children: [
@@ -261,34 +256,7 @@ const HomePage = observer(() => {
         children: /* @__PURE__ */ jsx(Container, { maxWidth: "lg", children: /* @__PURE__ */ jsxs(Toolbar, { disableGutters: true, children: [
           /* @__PURE__ */ jsx(TranslateIcon, { sx: { mr: 2, color: "primary.main" } }),
           /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { flexGrow: 1, fontWeight: "bold" }, children: "TnT" }),
-          /* @__PURE__ */ jsx(
-            Select,
-            {
-              value: lang,
-              onChange: handleLangChange,
-              variant: "outlined",
-              sx: {
-                mr: 2,
-                ".MuiOutlinedInput-notchedOutline": { border: "none" },
-                "&.Mui-focused .MuiSelect-select": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2, borderRadius: 1 },
-                "& .MuiSelect-select": {
-                  display: "flex",
-                  alignItems: "center",
-                  p: 1,
-                  bgcolor: "action.hover",
-                  borderRadius: 1
-                }
-              },
-              renderValue: (value) => /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1 }, children: [
-                /* @__PURE__ */ jsx(Box, { component: "span", className: `flag-icon flag-icon-${getFlagCode(value)}` }),
-                /* @__PURE__ */ jsx(Typography, { variant: "body2", sx: { textTransform: "uppercase" }, children: value })
-              ] }),
-              children: supportedLanguages.map((language) => /* @__PURE__ */ jsxs(MenuItem, { value: language.code, children: [
-                /* @__PURE__ */ jsx(ListItemIcon, { sx: { minWidth: "auto", mr: 1.5 }, children: /* @__PURE__ */ jsx(Box, { component: "span", className: `flag-icon flag-icon-${getFlagCode(language.code)}` }) }),
-                /* @__PURE__ */ jsx(ListItemText, { primary: language.name })
-              ] }, language.code))
-            }
-          ),
+          /* @__PURE__ */ jsx(UiLanguageSelect, {}),
           /* @__PURE__ */ jsxs(Box, { sx: { display: { xs: "none", sm: "block" } }, children: [
             /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: navContent[lang].docs }),
             /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), sx: { mr: 1 }, children: navContent[lang].explore }),

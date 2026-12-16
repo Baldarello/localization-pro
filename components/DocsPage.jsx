@@ -1,6 +1,7 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { useEffect, useState } from "react";
-import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, Divider, Chip, Tooltip, IconButton, Alert, Select, MenuItem, ListItemIcon, ListItemText, List, ListItemButton } from "@mui/material";
+import { observer } from "mobx-react-lite";
+import { AppBar, Toolbar, Typography, Button, Container, Box, Paper, Divider, Chip, Tooltip, IconButton, Alert, ListItemText, List, ListItemButton } from "@mui/material";
 import TranslateIcon from "@mui/icons-material/Translate";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CheckIcon from "@mui/icons-material/Check";
@@ -11,7 +12,7 @@ import VpnKeyIcon from "@mui/icons-material/VpnKey";
 import TerminalIcon from "@mui/icons-material/Terminal";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import { useStores } from "../stores/StoreProvider";
-import { getFlagCode } from "../constants";
+import UiLanguageSelect from "./UiLanguageSelect";
 const CodeBlock = ({ code }) => {
   const [copied, setCopied] = useState(false);
   const handleCopy = () => {
@@ -24,10 +25,6 @@ const CodeBlock = ({ code }) => {
     /* @__PURE__ */ jsx(Box, { component: "pre", tabIndex: 0, "aria-label": "Code block", sx: { m: 0, p: 2, pr: 6, whiteSpace: "pre-wrap", wordBreak: "break-all", fontFamily: "monospace", fontSize: "0.875rem" }, children: /* @__PURE__ */ jsx("code", { children: code.trim() }) })
   ] });
 };
-const supportedLanguages = [
-  { code: "en", name: "English" },
-  { code: "it", name: "Italiano" }
-];
 const uiContent = {
   en: { onThisPage: "On this page", docs: "Docs", login: "Login", signup: "Sign Up", home: "Home", privacy: "Privacy", terms: "Terms", rights: "All rights reserved." },
   it: { onThisPage: "In questa pagina", docs: "Docs", login: "Accedi", signup: "Registrati", home: "Home", privacy: "Privacy", terms: "Termini", rights: "Tutti i diritti riservati." }
@@ -325,13 +322,14 @@ const Block = ({ b, lang }) => {
   ] });
   return null;
 };
-const DocsPage = () => {
+const DocsPage = observer(() => {
   const { uiStore } = useStores();
-  const [lang, setLang] = useState("en");
+  // Lingua UI condivisa (selettore in AppBar); i contenuti delle docs esistono solo in en/it.
+  const lang = ["en", "it"].includes(uiStore.uiLanguage) ? uiStore.uiLanguage : "en";
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = uiStore.uiLanguage;
     document.title = lang === "it" ? "Documentazione API & MCP - TnT" : "API & MCP Docs - TnT";
-  }, [lang]);
+  }, [lang, uiStore.uiLanguage]);
   return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", flexDirection: "column", minHeight: "100vh", bgcolor: "background.default" }, children: [
     /* @__PURE__ */ jsx(
       AppBar,
@@ -353,28 +351,7 @@ const DocsPage = () => {
             }
           ),
           /* @__PURE__ */ jsx(Box, { sx: { flexGrow: 1 } }),
-          /* @__PURE__ */ jsx(
-            Select,
-            {
-              value: lang,
-              onChange: (event) => setLang(event.target.value),
-              variant: "outlined",
-              sx: {
-                mr: 2,
-                ".MuiOutlinedInput-notchedOutline": { border: "none" },
-                "&.Mui-focused .MuiSelect-select": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2, borderRadius: 1 },
-                "& .MuiSelect-select": { display: "flex", alignItems: "center", p: 1, bgcolor: "action.hover", borderRadius: 1 }
-              },
-              renderValue: (value) => /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", gap: 1 }, children: [
-                /* @__PURE__ */ jsx(Box, { component: "span", className: `flag-icon flag-icon-${getFlagCode(value)}` }),
-                /* @__PURE__ */ jsx(Typography, { variant: "body2", sx: { textTransform: "uppercase" }, children: value })
-              ] }),
-              children: supportedLanguages.map((language) => /* @__PURE__ */ jsxs(MenuItem, { key: language.code, value: language.code, children: [
-                /* @__PURE__ */ jsx(ListItemIcon, { sx: { minWidth: "auto", mr: 1.5 }, children: /* @__PURE__ */ jsx(Box, { component: "span", className: `flag-icon flag-icon-${getFlagCode(language.code)}` }) }),
-                /* @__PURE__ */ jsx(ListItemText, { primary: language.name })
-              ] }))
-            }
-          ),
+          /* @__PURE__ */ jsx(UiLanguageSelect, {}),
           /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1, display: { xs: "none", sm: "inline-flex" } }, children: uiContent[lang].login }),
           /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: uiContent[lang].signup })
         ] }) })
@@ -416,7 +393,7 @@ const DocsPage = () => {
       ] })
     ] }) }) })
   ] });
-};
+});
 var DocsPage_default = DocsPage;
 export {
   DocsPage_default as default

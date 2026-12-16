@@ -6,6 +6,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import TranslateIcon from "@mui/icons-material/Translate";
 import PeopleIcon from "@mui/icons-material/People";
 import { useStores } from "../stores/StoreProvider";
+import UiLanguageSelect from "./UiLanguageSelect";
 const ExplorePage = observer(() => {
   const { uiStore, authStore, apiClient } = useStores();
   const [projects, setProjects] = useState(null);
@@ -27,6 +28,7 @@ const ExplorePage = observer(() => {
     /* @__PURE__ */ jsx(AppBar, { position: "static", color: "transparent", elevation: 0, sx: { borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" }, children: /* @__PURE__ */ jsxs(Toolbar, { children: [
       /* @__PURE__ */ jsx(TranslateIcon, { color: "primary", sx: { mr: 1 } }),
       /* @__PURE__ */ jsx(Typography, { variant: "h6", sx: { flexGrow: 1, cursor: "pointer", fontWeight: "bold" }, onClick: () => uiStore.setView("home"), children: "TnT" }),
+      /* @__PURE__ */ jsx(UiLanguageSelect, {}),
       /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("explore"), children: "Explore" }),
       /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("docs"), children: "Docs" }),
       authStore.currentUser ? /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("app"), children: "Dashboard" }) : /* @__PURE__ */ jsxs(Fragment, { children: [
