@@ -33,6 +33,8 @@ const createYouTrackIssue = async ({ summary, description }) => {
     err.youtrackBody = body;
     throw err;
   }
+  // la REST non restituisce sempre "url": lo ricostruiamo dall'idReadable
+  if (!body.url && body.idReadable) body.url = `${baseUrl}/issue/${body.idReadable}`;
   return body;
 };
 
