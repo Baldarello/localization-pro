@@ -20,10 +20,11 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Open YouTrack LOC ticket on outage (if token configured)
-        if: steps.mcp.outputs.ok == 'false' && secrets.YOUTRACK_TOKEN != ''
+        if: steps.mcp.outputs.ok == 'false'
         env:
           YT: ${{ secrets.YOUTRACK_TOKEN }}
         run: |
+          [ -n "$YT" ] || { echo "no YOUTRACK_TOKEN secret configured, skipping ticket"; exit 0; }
           curl -sk -f -X POST "https://tnd.youtrack.cloud/api/issues" \
             -H "Authorization: Bearer $YT" -H "Content-Type: application/json" \
             -d '{"project":{"shortName":"LOC"},"summary":"[AUTO] MCP endpoint prod down ($(date -u +%FT%TZ))","description":"Uptime check failed: initialize su https://localizationpro-api.tnl.one/api/v1/mcp non risponde. Controllare Coolify prod BE (ygg4o8wgcskg8ck4wkokoc40)."}'
