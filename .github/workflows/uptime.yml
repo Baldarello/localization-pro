@@ -1,0 +1,27 @@
+name: Uptime MCP (every 15 min)
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: MCP health
+        id: mcp
+        run: |
+          if curl -sk -f -m 20 -X POST "https://localizationpro-api.tnl.one/api/v1/mcp" \
+               -H "Accept: application/json, text/event-stream" -H "Content-Type: application/json" \
+               -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"uptime","version":"1.0"}}}' | grep -q '"serverInfo"'; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open YouTrack LOC ticket on outage (if token configured)
+        if: steps.mcp.outputs.ok == 'false' && secrets.YOUTRACK_TOKEN != ''
+        env:
+          YT: ${{ secrets.YOUTRACK_TOKEN }}
+        run: |
+          curl -sk -f -X POST "https://tnd.youtrack.cloud/api/issues" \
+            -H "Authorization: Bearer $YT" -H "Content-Type: application/json" \
+            -d '{"project":{"shortName":"LOC"},"summary":"[AUTO] MCP endpoint prod down ($(date -u +%FT%TZ))","description":"Uptime check failed: initialize su https://localizationpro-api.tnl.one/api/v1/mcp non risponde. Controllare Coolify prod BE (ygg4o8wgcskg8ck4wkokoc40)."}'

@@ -1,0 +1,36 @@
+name: Smoke MCP + site
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: MCP initialize (prod)
+        run: |
+          curl -sk -f -X POST "https://localizationpro-api.tnl.one/api/v1/mcp" \
+            -H "Accept: application/json, text/event-stream" -H "Content-Type: application/json" \
+            -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"ci-smoke","version":"1.0"}}}' \
+            | grep -q '"serverInfo"'
+      - name: MCP tools/list anon (public tools only)
+        run: |
+          curl -sk -f -X POST "https://localizationpro-api.tnl.one/api/v1/mcp" \
+            -H "Accept: application/json, text/event-stream" -H "Content-Type: application/json" \
+            -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            | grep -q '"name":"register"'
+      - name: MCP list_public_projects anon
+        run: |
+          curl -sk -f -X POST "https://localizationpro-api.tnl.one/api/v1/mcp" \
+            -H "Accept: application/json, text/event-stream" -H "Content-Type: application/json" \
+            -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"list_public_projects","arguments":{}}}' \
+            | grep -q '"content"'
+      - name: API well-known + openapi
+        run: |
+          curl -sk -f https://localizationpro-api.tnl.one/.well-known/glama.json | grep -q glama_claim
+          curl -sk -f https://localizationpro-api.tnl.one/openapi.json | grep -q '"openapi"'
+      - name: Frontend pages
+        run: |
+          for u in / /docs /explore /compare /sitemap.xml /robots.txt /llms.txt /compare.md; do
+            code=$(curl -sk -o /dev/null -w "%{http_code}" "https://localizationpro.tnl.one$u"); [ "$code" = "200" ] || { echo "$u -> $code"; exit 1; }
+          done
