@@ -41,13 +41,10 @@ Submit at https://mcpservers.org/submit — fields:
 
 Manifest already in repo root: `smithery.yaml` (`target: remote`, `startCommand.type: streamable-http`).
 
-```bash
-npm i -g @smithery/cli
-smithery login
-smithery mcp publish https://localizationpro-api.tnl.one/api/v1/mcp -n tnt-localizationpro
-```
+**UPDATE Dec 2026: Smithery shut down its CLI/API/proxy on 2026-10-31** — `smithery login` now fails with "Failed to create authentication session: Not Found". smithery.ai is now a pure directory (powered by Arcade.dev). No CLI needed:
 
-Smithery's crawler sends a real MCP `initialize` to the endpoint — verified locally that our endpoint answers `initialize` and `tools/list` correctly.
+- Tag a GitHub release on the repo (`gh release create v1.0.0 ...` — done, tag `v1.0.0` on dev) and Smithery's crawler auto-discovers `smithery.yaml` within ~24h.
+- Smithery's crawler sends a real MCP `initialize` to the endpoint — verified locally that our endpoint answers `initialize` and `tools/list` correctly.
 
 ## 4. Other marketplaces (web forms / CLI, same metadata as #2)
 
