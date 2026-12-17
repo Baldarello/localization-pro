@@ -1,4 +1,4 @@
-# TnT — proximos pasos (Dec 2026)
+# TnT — prossimi passi (Dec 2026)
 
 Stato verifica prod: MCP live su https://localizationpro-api.tnl.one/api/v1/mcp
 - `initialize` OK (serverInfo tnt-localization-pro/1.0.0)
