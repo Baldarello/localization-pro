@@ -2,18 +2,26 @@
 
 Everything below is prepared; only the account-bound clicks remain (see bottom).
 
-## 1. Official MCP Registry (registry.modelcontextprotocol.io) — HIGHEST PRIORITY
+## 1. Official MCP Registry (registry.modelcontextprotocol.io — also surfaced at github.com/mcp) — HIGHEST PRIORITY
 
 Manifest already in repo root: `server.json` (name `io.github.baldarello/tnt-localizationpro`, remote `streamable-http` → `https://localizationpro-api.tnl.one/api/v1/mcp`).
 
-Commands (run from repo root, needs GitHub account `Baldarello` logged in via OAuth):
+The publisher is a **standalone binary** (NOT an npm package — `npx @modelcontextprotocol/publisher` 404s). Windows/PowerShell:
 
-```bash
-npx @modelcontextprotocol/publisher login     # OAuth GitHub, verifies io.github.baldarello namespace
-npx @modelcontextprotocol/publisher publish   # reads server.json
-# verify:
-curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.baldarello/tnt-localizationpro"
+```powershell
+# 1) download the binary once
+Invoke-WebRequest -Uri "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_windows_amd64.tar.gz" -OutFile "$env:TEMP\mcp-publisher.tar.gz"
+tar xf "$env:TEMP\mcp-publisher.tar.gz" -C "$env:TEMP" mcp-publisher.exe
+# 2) login with GitHub OAuth (opens browser; use the Baldarello account to verify the io.github.baldarello namespace)
+& "$env:TEMP\mcp-publisher.exe" login
+# 3) publish from the repo root (reads ./server.json)
+cd E:\Project\TND\localization-pro
+& "$env:TEMP\mcp-publisher.exe" publish
+# 4) verify
+Invoke-RestMethod "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.baldarello/tnt-localizationpro"
 ```
+
+(Linux/macOS equivalent: `curl -L .../mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher && ./mcp-publisher login && ./mcp-publisher publish`.)
 
 ## 2. mcpservers.org (form — replaces awesome-mcp-servers PRs, which are closed)
 
