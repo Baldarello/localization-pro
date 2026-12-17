@@ -22,11 +22,8 @@ const createYouTrackIssue = async ({ summary, description }) => {
     body: JSON.stringify({
       summary,
       description,
-      project: { shortName: projectKey },
-      customFields: [
-        { name: "Type", value: { name: process.env.YOUTRACK_ISSUE_TYPE || "Question" } },
-        { name: "Priority", value: { name: "Normal" } }
-      ]
+      // niente customFields: i default del progetto LOC sono Type=Question, Priority=Normal, State=New
+      project: { $type: "Project", shortName: projectKey }
     })
   });
   const body = await res.json().catch(() => ({}));
