@@ -67,3 +67,10 @@ Manifest already in repo root: `smithery.yaml` (`target: remote`, `startCommand.
 - Site-side agent discovery on staging/prod: `/.well-known/mcp/server-card.json`, `/llms.txt`, `/docs.md`, "Copy agent prompt" button on /docs.
 
 ## Remaining (human accounts): run the commands/forms above, then announce (Product Hunt / Show HN / dev.to / Reddit) with the drafts I'll prepare next.
+
+## UPDATE Dec 2026 — paywall reality check
+
+- **PulseMCP**: submission form closed (paused); will auto-ingest from the official MCP Registry when it reopens. Nothing to do.
+- **mcp.so / mcpmarket.com**: $39 one-time only for instant publish + verified badge; the FREE review queue still exists (up to ~2 weeks). Use the free queue.
+- **Smithery**: CLI/API shut down 2026-10-31; listing happens via `smithery.yaml` + GitHub release tag (v1.0.0 created).
+- **Official registry + Glama + Smithery auto-discovery** are the high-value free channels — already covered.
