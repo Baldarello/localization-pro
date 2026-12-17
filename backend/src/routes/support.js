@@ -16,6 +16,7 @@ const ytBase = () => (process.env.YOUTRACK_BASE_URL || "https://tnd.youtrack.clo
 // Chiamata generica alla REST di YouTrack con il token bot; solleva err.youtrackStatus se non ok.
 const ytFetch = async (path, options = {}) => {
   const res = await fetch(`${ytBase()}${path}`, {
+    signal: AbortSignal.timeout(15000),
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -38,6 +39,9 @@ const ytError = (res, error, next) => {
   if (error.youtrackStatus) {
     logger.error(`Support: YouTrack ${error.youtrackStatus}`, error.youtrackBody);
     return res.status(502).json({ message: "Could not reach the support system (YouTrack error)." });
+  }
+  if (error.name === "TimeoutError" || error.name === "AbortError") {
+    return res.status(504).json({ message: "The support system did not respond in time." });
   }
   logger.error("Support error:", error);
   next(error);
