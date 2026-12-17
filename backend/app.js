@@ -173,6 +173,13 @@ app.get("/openapi.json", (req, res) => {
   res.setHeader("Content-Type", "application/json");
   res.send(swaggerSpec);
 });
+app.get("/.well-known/glama.json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.send({
+    $schema: "https://glama.ai/mcp/schemas/connector.json",
+    claim: "glama_claim_MhPcav4_kt4wDnuTsW4cHCldNQq_8JI9",
+  });
+});
 app.use("/api/v1", import_routes.default);
 app.use((req, res, next) => {
   res.status(404).json({ message: "Not Found" });
