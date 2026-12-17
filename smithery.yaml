@@ -1,0 +1,7 @@
+# Smithery manifest — remote MCP server (https://smithery.ai/docs/config#smitheryyaml)
+# Publish: smithery mcp publish https://localizationpro-api.tnl.one/api/v1/mcp
+target: remote
+startCommand:
+  type: streamable-http
+  url: https://localizationpro-api.tnl.one/api/v1/mcp
+configSchema: {}

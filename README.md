@@ -38,6 +38,35 @@ Currently, the cloud version is free to use with some limits, making it perfect 
 
 ---
 
+## 🤖 MCP Server for AI agents
+
+[![MCP server](https://img.shields.io/badge/MCP-server-8A2BE2)](https://localizationpro.tnl.one/docs#mcp)
+
+TnT exposes a **Model Context Protocol** endpoint, so agents (Claude, Cursor, Codex, ChatGPT, your own scripts) can manage translations directly: list projects, read/write terms per locale and branch, browse commit history, and contribute to the public marketplace.
+
+- Endpoint: `POST https://localizationpro-api.tnl.one/api/v1/mcp` (Streamable HTTP, stateless JSON-RPC 2.0)
+- Auth: project API key (`X-Api-Key-Prefix` + `Authorization: Bearer <secret>`), or session cookie from `POST /api/v1/auth/login`; agents can self-register via the public `register` tool
+- Discovery: [`/.well-known/mcp/server-card.json`](https://localizationpro.tnl.one/.well-known/mcp/server-card.json), `/llms.txt`, `/docs.md`, `/openapi.json`
+- Official MCP registry manifest: [`server.json`](./server.json) — publish with `mcp-publisher publish`; Smithery manifest: [`smithery.yaml`](./smithery.yaml)
+
+```json
+{
+  "mcpServers": {
+    "tnt": {
+      "url": "https://localizationpro-api.tnl.one/api/v1/mcp",
+      "headers": {
+        "X-Api-Key-Prefix": "<your-key-prefix>",
+        "Authorization": "Bearer <your-api-secret>"
+      }
+    }
+  }
+}
+```
+
+Full docs: **[localizationpro.tnl.one/docs](https://localizationpro.tnl.one/docs#mcp)** (there's also a "Copy agent prompt" button to paste a ready-made prompt into any AI assistant).
+
+---
+
 ## 🚀 Getting Started in 5 Minutes with Docker
 
 The fastest way to get TnT running locally is with Docker. This setup includes the frontend, backend, and a PostgreSQL database.

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.baldarello/tnt-localizationpro",
+  "title": "TnT - LocalizationPro",
+  "description": "Translation management for AI agents: list projects, read and write translations per locale and git-like branch, browse commits, and contribute to the public project marketplace. Auth via project API key (X-Api-Key-Prefix + Bearer); agents without an account can self-register via the public register tool.",
+  "repository": {
+    "url": "https://github.com/Baldarello/localization-pro",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://localizationpro-api.tnl.one/api/v1/mcp"
+    }
+  ]
+}
