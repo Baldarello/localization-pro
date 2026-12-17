@@ -1,6 +1,6 @@
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { writeFileSync } from 'fs';
+import { writeFileSync, mkdirSync } from 'fs';
 import { defineConfig, loadEnv } from 'vite';
 
 // FIX: `__dirname` is not available in ES modules. This line defines it for the current module.
@@ -98,7 +98,17 @@ export default defineConfig(({ mode, command }) => {
           : `User-agent: *\nAllow: /\nSitemap: ${siteUrl}/sitemap.xml\n`);
         const lastmod = new Date().toISOString().slice(0, 10);
         writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${siteUrl}/</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n  <url><loc>${siteUrl}/docs</loc><lastmod>${lastmod}</lastmod><changefreq>weekly</changefreq></url>\n  <url><loc>${siteUrl}/explore</loc><lastmod>${lastmod}</lastmod><changefreq>daily</changefreq></url>\n  <url><loc>${siteUrl}/privacy</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq></url>\n  <url><loc>${siteUrl}/terms</loc><lastmod>${lastmod}</lastmod><changefreq>monthly</changefreq></url>\n</urlset>\n`);
-        writeFileSync(path.join(dist, 'llms.txt'), `# TnT - Terms and Translations\n\n> ${description}\n\n## Pages\n\n- [Home](${siteUrl}/index.md): landing page, features, MCP section and plans (Markdown version of ${siteUrl}/)\n- [API & MCP Docs](${siteUrl}/docs.md): REST + MCP API authentication, endpoints, tool list, CI examples\n- [Explore public projects](${siteUrl}/explore.md): marketplace of public projects open to community contributions (Markdown version of ${siteUrl}/explore)\n- [Privacy Policy](${siteUrl}/privacy.md): GDPR data processing notice (Markdown version of ${siteUrl}/privacy)\n- [Terms of Service](${siteUrl}/terms.md): terms of use (Markdown version of ${siteUrl}/terms)\n\n## API\n\n- OpenAPI spec: ${apiBase.replace(/\/api\/v1$/, '')}/openapi.json (Swagger UI at /api-docs)\n- MCP endpoint for AI agents: POST ${apiBase}/mcp (API key auth, Streamable HTTP; public register + list_public_projects tools for agents)\n- Public marketplace API: GET ${apiBase}/public/projects (no auth)\n`);
+        writeFileSync(path.join(dist, 'llms.txt'), `# TnT - Terms and Translations\n\n> ${description}\n\n## Pages\n\n- [Home](${siteUrl}/index.md): landing page, features, MCP section and plans (Markdown version of ${siteUrl}/)\n- [API & MCP Docs](${siteUrl}/docs.md): REST + MCP API authentication, endpoints, tool list, CI examples\n- [Explore public projects](${siteUrl}/explore.md): marketplace of public projects open to community contributions (Markdown version of ${siteUrl}/explore)\n- [Privacy Policy](${siteUrl}/privacy.md): GDPR data processing notice (Markdown version of ${siteUrl}/privacy)\n- [Terms of Service](${siteUrl}/terms.md): terms of use (Markdown version of ${siteUrl}/terms)\n\n## API\n\n- OpenAPI spec: ${apiBase.replace(/\/api\/v1$/, '')}/openapi.json (Swagger UI at /api-docs)\n- MCP endpoint for AI agents: POST ${apiBase}/mcp (API key auth, Streamable HTTP; public register + list_public_projects tools for agents)\n- MCP server card for agent discovery: ${siteUrl}/.well-known/mcp/server-card.json\n- Public marketplace API: GET ${apiBase}/public/projects (no auth)\n\n## Agent prompt\n\n- A ready-to-paste prompt for AI assistants (ChatGPT, Claude, Cursor, Codex) is on the docs page (${siteUrl}/docs, section "Use TnT from an AI agent", button "Copy agent prompt")\n`);
+        // Server card MCP per la scoperta da parte di agenti MCP-aware (/.well-known/mcp/server-card.json)
+        const wellKnownDir = path.join(dist, '.well-known', 'mcp');
+        mkdirSync(wellKnownDir, { recursive: true });
+        writeFileSync(path.join(wellKnownDir, 'server-card.json'), JSON.stringify({
+          name: 'TnT - LocalizationPro MCP',
+          description: 'Translation management for AI agents: list projects, read/write translations per locale and branch, commits, public marketplace.',
+          version: '1.0.0',
+          url: `${apiBase}/mcp`,
+          transport: 'streamable-http',
+        }, null, 2) + '\n');
       }
     }],
   };

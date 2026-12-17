@@ -8,6 +8,8 @@ import ApiIcon from "@mui/icons-material/Api";
 import CodeIcon from "@mui/icons-material/Code";
 import DnsIcon from "@mui/icons-material/Dns";
 import VpnKeyIcon from "@mui/icons-material/VpnKey";
+import SmartToyIcon from "@mui/icons-material/SmartToy";
+import AgentPromptCard from "./AgentPromptCard";
 import TerminalIcon from "@mui/icons-material/Terminal";
 import RocketLaunchIcon from "@mui/icons-material/RocketLaunch";
 import { useStores } from "../stores/StoreProvider";
@@ -207,6 +209,12 @@ echo "Translations downloaded successfully!"
 `;
 const SECTIONS = [
   {
+    id: "agents",
+    icon: SmartToyIcon,
+    title: { en: "Use TnT from an AI agent", it: "Usa TnT da un agente AI" },
+    blocks: [{ t: "agentPrompt" }]
+  },
+  {
     id: "quickstart",
     icon: RocketLaunchIcon,
     title: { en: "Quickstart", it: "Avvio rapido" },
@@ -303,6 +311,7 @@ const SECTIONS = [
   }
 ];
 const Block = ({ b, lang }) => {
+  if (b.t === "agentPrompt") return /* @__PURE__ */ jsx(AgentPromptCard, {});
   if (b.t === "p") return /* @__PURE__ */ jsx(Typography, { paragraph: true, children: b.text[lang] });
   if (b.t === "p2") return /* @__PURE__ */ jsx(Typography, { paragraph: true, color: "text.secondary", children: b.text[lang] });
   if (b.t === "h3") return /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h3", sx: { mt: 3, mb: 1 }, children: b.text[lang] });

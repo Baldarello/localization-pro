@@ -84,5 +84,9 @@
   "2fa.recoveryHint": "Salva ora questi codici di recupero: funzionano una volta sola e non seront mostrati di nuovo. Usane uno se perdi l’authenticator.",
   "2fa.copyAll": "Copia tutto",
   "2fa.copied": "Copiato!",
-  "2fa.invalidCode": "Codice non valido. Controlla l’authenticator e riprova."
+  "2fa.invalidCode": "Codice non valido. Controlla l’authenticator e riprova.",
+  "docs.agentCardTitle": "Questo sito può essere gestito da agenti AI",
+  "docs.agentCardText": "TnT espone un endpoint MCP (POST /api/v1/mcp) così agenti come ChatGPT, Claude, Cursor o Codex possono leggere e scrivere le tue traduzioni. Copia il prompt qui sotto e incollalo nel tuo agente — oppure collega direttamente il server MCP dalla config qui sotto.",
+  "docs.copyAgentPrompt": "Copia prompt per l’agente",
+  "docs.copied": "Copiato!"
 }

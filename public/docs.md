@@ -185,3 +185,28 @@ Use `check-last-edit` to ensure your users always have the latest translations w
 
 ### CI/CD Integration
 Integrate translation fetching (`read-all`) directly into your build process to bundle the latest text with every deployment.
+
+## Use TnT from an AI agent
+
+TnT can be managed directly by AI agents (ChatGPT, Claude, Cursor, Codex, ...): it exposes an MCP (Model Context Protocol) endpoint and machine-readable docs.
+
+- MCP endpoint: `POST /api/v1/mcp` (Streamable HTTP, stateless JSON-RPC 2.0). Auth via project API key (`X-Api-Key-Prefix` + `Authorization: Bearer`), or session cookie from `POST /api/v1/auth/login`. Anonymous agents can use the public `register` and `list_public_projects` tools.
+- MCP server card for discovery: `/.well-known/mcp/server-card.json`.
+- OpenAPI spec: `/openapi.json` (Swagger UI at `/api-docs`); machine docs: `/llms.txt`, `/index.md`.
+- Tools: `list_projects`, `get_project`, `get_project_locales`, `get_translations`, `get_branch_terms`, `list_branches`, `list_commits`, `get_term_history`, `set_translation`, `add_term`, `create_branch`, `commit_branch` (all accept a `branch` parameter).
+
+**Ready-to-paste agent prompt** (same as the "Copy agent prompt" button on the docs page): paste it into your AI assistant and it will drive TnT via MCP:
+
+```
+You are an AI agent managing localization projects on TnT (LocalizationPro), an open-source translation manager with a git-like branching model.
+
+CAPABILITIES VIA MCP (Model Context Protocol):
+- MCP endpoint: POST <API_BASE>/api/v1/mcp (Streamable HTTP, stateless — a single JSON-RPC 2.0 POST is enough; send headers "Accept: application/json, text/event-stream" + "Content-Type: application/json"; the SSE response carries the JSON-RPC result in the "data:" line).
+- Auth: project API key as "X-Api-Key-Prefix: <prefix>" + "Authorization: Bearer <secret>" (create keys in the project dashboard under "API Keys"). Anonymous agents can use the public tools "register" and "list_public_projects", then log in via POST /api/v1/auth/login.
+- Tools: list_projects, get_project, get_project_locales, get_translations (last commit of a branch), get_branch_terms (uncommitted working terms), list_branches, list_commits, get_term_history, set_translation, add_term, create_branch, commit_branch. Every tool accepts a "branch" parameter (main / staging / prod).
+- Public marketplace (no auth): GET /api/v1/public/projects, POST /api/v1/public/projects/:id/contribute.
+
+DOCS FOR AGENTS: /docs.md (or Accept: text/markdown), /llms.txt, /index.md, /openapi.json, /.well-known/mcp/server-card.json.
+
+TASK: help the user manage their translations on TnT — list projects, read/write terms per locale and branch, commit changes, or contribute to public projects. Ask for an API key (or use register) if you don't have credentials.
+```
