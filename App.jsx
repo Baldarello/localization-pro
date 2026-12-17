@@ -27,6 +27,7 @@ import ContributePage from "./components/ContributePage";
 import VerifyEmailPage from "./components/VerifyEmailPage";
 const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms", "/explore": "explore", "/verify-email": "verifyEmail" };
 const CONTRIB_MATCH = (path) => path.match(/^\/contribute\/([^/]+)/);
+const APP_PROJECT_MATCH = (path) => path.match(/^\/app\/projects\/([^/]+)/);
 const DEFAULT_DESCRIPTION = "TnT - Terms and Translations: a powerful localization platform inspired by POEditor. Git-like branching, AI translations, team management and a REST + MCP API for your projects.";
 const VIEW_META = {
   home: { title: "TnT - Terms and Translations", description: DEFAULT_DESCRIPTION, noindex: false },
@@ -66,14 +67,26 @@ const App = observer(() => {
       uiStore.setView("docs");
     }
     const onPopState = () => {
-      const pv = PATH_VIEWS[window.location.pathname];
-      const cm = CONTRIB_MATCH(window.location.pathname);
+      const p = window.location.pathname;
+      const pv = PATH_VIEWS[p];
+      const cm = CONTRIB_MATCH(p);
+      const pm = APP_PROJECT_MATCH(p);
       if (pv) {
         uiStore.contributeProjectId = null;
         uiStore.setView(pv);
       } else if (cm) {
         uiStore.contributeProjectId = decodeURIComponent(cm[1]);
         uiStore.setView("contribute");
+      } else if (pm) {
+        uiStore.setViewRaw("app");
+        projectStore.selectProject(decodeURIComponent(pm[1]));
+      } else if (p === "/app") {
+        uiStore.setViewRaw("app");
+        if (projectStore.selectedProjectId) projectStore.deselectProject();
+      } else if (p === "/profile") {
+        uiStore.setViewRaw("profile");
+      } else if (p === "/support") {
+        uiStore.setViewRaw("support");
       } else if (["home", "docs", "privacy", "terms", "explore", "contribute", "verifyEmail"].includes(uiStore.view)) uiStore.setView("home");
     };
     window.addEventListener("popstate", onPopState);
@@ -81,6 +94,24 @@ const App = observer(() => {
       if (authStore.currentUser) {
         uiStore.fetchNotifications();
         uiStore.startNotificationPolling();
+        // Path-based routing per l'area riservata: /app, /app/projects/:id, /profile, /support (refresh-safe).
+        const p = window.location.pathname;
+        const pm = APP_PROJECT_MATCH(p);
+        if (pm) {
+          uiStore.setViewRaw("app");
+          projectStore.selectProject(decodeURIComponent(pm[1]));
+        } else if (p === "/app") {
+          uiStore.setViewRaw("app");
+        } else if (p === "/profile") {
+          uiStore.setViewRaw("profile");
+        } else if (p === "/support") {
+          uiStore.setViewRaw("support");
+        } else if (p === "/") {
+          uiStore.setView("app");
+        }
+      } else if (/^\/(app|profile|support)/.test(window.location.pathname)) {
+        window.history.replaceState({}, document.title, "/");
+        uiStore.setView("home");
       } else if (viewParam === "resetPassword" && token) {
         uiStore.setView("resetPassword");
       } else if (viewParam === "register") {
@@ -117,6 +148,17 @@ const App = observer(() => {
       robots.remove();
     }
   }, [uiStore.view]);
+  // Sync URL: in area riservata il path segue la view (refresh-safe). /app/projects/:id quando un progetto e' selezionato.
+  useEffect(() => {
+    if (!authStore.currentUser) return;
+    if (uiStore.view === "app") {
+      const target = projectStore.selectedProjectId ? `/app/projects/${projectStore.selectedProjectId}` : "/app";
+      if (window.location.pathname !== target) {
+        if (window.location.pathname === "/app") window.history.replaceState({}, "", target);
+        else window.history.pushState({}, "", target);
+      }
+    }
+  }, [uiStore.view, projectStore.selectedProjectId, authStore.currentUser, uiStore, projectStore, authStore]);
   const handleCloseAlert = () => {
     uiStore.hideAlert();
   };

@@ -58,7 +58,8 @@ spec.paths = spec.paths || {};
 
 const added = [];
 for (const r of routes) {
-  const p = r.path.replace(/\/api\/v1/, "") || "/";
+  // /api/v1 -> radice; parametri Express :id -> stile OpenAPI {id}
+  const p = (r.path.replace(/\/api\/v1/, "").replace(/:([^/]+)/g, "{$1}")) || "/";
   spec.paths[p] = spec.paths[p] || {};
   const key = r.method.toLowerCase();
   if (!spec.paths[p][key]) {

@@ -12,6 +12,7 @@ const router = express.Router();
 
 const isConfigured = () => Boolean(process.env.YOUTRACK_TOKEN);
 const ytBase = () => (process.env.YOUTRACK_BASE_URL || "https://tnd.youtrack.cloud").replace(/\/+$/, "");
+const ytProjectKey = () => process.env.YOUTRACK_PROJECT_KEY || "LOC";
 
 // Chiamata generica alla REST di YouTrack con il token bot; solleva err.youtrackStatus se non ok.
 const ytFetch = async (path, options = {}) => {
@@ -96,7 +97,7 @@ router.post("/ticket", authenticate, rateLimit(10, 60000), async (req, res, next
       body: JSON.stringify({
         summary: `[LocalizationPro] ${subject.trim().slice(0, 200)}`,
         description: lines.join("\n"),
-        project: { $type: "Project", shortName: process.env.YOUTRACK_PROJECT_KEY || "LOC" }
+        project: { $type: "Project", shortName: ytProjectKey() }
       })
     });
     if (!issue.url && issue.idReadable) issue.url = `${ytBase()}/issue/${issue.idReadable}`;
@@ -108,22 +109,28 @@ router.post("/ticket", authenticate, rateLimit(10, 60000), async (req, res, next
 });
 
 // Lista i ticket dell'utente loggato, arricchiti con lo stato attuale da YouTrack.
+// Una sola search YouTrack per chunk di 100 id (query "id: LOC-2, LOC-3, ...").
 router.get("/tickets", authenticate, rateLimit(30, 60000), async (req, res, next) => {
   try {
     if (!isConfigured()) return notConfigured(res);
     const rows = await SupportDao.listByUser(req.user.id);
-    const tickets = await Promise.all(
-      rows.map(async (r) => {
-        try {
-          const issue = await ytFetch(`/api/issues/${encodeURIComponent(r.issueId)}?fields=idReadable,summary,resolved,updated,customFields(name,value(name))`);
-          return { ...issueView(issue), created: r.createdAt };
-        } catch (e) {
-          // ticket cancellato su YouTrack: lo mostro comunque con lo stato salvato
-          return { issueId: r.issueId, summary: r.summary, state: null, resolved: false, updated: null, url: `${ytBase()}/issue/${r.issueId}`, created: r.createdAt };
-        }
+    if (!rows.length) return res.json([]);
+    const byId = new Map();
+    const CHUNK = 100;
+    for (let i = 0; i < rows.length; i += CHUNK) {
+      const ids = rows.slice(i, i + CHUNK).map((r) => r.issueId).join(", ");
+      const query = `project: ${ytProjectKey()} id: ${ids}`;
+      const issues = await ytFetch(`/api/issues?query=${encodeURIComponent(query)}&fields=idReadable,summary,resolved,updated,customFields(name,value(name))`);
+      for (const issue of issues || []) byId.set(issue.idReadable, issue);
+    }
+    res.json(
+      rows.map((r) => {
+        const issue = byId.get(r.issueId);
+        // ticket cancellato su YouTrack: lo mostro comunque con lo stato salvato
+        if (!issue) return { issueId: r.issueId, summary: r.summary, state: null, resolved: false, updated: null, url: `${ytBase()}/issue/${r.issueId}`, created: r.createdAt };
+        return { ...issueView(issue), created: r.createdAt };
       })
     );
-    res.json(tickets);
   } catch (error) {
     ytError(res, error, next);
   }

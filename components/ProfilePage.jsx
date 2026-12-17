@@ -25,7 +25,9 @@ import ShareIcon from "@mui/icons-material/Share";
 import SaveIcon from "@mui/icons-material/Save";
 import EditIcon from "@mui/icons-material/Edit";
 import CloseIcon from "@mui/icons-material/Close";
+import SupportAgentIcon from "@mui/icons-material/SupportAgent";
 import { useStores } from "../stores/StoreProvider";
+import { translate } from "../locale/index.js";
 import ThemeSelector from "./ThemeSelector";
 const ProfilePage = observer(() => {
   const { authStore, uiStore, apiClient } = useStores();
@@ -90,7 +92,10 @@ const ProfilePage = observer(() => {
     });
   };
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(Typography, { variant: "h4", gutterBottom: true, sx: { fontWeight: "bold" }, children: "My Profile" }),
+    /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }, children: [
+      /* @__PURE__ */ jsx(Typography, { variant: "h4", sx: { fontWeight: "bold" }, children: "My Profile" }),
+      /* @__PURE__ */ jsx(Button, { variant: "outlined", startIcon: /* @__PURE__ */ jsx(SupportAgentIcon, {}), onClick: () => uiStore.setView("support"), children: translate(uiStore.uiLanguage, "menu.support") })
+    ] }),
     /* @__PURE__ */ jsxs(Paper, { sx: { p: 3, mb: 4 }, children: [
       /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mb: 3 }, children: [
         /* @__PURE__ */ jsx(PersonIcon, { color: "primary", sx: { mr: 1.5 } }),

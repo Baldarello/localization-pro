@@ -18,9 +18,11 @@ import {
   ListItemText,
   Paper,
   TextField,
-  Typography
+  Typography,
+  IconButton
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import OpenInNewIcon from "@mui/icons-material/OpenInNew";
 import { useStores } from "../stores/StoreProvider";
 import { translate } from "../locale/index.js";
@@ -73,7 +75,10 @@ const SupportPage = observer(() => {
   };
   return /* @__PURE__ */ jsxs(Box, { children: [
     /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }, children: [
-      /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h1", fontWeight: "bold", children: t("support.pageTitle") }),
+      /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center" }, children: [
+        /* @__PURE__ */ jsx(IconButton, { onClick: () => uiStore.setView("app"), sx: { mr: 1 }, children: /* @__PURE__ */ jsx(ArrowBackIcon, {}) }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h5", component: "h1", fontWeight: "bold", children: t("support.pageTitle") })
+      ] }),
       /* @__PURE__ */ jsx(Button, { variant: "contained", startIcon: /* @__PURE__ */ jsx(AddIcon, {}), onClick: () => setNewOpen(true), children: t("support.newTicket") })
     ] }),
     loadError && /* @__PURE__ */ jsx(Alert, { severity: "error", sx: { mb: 2 }, children: loadError }),

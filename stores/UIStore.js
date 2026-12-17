@@ -60,10 +60,14 @@ class UIStore {
   }
   setView = (view) => {
     this.view = view;
-    // Route vere per le pagine pubbliche (le altre view restano interne).
-    const paths = { home: "/", docs: "/docs", privacy: "/privacy", terms: "/terms", explore: "/explore" };
+    // Route vere (path-based) per pagine pubbliche e area riservata: cosi' un refresh ricarica la stessa pagina.
+    const paths = { home: "/", docs: "/docs", privacy: "/privacy", terms: "/terms", explore: "/explore", app: "/app", profile: "/profile", support: "/support" };
     const path = paths[view];
     if (path && window.location.pathname !== path) window.history.pushState({}, "", path);
+  };
+  // Come setView ma senza toccare l'URL: da usare dentro popstate, dove il path e' gia' quello giusto.
+  setViewRaw = (view) => {
+    this.view = view;
   };
   setTheme = (theme) => {
     this.theme = theme;
