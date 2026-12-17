@@ -55,5 +55,15 @@
   "support.sending": "Senden…",
   "support.success": "Ticket erstellt:",
   "support.error": "Ticket konnte nicht gesendet werden. Bitte später erneut versuchen.",
-  "support.notConfigured": "Support ist auf diesem Server noch nicht konfiguriert."
+  "support.notConfigured": "Support ist auf diesem Server noch nicht konfiguriert.",
+  "support.pageTitle": "Support",
+  "support.newTicket": "Neues Ticket",
+  "support.empty": "Noch keine Tickets. Erstellen Sie Ihr erstes Support-Ticket!",
+  "support.updated": "Aktualisiert",
+  "support.comments": "Kommentare",
+  "support.noComments": "Noch keine Kommentare.",
+  "support.commentPlaceholder": "Kommentar schreiben…",
+  "support.send": "Senden",
+  "support.openInYouTrack": "In YouTrack öffnen",
+  "support.loadError": "Tickets konnten nicht geladen werden."
 }

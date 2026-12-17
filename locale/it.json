@@ -55,5 +55,15 @@
   "support.sending": "Invio…",
   "support.success": "Ticket creato:",
   "support.error": "Impossibile inviare il ticket. Riprova più tardi.",
-  "support.notConfigured": "Il supporto non è ancora configurato su questo server."
+  "support.notConfigured": "Il supporto non è ancora configurato su questo server.",
+  "support.pageTitle": "Supporto",
+  "support.newTicket": "Nuovo ticket",
+  "support.empty": "Nessun ticket. Apri il tuo primo ticket di supporto!",
+  "support.updated": "Aggiornato",
+  "support.comments": "Commenti",
+  "support.noComments": "Nessun commento.",
+  "support.commentPlaceholder": "Scrivi un commento…",
+  "support.send": "Invia",
+  "support.openInYouTrack": "Apri in YouTrack",
+  "support.loadError": "Impossibile caricare i tuoi ticket."
 }

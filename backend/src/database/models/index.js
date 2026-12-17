@@ -34,6 +34,7 @@ __export(models_exports, {
   Invitation: () => import_Invitation.default,
   Notification: () => import_Notification.default,
   Project: () => import_Project.default,
+  SupportTicket: () => import_SupportTicket.default,
   TeamMembership: () => import_TeamMembership.default,
   User: () => import_User.default
 });
@@ -47,6 +48,7 @@ var import_Comment = __toESM(require("./Comment.js"));
 var import_Notification = __toESM(require("./Notification.js"));
 var import_Invitation = __toESM(require("./Invitation.js"));
 var import_ApiKey = __toESM(require("./ApiKey.js"));
+var import_SupportTicket = __toESM(require("./SupportTicket.js"));
 import_Project.default.hasMany(import_Branch.default, { as: "branches", foreignKey: "projectId", onDelete: "CASCADE" });
 import_Branch.default.belongsTo(import_Project.default, { as: "project", foreignKey: "projectId" });
 import_Branch.default.hasMany(import_Commit.default, { as: "commits", foreignKey: "branchId", onDelete: "CASCADE" });
@@ -73,3 +75,5 @@ import_Project.default.hasMany(import_ApiKey.default, { as: "apiKeys", foreignKe
 import_ApiKey.default.belongsTo(import_Project.default, { as: "project", foreignKey: "projectId" });
 import_User.default.hasMany(import_ApiKey.default, { foreignKey: "createdById" });
 import_ApiKey.default.belongsTo(import_User.default, { as: "createdBy", foreignKey: "createdById" });
+import_SupportTicket.default.belongsTo(import_User.default, { as: "user", foreignKey: "userId" });
+import_User.default.hasMany(import_SupportTicket.default, { foreignKey: "userId" });

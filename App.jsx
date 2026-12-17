@@ -10,6 +10,7 @@ import ResetPasswordPage from "./components/ResetPasswordPage";
 import ProjectsDashboard from "./components/ProjectsDashboard";
 import ProjectDetailView from "./components/ProjectDetailView";
 import ProfilePage from "./components/ProfilePage";
+import SupportPage from "./components/SupportPage";
 import { ThemeProvider, CssBaseline, Box, Alert, Snackbar, Container } from "@mui/material";
 import { createAppTheme } from "./theme";
 import { useStores } from "./stores/StoreProvider";
@@ -40,7 +41,8 @@ const VIEW_META = {
   verifyEmail: { title: "Verify Email - TnT", noindex: true },
   resetPassword: { title: "Reset Password - TnT", noindex: true },
   app: { title: "Dashboard - TnT", noindex: true },
-  profile: { title: "Profile - TnT", noindex: true }
+  profile: { title: "Profile - TnT", noindex: true },
+  support: { title: "Support - TnT", noindex: true }
 };
 const App = observer(() => {
   const { uiStore, authStore, projectStore } = useStores();
@@ -165,6 +167,12 @@ const App = observer(() => {
       return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", height: "100vh", flexDirection: "column" }, children: [
         /* @__PURE__ */ jsx(Header, {}),
         /* @__PURE__ */ jsx(Box, { component: "main", sx: { flexGrow: 1, overflow: "auto", bgcolor: "background.default" }, children: /* @__PURE__ */ jsx(Container, { maxWidth: "md", sx: { py: { xs: 2, sm: 4 } }, children: /* @__PURE__ */ jsx(ProfilePage, {}) }) })
+      ] });
+    }
+    if (uiStore.view === "support") {
+      return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", height: "100vh", flexDirection: "column" }, children: [
+        /* @__PURE__ */ jsx(Header, {}),
+        /* @__PURE__ */ jsx(Box, { component: "main", sx: { flexGrow: 1, overflow: "auto", bgcolor: "background.default" }, children: /* @__PURE__ */ jsx(Container, { maxWidth: "md", sx: { py: { xs: 2, sm: 4 } }, children: /* @__PURE__ */ jsx(SupportPage, {}) }) })
       ] });
     }
     return /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", height: "100vh", flexDirection: "column" }, children: [

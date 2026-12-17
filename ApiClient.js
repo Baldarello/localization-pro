@@ -466,6 +466,18 @@ class ApiClient {
       body: JSON.stringify({ subject, message, ...(context ? { context } : {}) })
     });
   }
+  async getSupportTickets() {
+    return await this.apiFetch("/support/tickets", {}, true);
+  }
+  async getSupportTicketComments(issueId) {
+    return await this.apiFetch(`/support/tickets/${encodeURIComponent(issueId)}/comments`, {}, true);
+  }
+  async createSupportTicketComment(issueId, text) {
+    return await this.apiFetch(`/support/tickets/${encodeURIComponent(issueId)}/comments`, {
+      method: "POST",
+      body: JSON.stringify({ text })
+    });
+  }
 }
 var ApiClient_default = new ApiClient();
 export {

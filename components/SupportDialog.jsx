@@ -15,7 +15,7 @@ import {
 } from "@mui/material";
 import { useStores } from "../stores/StoreProvider";
 import { translate } from "../locale/index.js";
-const SupportDialog = observer(({ open, onClose }) => {
+const SupportDialog = observer(({ open, onClose, onCreated }) => {
   const { apiClient, uiStore, projectStore } = useStores();
   const t = (key) => translate(uiStore.uiLanguage, key);
   const [subject, setSubject] = useState("");
@@ -39,6 +39,7 @@ const SupportDialog = observer(({ open, onClose }) => {
     try {
       const res = await apiClient.createSupportTicket(subject.trim(), message.trim(), context);
       setTicket(res);
+      if (onCreated) onCreated();
     } catch (e) {
       setError(e.code === "support_not_configured" ? t("support.notConfigured") : e.message || t("support.error"));
     } finally {

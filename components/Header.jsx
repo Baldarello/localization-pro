@@ -20,11 +20,11 @@ import ArticleIcon from "@mui/icons-material/Article";
 import ExploreIcon from "@mui/icons-material/Explore";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
 import { useStores } from "../stores/StoreProvider";
+
 import BranchSelector from "./BranchSelector";
 import { UserRole } from "../types";
 import LanguageSelector from "./LanguageSelector";
 import UiLanguageMenuItem from "./UiLanguageMenuItem";
-import SupportDialog from "./SupportDialog";
 import { translate } from "../locale/index.js";
 const Header = observer(() => {
   const { authStore, uiStore, projectStore } = useStores();
@@ -37,7 +37,6 @@ const Header = observer(() => {
   const [userMenuAnchorEl, setUserMenuAnchorEl] = useState(null);
   const [notificationMenuAnchorEl, setNotificationMenuAnchorEl] = useState(null);
   const [copiedProjectId, setCopiedProjectId] = useState(false);
-  const [supportDialogOpen, setSupportDialogOpen] = useState(false);
   const isUserMenuOpen = Boolean(userMenuAnchorEl);
   const isNotificationMenuOpen = Boolean(notificationMenuAnchorEl);
   const closeUserMenu = () => setUserMenuAnchorEl(null);
@@ -201,7 +200,7 @@ const Header = observer(() => {
               /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(ExploreIcon, { fontSize: "small" }) }),
               /* @__PURE__ */ jsx(ListItemText, { primary: t("menu.exploreProjects") })
             ] }),
-            /* @__PURE__ */ jsxs(MenuItem, { onClick: userMenuAction(() => setSupportDialogOpen(true)), children: [
+            /* @__PURE__ */ jsxs(MenuItem, { onClick: userMenuAction(() => uiStore.setView("support")), children: [
               /* @__PURE__ */ jsx(ListItemIcon, { children: /* @__PURE__ */ jsx(SupportAgentIcon, { fontSize: "small" }) }),
               /* @__PURE__ */ jsx(ListItemText, { primary: t("menu.support") })
             ] }),
@@ -221,8 +220,7 @@ const Header = observer(() => {
             /* @__PURE__ */ jsx(MenuItem, { onClick: userMenuAction(logout), children: t("common.logout") })
           ]
         }
-      ),
-      /* @__PURE__ */ jsx(SupportDialog, { open: supportDialogOpen, onClose: () => setSupportDialogOpen(false) })
+      )
     ] })
   ] }) });
 });
