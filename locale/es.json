@@ -84,5 +84,6 @@
   "2fa.recoveryHint": "Guarda ahora estos códigos de recuperación: cada uno funciona una vez y no volverán a mostrarse.",
   "2fa.copyAll": "Copiar todo",
   "2fa.copied": "¡Copiado!",
-  "2fa.invalidCode": "Código no válido. Revisa la app autenticadora e inténtalo de nuevo."
+  "2fa.invalidCode": "Código no válido. Revisa la app autenticadora e inténtalo de nuevo.",
+  "nav.compare": "Comparar"
 }

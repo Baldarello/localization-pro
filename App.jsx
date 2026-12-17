@@ -25,7 +25,8 @@ import LegalPage from "./components/LegalPage";
 import ExplorePage from "./components/ExplorePage";
 import ContributePage from "./components/ContributePage";
 import VerifyEmailPage from "./components/VerifyEmailPage";
-const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms", "/explore": "explore", "/verify-email": "verifyEmail" };
+import ComparePage from "./components/ComparePage";
+const PATH_VIEWS = { "/": "home", "/docs": "docs", "/privacy": "privacy", "/terms": "terms", "/explore": "explore", "/compare": "compare", "/verify-email": "verifyEmail" };
 const CONTRIB_MATCH = (path) => path.match(/^\/contribute\/([^/]+)/);
 const APP_PROJECT_MATCH = (path) => path.match(/^\/app\/projects\/([^/]+)/);
 const DEFAULT_DESCRIPTION = "TnT - Terms and Translations: a powerful localization platform inspired by POEditor. Git-like branching, AI translations, team management and a REST + MCP API for your projects.";
@@ -33,6 +34,7 @@ const VIEW_META = {
   home: { title: "TnT - Terms and Translations", description: DEFAULT_DESCRIPTION, noindex: false },
   docs: { title: "API & MCP Docs - TnT", description: "TnT REST API and MCP endpoint documentation: authentication, translation endpoints, MCP tools for AI agents.", noindex: false },
   explore: { title: "Explore public projects - TnT", description: "Browse public localization projects open to community contributions: pick a project, sign up and translate on your own branch, reviewed by the owner before merge.", noindex: false },
+  compare: { title: "TnT vs Lokalise vs POEditor vs Crowdin - TnT", description: "Feature comparison: open-source self-hosting, MCP server for AI agents, git-like branching, REST/OpenAPI — LocalizationPro (TnT) vs Lokalise, POEditor and Crowdin.", noindex: false },
   contribute: { title: "Contribute to a project - TnT", noindex: true },
   privacy: { title: "Privacy Policy - TnT", description: "How TnT collects, uses and protects your personal data (GDPR): account data, translation content, cookies, security and your rights.", noindex: false },
   terms: { title: "Terms of Service - TnT", description: "TnT terms of service: account and API keys, acceptable use of the REST and MCP APIs, content ownership, liability and governing law.", noindex: false },
@@ -198,6 +200,9 @@ const App = observer(() => {
     }
     if (uiStore.view === "explore") {
       return /* @__PURE__ */ jsx(ExplorePage, {});
+    }
+    if (uiStore.view === "compare") {
+      return /* @__PURE__ */ jsx(ComparePage, {});
     }
     if (uiStore.view === "contribute") {
       return /* @__PURE__ */ jsx(ContributePage, {});

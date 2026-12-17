@@ -1,0 +1,20 @@
+{
+  "name": "tnt-localizationpro",
+  "displayName": "TnT LocalizationPro (MCP)",
+  "description": "Connects your editor to the LocalizationPro/TnT MCP server so AI agents can read and write project translations.",
+  "version": "0.1.0",
+  "publisher": "baldarello",
+  "license": "MIT",
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Other"],
+  "activationEvents": [],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tnt.addMcpServer",
+        "title": "TnT: Add LocalizationPro MCP server"
+      }
+    ]
+  }
+}

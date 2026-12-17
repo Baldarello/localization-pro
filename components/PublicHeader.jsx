@@ -22,6 +22,7 @@ const PublicHeader = observer(({ active, children }) => {
     children,
     /* @__PURE__ */ jsx(Button, { color: active === "explore" ? "primary" : "inherit", onClick: () => uiStore.setView("explore"), sx: { mr: 1 }, children: t("nav.explore") }),
     /* @__PURE__ */ jsx(Button, { color: active === "docs" ? "primary" : "inherit", onClick: () => uiStore.setView("docs"), sx: { mr: 1 }, children: t("nav.docs") }),
+    /* @__PURE__ */ jsx(Button, { color: active === "compare" ? "primary" : "inherit", onClick: () => uiStore.setView("compare"), sx: { mr: 1 }, children: t("nav.compare") }),
     authStore.currentUser ? /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("app"), children: t("nav.dashboard") }) : /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx(Button, { color: "inherit", onClick: () => uiStore.setView("login"), sx: { mr: 1, display: { xs: "none", sm: "inline-flex" } }, children: t("auth.logIn") }),
       /* @__PURE__ */ jsx(Button, { variant: "contained", color: "secondary", onClick: () => uiStore.setView("register"), children: t("auth.signUp") })

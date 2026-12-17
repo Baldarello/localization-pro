@@ -84,5 +84,6 @@
   "2fa.recoveryHint": "Speichere diese Recovery-Codes jetzt – jeder funktioniert einmal und wird nicht erneut angezeigt.",
   "2fa.copyAll": "Alle kopieren",
   "2fa.copied": "Kopiert!",
-  "2fa.invalidCode": "Ungültiger Code. Prüfe die Authenticator-App und versuche es erneut."
+  "2fa.invalidCode": "Ungültiger Code. Prüfe die Authenticator-App und versuche es erneut.",
+  "nav.compare": "Vergleich"
 }

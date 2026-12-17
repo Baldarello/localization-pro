@@ -88,5 +88,6 @@
   "docs.agentCardTitle": "Questo sito può essere gestito da agenti AI",
   "docs.agentCardText": "TnT espone un endpoint MCP (POST /api/v1/mcp) così agenti come ChatGPT, Claude, Cursor o Codex possono leggere e scrivere le tue traduzioni. Copia il prompt qui sotto e incollalo nel tuo agente — oppure collega direttamente il server MCP dalla config qui sotto.",
   "docs.copyAgentPrompt": "Copia prompt per l’agente",
-  "docs.copied": "Copiato!"
+  "docs.copied": "Copiato!",
+  "nav.compare": "Confronto"
 }

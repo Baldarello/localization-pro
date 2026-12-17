@@ -84,5 +84,6 @@
   "2fa.recoveryHint": "Enregistrez maintenant ces codes de récupération : chacun ne fonctionne qu’une fois et ne sera plus affiché.",
   "2fa.copyAll": "Tout copier",
   "2fa.copied": "Copié !",
-  "2fa.invalidCode": "Code invalide. Vérifiez votre application et réessayez."
+  "2fa.invalidCode": "Code invalide. Vérifiez votre application et réessayez.",
+  "nav.compare": "Comparer"
 }
