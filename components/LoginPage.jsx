@@ -13,13 +13,14 @@ const LoginPage = observer(() => {
   const t = (key) => translate(uiStore.uiLanguage, key);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!email || !password) {
       uiStore.showAlert("Please enter both email and password.", "warning");
       return;
     }
-    await authStore.login(email, password);
+    await authStore.login(email, password, otp || undefined);
   };
   const handleGoogleLogin = () => {
     authStore.loginWithGoogle();
@@ -40,6 +41,9 @@ const LoginPage = observer(() => {
     authStore.pendingVerificationEmail && /* @__PURE__ */ jsx(Alert, { severity: "info", sx: { mb: 2, width: "100%" }, onClose: () => {
       authStore.pendingVerificationEmail = null;
     }, action: /* @__PURE__ */ jsx(Button, { color: "inherit", size: "small", onClick: () => authStore.resendVerificationEmail(authStore.pendingVerificationEmail), children: t("auth.resendVerification") }), children: t("auth.emailNotVerified") }),
+    authStore.otpRequired && /* @__PURE__ */ jsx(Alert, { severity: "info", sx: { mb: 2, width: "100%" }, onClose: () => {
+      authStore.otpRequired = false;
+    }, children: t("auth.otpRequired") }),
     /* @__PURE__ */ jsxs(Box, { component: "form", onSubmit: handleSubmit, sx: { mt: 1, width: "100%" }, children: [
       /* @__PURE__ */ jsx(
         TextField,
@@ -75,6 +79,23 @@ const LoginPage = observer(() => {
           InputProps: {
             startAdornment: /* @__PURE__ */ jsx(InputAdornment, { position: "start", children: /* @__PURE__ */ jsx(LockIcon, {}) })
           }
+        }
+      ),
+      authStore.otpRequired && /* @__PURE__ */ jsx(
+        TextField,
+        {
+          margin: "normal",
+          required: true,
+          fullWidth: true,
+          id: "otp",
+          label: t("auth.otpCode"),
+          name: "otp",
+          autoComplete: "one-time-code",
+          autoFocus: true,
+          inputProps: { maxLength: 8, inputMode: "numeric", pattern: "[0-9A-Fa-f ]*" },
+          helperText: t("auth.otpHint"),
+          value: otp,
+          onChange: (e) => setOtp(e.target.value)
         }
       ),
       /* @__PURE__ */ jsx(Link, { href: "#", variant: "body2", sx: { display: "block", textAlign: "right", mt: 1 }, onClick: () => uiStore.setView("forgotPassword"), children: t("auth.forgotPassword") }),

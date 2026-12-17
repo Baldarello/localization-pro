@@ -26,13 +26,17 @@ import SaveIcon from "@mui/icons-material/Save";
 import EditIcon from "@mui/icons-material/Edit";
 import CloseIcon from "@mui/icons-material/Close";
 import SupportAgentIcon from "@mui/icons-material/SupportAgent";
+import SecurityIcon from "@mui/icons-material/Security";
 import { useStores } from "../stores/StoreProvider";
 import { translate } from "../locale/index.js";
 import ThemeSelector from "./ThemeSelector";
+import TwoFactorDialog from "./TwoFactorDialog";
 const ProfilePage = observer(() => {
   const { authStore, uiStore, apiClient } = useStores();
   const { currentUser, updateCurrentUserName, changePassword, updateUserSettings } = authStore;
   const [isEditingName, setIsEditingName] = useState(false);
+  const [twofaOpen, setTwofaOpen] = useState(false);
+  const [twofaEnabled, setTwofaEnabled] = useState(Boolean(currentUser?.twoFactorEnabled));
   const [name, setName] = useState(currentUser?.name || "");
   const [passwordData, setPasswordData] = useState({
     current: "",
@@ -96,6 +100,15 @@ const ProfilePage = observer(() => {
       /* @__PURE__ */ jsx(Typography, { variant: "h4", sx: { fontWeight: "bold" }, children: "My Profile" }),
       /* @__PURE__ */ jsx(Button, { variant: "outlined", startIcon: /* @__PURE__ */ jsx(SupportAgentIcon, {}), onClick: () => uiStore.setView("support"), children: translate(uiStore.uiLanguage, "menu.support") })
     ] }),
+    /* @__PURE__ */ jsxs(Paper, { sx: { p: 3, mb: 4 }, children: [
+      /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mb: 1 }, children: [
+        /* @__PURE__ */ jsx(SecurityIcon, { color: "primary", sx: { mr: 1.5 } }),
+        /* @__PURE__ */ jsx(Typography, { variant: "h6", children: translate(uiStore.uiLanguage, "2fa.title") }),
+        /* @__PURE__ */ jsx(Button, { variant: "outlined", size: "small", sx: { ml: "auto" }, onClick: () => setTwofaOpen(true), children: twofaEnabled ? translate(uiStore.uiLanguage, "2fa.manage") : translate(uiStore.uiLanguage, "2fa.enable") })
+      ] }),
+      /* @__PURE__ */ jsx(Typography, { variant: "body2", color: "text.secondary", children: twofaEnabled ? translate(uiStore.uiLanguage, "2fa.enabled") : translate(uiStore.uiLanguage, "2fa.disabledHint") })
+    ] }),
+    /* @__PURE__ */ jsx(TwoFactorDialog, { open: twofaOpen, onClose: () => setTwofaOpen(false), onChanged: () => apiClient.get2faStatus().then((s) => setTwofaEnabled(Boolean(s.enabled))).catch(() => {}) }),
     /* @__PURE__ */ jsxs(Paper, { sx: { p: 3, mb: 4 }, children: [
       /* @__PURE__ */ jsxs(Box, { sx: { display: "flex", alignItems: "center", mb: 3 }, children: [
         /* @__PURE__ */ jsx(PersonIcon, { color: "primary", sx: { mr: 1.5 } }),

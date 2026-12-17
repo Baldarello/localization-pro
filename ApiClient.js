@@ -47,15 +47,16 @@ class ApiClient {
       }
     }
   }
-  async login(email, pass) {
+  async login(email, pass, otp) {
     try {
       const user = await this.apiFetch("/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email, pass })
+        body: JSON.stringify({ email, pass, ...(otp ? { otp } : {}) })
       });
       return user;
     } catch (error) {
       if (error.status === 403 && error.code === "email_not_verified") return { emailNotVerified: true };
+      if (error.status === 403 && error.code === "otp_required") return { otpRequired: true };
       return null;
     }
   }
@@ -477,6 +478,19 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify({ text })
     });
+  }
+  // --- 2FA TOTP ---
+  async get2faStatus() {
+    return await this.apiFetch("/users/me/2fa", {}, true);
+  }
+  async setup2fa() {
+    return await this.apiFetch("/users/me/2fa/setup", { method: "POST", body: "{}" });
+  }
+  async enable2fa(code) {
+    return await this.apiFetch("/users/me/2fa/enable", { method: "POST", body: JSON.stringify({ code }) });
+  }
+  async disable2fa(code) {
+    return await this.apiFetch("/users/me/2fa/disable", { method: "POST", body: JSON.stringify({ code }) });
   }
 }
 var ApiClient_default = new ApiClient();

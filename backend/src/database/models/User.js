@@ -95,6 +95,21 @@ User.init({
     type: import_sequelize.DataTypes.DATE,
     allowNull: true
   },
+  // 2FA TOTP: il secret non deve mai lasciare il server (parseUser lo rimuove).
+  twoFactorSecret: {
+    type: import_sequelize.DataTypes.STRING,
+    allowNull: true
+  },
+  twoFactorEnabled: {
+    type: import_sequelize.DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false
+  },
+  // Recovery codes monouso salvati come array JSON di hash sha256.
+  recoveryCodes: {
+    type: import_sequelize.DataTypes.TEXT,
+    allowNull: true
+  },
   // Referral: codice personale da mettere nei link di registrazione (/register?ref=<code> o /contribute/<id>?ref=<code>)
   referralCode: {
     type: import_sequelize.DataTypes.STRING,

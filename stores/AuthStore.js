@@ -6,6 +6,8 @@ class AuthStore {
   isGoogleAuthEnabled = false;
   // Email in attesa di verifica (login bloccato con 403 email_not_verified): mostrata nella LoginPage con bottone "reinvia".
   pendingVerificationEmail = null;
+  // 2FA attiva sull'account: il login con password da' 403 otp_required e la LoginPage chiede il codice TOTP.
+  otpRequired = false;
   // Usage Limits State
   isUsageLimitsEnforced = false;
   projectLimit = Infinity;
@@ -36,12 +38,13 @@ class AuthStore {
       console.error("Could not fetch auth config:", error);
     }
   };
-  login = async (email, pass) => {
-    const result = await this.rootStore.apiClient.login(email, pass);
+  login = async (email, pass, otp) => {
+    const result = await this.rootStore.apiClient.login(email, pass, otp);
     if (result && result.id) {
       runInAction(() => {
         this.currentUser = result;
         this.pendingVerificationEmail = null;
+        this.otpRequired = false;
       });
       await this.rootStore.projectStore.initializeData();
       this.rootStore.uiStore.setView("app");
@@ -49,9 +52,17 @@ class AuthStore {
     } else if (result && result.emailNotVerified) {
       runInAction(() => {
         this.pendingVerificationEmail = email;
+        this.otpRequired = false;
       });
       this.rootStore.uiStore.showAlert("Please verify your email before logging in — check your inbox for the verification link.", "warning");
+    } else if (result && result.otpRequired) {
+      runInAction(() => {
+        this.otpRequired = true;
+      });
     } else {
+      runInAction(() => {
+        this.otpRequired = false;
+      });
       this.rootStore.uiStore.showAlert("Invalid email or password.", "error");
     }
   };

@@ -70,6 +70,44 @@ router.post("/me/notifications/read", import_auth.authenticate, async (req, res,
     next(error);
   }
 });
+// --- 2FA TOTP (self only) ---
+router.get("/me/2fa", import_auth.authenticate, (req, res) => {
+  res.json({ enabled: Boolean(req.user.twoFactorEnabled) });
+});
+router.post("/me/2fa/setup", import_auth.authenticate, import_auth.rateLimit(10, 60000), async (req, res, next) => {
+  try {
+    const result = await UserDao.setupTwoFactor(req.user.id);
+    if (!result) return res.status(404).json({ message: "User not found" });
+    if (result.alreadyEnabled) return res.status(400).json({ message: "Two-factor authentication is already enabled." });
+    // mai restituire il secret in GET: qui sì, serve per il QR (l'utente e' autenticato)
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+});
+router.post("/me/2fa/enable", import_auth.authenticate, import_auth.rateLimit(10, 60000), async (req, res, next) => {
+  try {
+    const { code } = req.body || {};
+    const result = await UserDao.enableTwoFactor(req.user.id, code);
+    if (result.alreadyEnabled) return res.status(400).json({ message: "Two-factor authentication is already enabled." });
+    if (result.error === "setup_required") return res.status(400).json({ message: "Run /me/2fa/setup first." });
+    if (result.error === "invalid_code") return res.status(400).json({ message: "Invalid authenticator code." });
+    res.json({ enabled: true, recoveryCodes: result.recoveryCodes });
+  } catch (error) {
+    next(error);
+  }
+});
+router.post("/me/2fa/disable", import_auth.authenticate, import_auth.rateLimit(10, 60000), async (req, res, next) => {
+  try {
+    const { code } = req.body || {};
+    const result = await UserDao.disableTwoFactor(req.user.id, code);
+    if (result.error === "not_enabled") return res.status(400).json({ message: "Two-factor authentication is not enabled." });
+    if (result.error === "invalid_code") return res.status(400).json({ message: "Invalid code." });
+    res.json({ enabled: false });
+  } catch (error) {
+    next(error);
+  }
+});
 router.put("/:userId/profile", import_auth.authenticate, async (req, res, next) => {
   try {
     const { userId } = req.params;

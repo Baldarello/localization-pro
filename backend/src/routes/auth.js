@@ -78,6 +78,17 @@ router.post("/login", import_auth.rateLimit(20, 60e3), async (req, res, next) =>
     if (!user.emailVerified) {
       return res.status(403).json({ message: "Email not verified. Please click the verification link we sent to your email address.", code: "email_not_verified" });
     }
+    // 2FA: se abilitato serve il codice TOTP (o un recovery code) oltre alla password.
+    if (user.twoFactorEnabled) {
+      const { otp } = req.body || {};
+      if (!otp) {
+        return res.status(403).json({ message: "Two-factor authentication code required.", code: "otp_required" });
+      }
+      const ok = await UserDao.verifyLoginTwoFactor(user.id, otp);
+      if (!ok) {
+        return res.status(401).json({ message: "Invalid two-factor code" });
+      }
+    }
     req.login(user, (err) => {
       if (err) {
         return next(err);

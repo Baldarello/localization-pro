@@ -45,7 +45,11 @@ __export(UserDao_exports, {
   setupEmailVerification: () => setupEmailVerification,
   verifyEmailByToken: () => verifyEmailByToken,
   updateUserName: () => updateUserName,
-  updateUserSettings: () => updateUserSettings
+  updateUserSettings: () => updateUserSettings,
+  setupTwoFactor: () => setupTwoFactor,
+  enableTwoFactor: () => enableTwoFactor,
+  disableTwoFactor: () => disableTwoFactor,
+  verifyLoginTwoFactor: () => verifyLoginTwoFactor
 });
 module.exports = __toCommonJS(UserDao_exports);
 var import_models = require("../models/index.js");
@@ -61,6 +65,8 @@ const parseUser = (user) => {
   delete plainUser.resetPasswordExpires;
   delete plainUser.emailVerificationToken;
   delete plainUser.emailVerificationExpires;
+  delete plainUser.twoFactorSecret;
+  delete plainUser.recoveryCodes;
   if (typeof plainUser.settings === "string") {
     try {
       plainUser.settings = JSON.parse(plainUser.settings);
@@ -347,4 +353,51 @@ const markNotificationsAsRead = async (userId, notificationIds) => {
     { read: true },
     { where: { recipientId: userId, id: { [import_sequelize.Op.in]: notificationIds } } }
   );
+};
+
+// --- 2FA TOTP ---
+var import_totp = require("../../helpers/totp.js");
+
+// Genera un nuovo secret (fase di setup, enabled resta false) e ritorna secret + URL otpauth:// per il QR.
+const setupTwoFactor = async (userId) => {
+  const user = await import_models.User.findByPk(userId);
+  if (!user) return null;
+  if (user.twoFactorEnabled) return { alreadyEnabled: true };
+  const secret = import_totp.generateSecret();
+  user.twoFactorSecret = secret;
+  await user.save();
+  return { secret, otpauthUrl: import_totp.otpauthUrl(secret, user.email) };
+};
+
+// Abilita il 2FA se il codice TOTP e' valido; genera e ritorna i recovery codes (mostrati una sola volta).
+const enableTwoFactor = async (userId, code) => {
+  const user = await import_models.User.findByPk(userId);
+  if (!user || !user.twoFactorSecret) return { error: "setup_required" };
+  if (user.twoFactorEnabled) return { alreadyEnabled: true };
+  if (!import_totp.verifyTotp(user.twoFactorSecret, code)) return { error: "invalid_code" };
+  const { codes, hashes } = import_totp.generateRecoveryCodes();
+  user.twoFactorEnabled = true;
+  user.recoveryCodes = JSON.stringify(hashes);
+  await user.save();
+  return { recoveryCodes: codes };
+};
+
+const disableTwoFactor = async (userId, code) => {
+  const user = await import_models.User.findByPk(userId);
+  if (!user || !user.twoFactorEnabled) return { error: "not_enabled" };
+  const res = import_totp.verifyTwoFactor(user, code);
+  if (!res) return { error: "invalid_code" };
+  user.twoFactorEnabled = false;
+  user.twoFactorSecret = null;
+  user.recoveryCodes = null;
+  await user.save();
+  return { ok: true };
+};
+
+// Check al login: true = ok, "recovery" = recovery code consumato (salvato), false = codice errato.
+const verifyLoginTwoFactor = async (userId, code) => {
+  const user = await import_models.User.findByPk(userId);
+  const res = import_totp.verifyTwoFactor(user, code);
+  if (res === "recovery") await user.save();
+  return res;
 };
