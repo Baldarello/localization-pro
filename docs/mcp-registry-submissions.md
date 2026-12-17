@@ -1,0 +1,64 @@
+# MCP registry submissions — ready-to-paste
+
+Everything below is prepared; only the account-bound clicks remain (see bottom).
+
+## 1. Official MCP Registry (registry.modelcontextprotocol.io) — HIGHEST PRIORITY
+
+Manifest already in repo root: `server.json` (name `io.github.baldarello/tnt-localizationpro`, remote `streamable-http` → `https://localizationpro-api.tnl.one/api/v1/mcp`).
+
+Commands (run from repo root, needs GitHub account `Baldarello` logged in via OAuth):
+
+```bash
+npx @modelcontextprotocol/publisher login     # OAuth GitHub, verifies io.github.baldarello namespace
+npx @modelcontextprotocol/publisher publish   # reads server.json
+# verify:
+curl "https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.baldarello/tnt-localizationpro"
+```
+
+## 2. mcpservers.org (form — replaces awesome-mcp-servers PRs, which are closed)
+
+Submit at https://mcpservers.org/submit — fields:
+
+- **Name**: TnT - LocalizationPro
+- **Repository**: https://github.com/Baldarello/localization-pro
+- **Homepage / URL**: https://localizationpro.tnl.one
+- **Transport**: Streamable HTTP
+- **Endpoint URL**: https://localizationpro-api.tnl.one/api/v1/mcp
+- **Description**: Translation management for AI agents: list projects, read/write translations per locale and git-like branch, browse commit history, contribute to the public project marketplace. Auth via project API key; agents can self-register via the public `register` tool. Docs for agents: /llms.txt, /docs.md, /.well-known/mcp/server-card.json, /openapi.json.
+- **Tools**: register (public), list_public_projects (public), list_projects, get_project, get_project_locales, get_translations, get_branch_terms, list_branches, list_commits, get_term_history, set_translation, add_term, create_branch, commit_branch
+- **Auth**: API key headers `X-Api-Key-Prefix` + `Authorization: Bearer <secret>` (per-project, created in the dashboard), or session cookie from `POST /api/v1/auth/login`
+- **Category**: Developer Tools / Localization
+
+## 3. Smithery (smithery.ai)
+
+Manifest already in repo root: `smithery.yaml` (`target: remote`, `startCommand.type: streamable-http`).
+
+```bash
+npm i -g @smithery/cli
+smithery login
+smithery mcp publish https://localizationpro-api.tnl.one/api/v1/mcp -n tnt-localizationpro
+```
+
+Smithery's crawler sends a real MCP `initialize` to the endpoint — verified locally that our endpoint answers `initialize` and `tools/list` correctly.
+
+## 4. Other marketplaces (web forms / CLI, same metadata as #2)
+
+- Glama.ai → https://glama.ai/mcp/servers (add server, remote URL)
+- PulseMCP → https://www.pulsemcp.com/submit
+- mcp.so → https://mcp.so (submit server)
+- MCP Market (mcpmarket.com) → submit
+- VS Code MCP gallery / Cursor directory: covered automatically once the official registry entry is live; otherwise submit via the client's directory form with the same metadata.
+
+## 5. GitHub awesome lists (PR only where still accepted)
+
+- `punkpeye/awesome-mcp-servers`: entry to add under "Developer Tools":
+  `- **[TnT - LocalizationPro](https://github.com/Baldarello/localization-pro)** - Translation management MCP for AI agents (projects, locales, git-like branches, commits, public marketplace). Remote: https://localizationpro-api.tnl.one/api/v1/mcp`
+  (wong2/awesome-mcp-servers no longer accepts PRs — use mcpservers.org instead.)
+
+## What I (the agent) already did
+
+- `server.json` + `smithery.yaml` in repo root, README MCP section with config snippet and badge (commit 041fba4 on dev).
+- Verified the endpoint passes registry health checks: `initialize` → serverInfo `tnt-localization-pro/1.0.0`, `tools/list` → tools.
+- Site-side agent discovery on staging/prod: `/.well-known/mcp/server-card.json`, `/llms.txt`, `/docs.md`, "Copy agent prompt" button on /docs.
+
+## Remaining (human accounts): run the commands/forms above, then announce (Product Hunt / Show HN / dev.to / Reddit) with the drafts I'll prepare next.
