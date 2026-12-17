@@ -37,6 +37,7 @@ var import_projects = __toESM(require("./projects.js"));
 var import_public = __toESM(require("./public.js"));
 var import_mcp = __toESM(require("./mcp.js"));
 var import_ai = __toESM(require("./ai.js"));
+var import_support = __toESM(require("./support.js"));
 var ProjectDao = __toESM(require("../database/dao/ProjectDao.js"));
 var import_auth2 = require("../middleware/auth.js");
 var import_constants = require("../constants.js");
@@ -47,6 +48,7 @@ router.use("/users", import_users.default);
 router.use("/projects", import_projects.default);
 router.use("/public", import_public.default);
 router.use("/ai", import_ai.default);
+router.use("/support", import_support.default);
 router.use(import_mcp.default);
 router.get("/check-last-edit/:id", import_auth2.authenticate, import_auth2.requireProjectMember, async (req, res, next) => {
   try {

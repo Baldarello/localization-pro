@@ -43,5 +43,17 @@
   "menu.darkMode": "Dunkelmodus",
   "menu.lightMode": "Hellmodus",
   "nav.back": "Zurück zu den Projekten",
-  "action.commit": "Commit"
+  "action.commit": "Commit",
+  "menu.support": "Support",
+  "common.close": "Schließen",
+  "support.title": "Support kontaktieren",
+  "support.intro": "Senden Sie ein Support-Ticket – es wird in unserem YouTrack-Projekt erstellt und Sie erhalten einen Link zum Verfolgen.",
+  "support.subject": "Betreff",
+  "support.message": "Nachricht",
+  "support.messageHelper": "Beschreiben Sie das Problem oder die Anfrage (mind. 10 Zeichen). Ihre E-Mail und das aktuelle Projekt werden automatisch angehängt.",
+  "support.submit": "Ticket senden",
+  "support.sending": "Senden…",
+  "support.success": "Ticket erstellt:",
+  "support.error": "Ticket konnte nicht gesendet werden. Bitte später erneut versuchen.",
+  "support.notConfigured": "Support ist auf diesem Server noch nicht konfiguriert."
 }

@@ -43,5 +43,17 @@
   "menu.darkMode": "Dark mode",
   "menu.lightMode": "Light mode",
   "nav.back": "Back to Projects",
-  "action.commit": "Commit"
+  "action.commit": "Commit",
+  "menu.support": "Support",
+  "common.close": "Close",
+  "support.title": "Contact support",
+  "support.intro": "Send a support ticket — it will be created in our YouTrack project and you’ll get a link to follow it.",
+  "support.subject": "Subject",
+  "support.message": "Message",
+  "support.messageHelper": "Describe the problem or request (min 10 characters). Your account email and current project are attached automatically.",
+  "support.submit": "Send ticket",
+  "support.sending": "Sending…",
+  "support.success": "Ticket created:",
+  "support.error": "Could not send the ticket. Please try again later.",
+  "support.notConfigured": "Support is not configured on this server yet."
 }

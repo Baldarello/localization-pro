@@ -459,6 +459,13 @@ class ApiClient {
   async getMyReferrals() {
     return await this.apiFetch("/users/me/referrals", {}, true);
   }
+  // --- Supporto in-app (ticket YouTrack) ---
+  async createSupportTicket(subject, message, context) {
+    return await this.apiFetch("/support/ticket", {
+      method: "POST",
+      body: JSON.stringify({ subject, message, ...(context ? { context } : {}) })
+    });
+  }
 }
 var ApiClient_default = new ApiClient();
 export {

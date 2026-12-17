@@ -43,5 +43,17 @@
   "menu.darkMode": "Modo oscuro",
   "menu.lightMode": "Modo claro",
   "nav.back": "Volver a los proyectos",
-  "action.commit": "Confirmar"
+  "action.commit": "Confirmar",
+  "menu.support": "Soporte",
+  "common.close": "Cerrar",
+  "support.title": "Contactar con soporte",
+  "support.intro": "Envía un ticket de soporte: se creará en nuestro proyecto de YouTrack y recibirás un enlace para seguirlo.",
+  "support.subject": "Asunto",
+  "support.message": "Mensaje",
+  "support.messageHelper": "Describe el problema o la solicitud (mín. 10 caracteres). Tu correo y el proyecto actual se adjuntan automáticamente.",
+  "support.submit": "Enviar ticket",
+  "support.sending": "Enviando…",
+  "support.success": "Ticket creado:",
+  "support.error": "No se pudo enviar el ticket. Inténtalo de nuevo más tarde.",
+  "support.notConfigured": "El soporte aún no está configurado en este servidor."
 }
