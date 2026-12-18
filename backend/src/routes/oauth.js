@@ -35,7 +35,7 @@ async function lookup(req, type, token) {
 }
 
 router.use("/oauth", (req, res, next) => {
-  res.set({ "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
+  res.set({ "Cache-Control": "no-store", "Referrer-Policy": "same-origin",
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'" });
   next();
 });
