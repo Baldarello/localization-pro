@@ -173,6 +173,10 @@ app.get("/openapi.json", (req, res) => {
   res.setHeader("Content-Type", "application/json");
   res.send(swaggerSpec);
 });
+app.get("/.well-known/openai-apps-challenge", (req, res) => {
+  res.setHeader("Content-Type", "text/plain");
+  res.send(process.env.OPENAI_APPS_CHALLENGE || "");
+});
 app.get("/.well-known/glama.json", (req, res) => {
   res.setHeader("Content-Type", "application/json");
   res.send({
