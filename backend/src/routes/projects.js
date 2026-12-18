@@ -35,9 +35,13 @@ var ProjectDao = __toESM(require("../database/dao/ProjectDao.js"));
 var import_auth = require("../middleware/auth.js");
 var import_models = require("../database/models/index.js");
 const router = (0, import_express.Router)();
-const isProjectAdmin = async (userId, projectId) => {
-  if (!userId || !projectId) return false;
-  const membership = await import_models.TeamMembership.findOne({ where: { userId, projectId } });
+const isProjectAdmin = async (req) => {
+  const projectId = req.params.projectId;
+  if (!req.user || !projectId) return false;
+  // Con API key vale lo scope della chiave: solo una chiave "admin" puo' fare operazioni admin.
+  // (requireProjectMember ha gia' verificato che la chiave appartenga a questo progetto.)
+  if (req.apiKey) return req.apiKey.permissions === "admin";
+  const membership = await import_models.TeamMembership.findOne({ where: { userId: req.user.id, projectId } });
   return membership && membership.role === "admin";
 };
 // Branch di default delle écriture REST (le route senza parametro branch usano il branch corrente).
@@ -73,7 +77,7 @@ router.post("/", import_auth.authenticate, async (req, res, next) => {
 });
 router.delete("/:projectId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can delete projects." });
     }
     const success = await ProjectDao.deleteProject(req.params.projectId);
@@ -88,7 +92,7 @@ router.delete("/:projectId", import_auth.authenticate, import_auth.requireProjec
 });
 router.put("/:projectId/languages", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change project languages." });
     }
     const updatedProject = await ProjectDao.updateProjectLanguages(req.params.projectId, req.body);
@@ -99,7 +103,7 @@ router.put("/:projectId/languages", import_auth.authenticate, import_auth.requir
 });
 router.put("/:projectId/defaultLanguage", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change the default language." });
     }
     await ProjectDao.setDefaultLanguage(req.params.projectId, req.body.langCode);
@@ -118,7 +122,7 @@ router.put("/:projectId/currentBranch", import_auth.authenticate, import_auth.re
 });
 router.put("/:projectId/visibility", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change visibility." });
     }
     // accetta visibility e/o description (almeno uno dei due)
@@ -130,7 +134,7 @@ router.put("/:projectId/visibility", import_auth.authenticate, import_auth.requi
 });
 router.get("/:projectId/api-keys", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden" });
     }
     const apiKeys = await ProjectDao.getApiKeysForProject(req.params.projectId);
@@ -141,7 +145,7 @@ router.get("/:projectId/api-keys", import_auth.authenticate, import_auth.require
 });
 router.post("/:projectId/api-keys", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden" });
     }
     const { name, permissions } = req.body;
@@ -153,7 +157,7 @@ router.post("/:projectId/api-keys", import_auth.authenticate, import_auth.requir
 });
 router.delete("/:projectId/api-keys/:keyId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden" });
     }
     await ProjectDao.deleteApiKey(req.params.projectId, req.params.keyId);
@@ -202,7 +206,7 @@ router.put("/:projectId/terms/:termId/context", import_auth.authenticate, import
     next(error);
   }
 });
-router.put("/:projectId/terms/:termId/translations/:langCode", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess(currentBranch, (req) => req.params.langCode), async (req, res, next) => {
+router.put("/:projectId/terms/:termId/translations/:langCode", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess(currentBranch, (req) => req.params.langCode), import_auth.requireBranchNotProtected(currentBranch), async (req, res, next) => {
   try {
     await ProjectDao.updateTranslation(req.params.projectId, req.params.termId, req.params.langCode, req.body.value, req.user.id);
     res.sendStatus(204);
@@ -210,7 +214,7 @@ router.put("/:projectId/terms/:termId/translations/:langCode", import_auth.authe
     next(error);
   }
 });
-router.put("/:projectId/translations/upsert", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess(currentBranch, (req) => req.body.langCode), async (req, res, next) => {
+router.put("/:projectId/translations/upsert", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess(currentBranch, (req) => req.body.langCode), import_auth.requireBranchNotProtected(currentBranch), async (req, res, next) => {
   try {
     const { termKey, langCode, translation } = req.body;
     const result = await ProjectDao.upsertTranslation(req.params.projectId, termKey, langCode, translation, req.user.id);
@@ -247,7 +251,7 @@ router.post("/:projectId/terms/:termId/comments", import_auth.authenticate, impo
 });
 router.post("/:projectId/team", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can add members." });
     }
     const { email, role, languages } = req.body;
@@ -259,7 +263,7 @@ router.post("/:projectId/team", import_auth.authenticate, import_auth.requirePro
 });
 router.delete("/:projectId/invitations/:invitationId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden" });
     }
     const success = await ProjectDao.revokeInvitation(req.params.projectId, req.params.invitationId);
@@ -274,7 +278,7 @@ router.delete("/:projectId/invitations/:invitationId", import_auth.authenticate,
 });
 router.delete("/:projectId/team/:userId", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can remove members." });
     }
     await ProjectDao.removeMember(req.params.projectId, req.params.userId);
@@ -285,7 +289,7 @@ router.delete("/:projectId/team/:userId", import_auth.authenticate, import_auth.
 });
 router.put("/:projectId/team/:userId/role", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change roles." });
     }
     await ProjectDao.updateMemberRole(req.params.projectId, req.params.userId, req.body.role);
@@ -296,7 +300,7 @@ router.put("/:projectId/team/:userId/role", import_auth.authenticate, import_aut
 });
 router.put("/:projectId/team/:userId/languages", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change member languages." });
     }
     await ProjectDao.updateMemberLanguages(req.params.projectId, req.params.userId, req.body);
@@ -350,7 +354,7 @@ router.delete("/:projectId/branches/:branchName", import_auth.authenticate, impo
 });
 router.put("/:projectId/branches/:branchName/protection", import_auth.authenticate, import_auth.requireProjectMember, async (req, res, next) => {
   try {
-    if (!await isProjectAdmin(req.user.id, req.params.projectId)) {
+    if (!await isProjectAdmin(req)) {
       return res.status(403).json({ message: "Forbidden: Only project admins can change branch protection." });
     }
     const { isProtected } = req.body;

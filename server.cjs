@@ -93,7 +93,7 @@ const server = http.createServer((req, res) => {
   }
   const wantsMd = (req.headers.accept || '').split(',').some((a) => a.trim().startsWith('text/markdown'));
   const filePath = path.normalize(path.join(DIST, urlPath));
-  if (!filePath.startsWith(DIST)) {
+  if (filePath !== DIST && !filePath.startsWith(DIST + path.sep)) {
     res.writeHead(403);
     return res.end();
   }
@@ -101,7 +101,7 @@ const server = http.createServer((req, res) => {
   const mdRel = mdPathFor(urlPath);
   const mdFile = path.normalize(path.join(DIST, mdRel));
   // stesso guard di filePath: mdFile deve restare dentro DIST (niente path traversal via Accept: text/markdown)
-  const hasMd = mdRel !== urlPath && mdFile.startsWith(DIST) && isFile(mdFile);
+  const hasMd = mdRel !== urlPath && mdFile.startsWith(DIST + path.sep) && isFile(mdFile);
 
   // 1) Content negotiation: Accept: text/markdown su una pagina (.html o route SPA) -> versione .md
   if (wantsMd && (urlPath.endsWith('.html') || !path.extname(urlPath) || urlPath.endsWith('/')) && hasMd) {

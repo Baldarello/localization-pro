@@ -101,6 +101,12 @@ const parseTerms = (terms) => {
   }
   return Array.isArray(terms) ? terms : [];
 };
+// Record utente sicuro da ritornare ai client: mai hash password, secret 2FA, token o referralCode altrui.
+const sanitizeUserRecord = (user) => {
+  const p = user.get({ plain: true });
+  for (const k of ["password", "twoFactorSecret", "recoveryCodes", "emailVerificationToken", "emailVerificationExpires", "resetPasswordToken", "resetPasswordExpires", "googleId", "referralCode"]) delete p[k];
+  return p;
+};
 const formatProject = (project) => {
   if (!project) return null;
   const plainProject = project.get({ plain: true });
@@ -153,7 +159,7 @@ const findProjectById = async (projectId) => {
       {
         model: import_models.Branch,
         as: "branches",
-        include: [{ model: import_models.Commit, as: "commits", include: [{ model: import_models.User, as: "author" }] }]
+        include: [{ model: import_models.Commit, as: "commits", include: [{ model: import_models.User, as: "author", attributes: ["id", "name", "avatarInitials"] }] }]
       },
       {
         model: import_models.User,
@@ -533,9 +539,9 @@ const addMember = async (projectId, email, role, languages, inviterId) => {
   const userToAdd = await import_models.User.findOne({ where: { email } });
   if (userToAdd) {
     const existing = await import_models.TeamMembership.findOne({ where: { projectId, userId: userToAdd.id } });
-    if (existing) return { user: userToAdd.get({ plain: true }), success: false, message: "This user is already a member of the project.", code: "user_exists" };
+    if (existing) return { user: sanitizeUserRecord(userToAdd), success: false, message: "This user is already a member of the project.", code: "user_exists" };
     await import_models.TeamMembership.create({ projectId, userId: userToAdd.id, role, languages });
-    return { user: userToAdd.get({ plain: true }), success: true, message: `${userToAdd.name} was added to the project.` };
+    return { user: sanitizeUserRecord(userToAdd), success: true, message: `${userToAdd.name} was added to the project.` };
   } else {
     const existingInvitation = await import_models.Invitation.findOne({ where: { email, projectId } });
     if (existingInvitation) {
@@ -594,7 +600,7 @@ const createCommit = async (projectId, branchName, message, authorId) => {
     branchId: branch.id
   });
   const fullCommit = await import_models.Commit.findByPk(newCommit.id, {
-    include: [{ model: import_models.User, as: "author" }]
+    include: [{ model: import_models.User, as: "author", attributes: ["id", "name", "avatarInitials"] }]
   });
   const project = await import_models.Project.findByPk(projectId, {
     include: [{

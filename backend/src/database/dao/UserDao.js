@@ -397,7 +397,16 @@ const disableTwoFactor = async (userId, code) => {
 // Check al login: true = ok, "recovery" = recovery code consumato (salvato), false = codice errato.
 const verifyLoginTwoFactor = async (userId, code) => {
   const user = await import_models.User.findByPk(userId);
+  const originalRecoveryCodes = user ? user.recoveryCodes : null;
   const res = import_totp.verifyTwoFactor(user, code);
-  if (res === "recovery") await user.save();
+  if (res === "recovery") {
+    // Consumo atomico del recovery code: l'UPDATE riesce solo se recoveryCodes e' ancora il valore
+    // letto all'inizio (se un'altra richiesta concorrente l'ha gia' usato, la where non matche e falliamo).
+    const [affected] = await import_models.User.update(
+      { recoveryCodes: user.recoveryCodes },
+      { where: { id: userId, recoveryCodes: originalRecoveryCodes } }
+    );
+    if (affected !== 1) return false;
+  }
   return res;
 };

@@ -96,17 +96,19 @@ const initializeWebSocketServer = (server) => {
             break;
           case "client_typing_start":
           case "client_typing_stop": {
-            // Come client_viewing_branch: membership check prima di fare broadcast sul progetto
+            // Come client_viewing_branch: membership check prima di fare broadcast sul progetto.
+            // Payload senza projectId viene ignorato (altrimenti il broadcast raggiungerebbe i client idle).
             const payload = data.payload;
-            if (payload && payload.projectId) {
-              const ProjectDao = require("../database/dao/ProjectDao.js");
-              const project = await ProjectDao.getProjectById(payload.projectId).catch(() => null);
-              if (!project || !project.team || !project.team[userId]) {
-                import_logger.default.warn(`User ${userId} tried to send typing event for project ${payload.projectId} without membership. Ignored.`);
-                break;
-              }
+            if (!payload || !payload.projectId) break;
+            const ProjectDao = require("../database/dao/ProjectDao.js");
+            const project = await ProjectDao.getProjectById(payload.projectId).catch(() => null);
+            if (!project || !project.team || !project.team[userId]) {
+              import_logger.default.warn(`User ${userId} tried to send typing event for project ${payload.projectId} without membership. Ignored.`);
+              break;
             }
-            broadcastTypingEvent(userId, payload, data.type === "client_typing_start");
+            // userName non e' client-controlled: si usa il nome lato server (niente spoofing del display name).
+            const sender = await require("../database/dao/UserDao.js").getUserById(userId).catch(() => null);
+            broadcastTypingEvent(userId, { ...payload, userName: (sender && sender.name) || "" }, data.type === "client_typing_start");
             break;
           }
         }

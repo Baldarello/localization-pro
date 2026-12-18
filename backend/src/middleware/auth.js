@@ -42,6 +42,11 @@ const authenticate = async (req, res, next) => {
   if (error) return res.status(500).json({ message: "Internal Server Error" });
   if (unauthorized) return res.status(401).json({ message: unauthorized });
   if (!user) return res.status(401).json({ message: "Unauthorized: No active session or valid API key found." });
+  // Scope della API key: una chiave readonly non puo' fare scritture REST (GET/HEAD/OPTIONS ok).
+  // Su MCP (solo POST) il controllo e' per-tool in routes/mcp.js.
+  if (req.apiKey && req.apiKey.permissions === "readonly" && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+    return res.status(403).json({ message: "Forbidden: read-only API key cannot perform writes." });
+  }
   req.user = user;
   next();
 };

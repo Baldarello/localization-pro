@@ -655,7 +655,13 @@ class ProjectStore {
     if (format === "csv") {
       const header = ["key", ...languageCodes];
       const rows = terms.map((term) => {
-        const row = [term.text];
+        let key = term.text;
+        // CSV formula injection: neutralizza anche la chiave del termine (come gia' fatto per i valori)
+        if (/^[=+\-@]/.test(key)) key = "'" + key;
+        if (key.includes(",") || key.includes('"') || key.includes("\n")) {
+          key = `"${key.replace(/"/g, '""')}"`;
+        }
+        const row = [key];
         languageCodes.forEach((langCode) => {
           let value = term.translations[langCode] || "";
           // CSV formula injection: le celle che iniziano con = + - @ vengono neutralizzate

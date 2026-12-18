@@ -20,9 +20,11 @@ const toResult = (data) => ({ content: [{ type: "text", text: JSON.stringify(dat
 const toError = (message) => ({ content: [{ type: "text", text: message }], isError: true });
 
 // Verifica che l'utente sia membro del progetto (team include il owner come admin).
-const getAccessibleProject = async (user, projectId) => {
+// Con API key vale anche lo scope della chiave: deve appartenere al progetto richiesto.
+const getAccessibleProject = async (user, projectId, apiKey) => {
   const project = await ProjectDao.getProjectById(projectId);
   if (!project) throw new Error(`Project '${projectId}' not found.`);
+  if (apiKey && apiKey.projectId !== projectId) throw new Error(`Access denied: API key is scoped to project '${apiKey.projectId}'.`);
   if (!project.team || !project.team[user.id]) throw new Error(`Access denied to project '${projectId}'.`);
   return project;
 };
@@ -47,7 +49,21 @@ const assertBranchWritable = (project, branchName) => {
   if (findBranch(project, branchName).isProtected) throw new Error(`Branch '${branchName}' is protected.`);
 };
 
-const createMcpServer = (user) => {
+// Rate limit specifico del tool pubblico register (5/min/IP come la route REST /auth/register):
+// senza, l'endpoint MCP (60/min) permetterebbe email flood via email di verifica.
+const registerAttempts = new Map();
+const registerRateOk = (ip) => {
+  const now = Date.now();
+  const a = registerAttempts.get(ip);
+  if (!a || now > a.reset) {
+    registerAttempts.set(ip, { count: 1, reset: now + 60e3 });
+    return true;
+  }
+  a.count += 1;
+  return a.count <= 5;
+};
+
+const createMcpServer = (user, apiKey, clientIp) => {
   const server = new McpServer({ name: "tnt-localization-pro", version: "1.0.0" });
 
   // Utente anonimo: solo tool pubblici (register). Tutto il resto resta irraggiungibile.
@@ -66,6 +82,7 @@ const createMcpServer = (user) => {
       },
       async ({ name, email, pass, ref }) => {
         try {
+          if (!registerRateOk(clientIp || "unknown")) return toError("Too many requests, please try again later.");
           const newUser = await UserDao.registerUser(name, email, pass, ref);
           const verification = await UserDao.setupEmailVerification(newUser.id);
           if (verification.required) {
@@ -111,7 +128,11 @@ const createMcpServer = (user) => {
     "list_projects",
     { title: "List projects",
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }, description: "List all localization projects the authenticated user is a member of." },
-    async () => toResult(await ProjectDao.getAllProjects(user.id))
+    async () => {
+      const projects = await ProjectDao.getAllProjects(user.id);
+      // Con API key solo il progetto della chiave (niente lista completa del creator con email altrui).
+      return toResult(apiKey ? projects.filter((p) => p.id === apiKey.projectId) : projects);
+    }
   );
 
   server.registerTool(
@@ -124,7 +145,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId }) => {
       try {
-        return toResult(await getAccessibleProject(user, projectId));
+        return toResult(await getAccessibleProject(user, projectId, apiKey));
       } catch (e) {
         return toError(e.message);
       }
@@ -141,7 +162,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId }) => {
       try {
-        await getAccessibleProject(user, projectId);
+        await getAccessibleProject(user, projectId, apiKey);
         return toResult(await ProjectDao.getLocalesForProject(projectId));
       } catch (e) {
         return toError(e.message);
@@ -163,7 +184,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, locale, branch }) => {
       try {
-        await getAccessibleProject(user, projectId);
+        await getAccessibleProject(user, projectId, apiKey);
         const translations = await ProjectDao.getTermsForLocale(projectId, locale, branch || "main");
         if (translations === null) return toError(`Project '${projectId}' or branch '${branch || "main"}' not found.`);
         return toResult({ [locale]: translations });
@@ -189,7 +210,8 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, termKey, locale, value, branch }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        if (apiKey && apiKey.permissions === "readonly") return toError("Access denied: read-only API key.");
+        const project = await getAccessibleProject(user, projectId, apiKey);
         const targetBranch = branch || project.currentBranchName;
         if (!canWriteTranslation(project, user.id, locale)) return toError(`Access denied: role '${project.team[user.id].role}' cannot write locale '${locale}'.`);
         if (!canWriteBranch(project, user, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch '${resolveContribBranch(project, user)}'.`);
@@ -216,7 +238,8 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, text, branch }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        if (apiKey && apiKey.permissions === "readonly") return toError("Access denied: read-only API key.");
+        const project = await getAccessibleProject(user, projectId, apiKey);
         const targetBranch = branch || project.currentBranchName;
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot add terms.`);
         if (!canWriteBranch(project, user, targetBranch)) return toError(`Access denied: translators can only write to their own contribution branch '${resolveContribBranch(project, user)}'.`);
@@ -239,7 +262,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        const project = await getAccessibleProject(user, projectId, apiKey);
         return toResult({
           currentBranch: project.currentBranchName,
           branches: (project.branches || []).map((b) => ({
@@ -269,7 +292,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, branch }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        const project = await getAccessibleProject(user, projectId, apiKey);
         return toResult({ branch, workingTerms: findBranch(project, branch).workingTerms || [] });
       } catch (e) {
         return toError(e.message);
@@ -290,7 +313,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, branch }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        const project = await getAccessibleProject(user, projectId, apiKey);
         const commits = findBranch(project, branch).commits || [];
         return toResult({
           branch,
@@ -323,7 +346,7 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, termKey, branch, locale }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        const project = await getAccessibleProject(user, projectId, apiKey);
         const b = findBranch(project, branch);
         const pick = (terms) => {
           const t = (terms || []).find((x) => x.text === termKey);
@@ -358,7 +381,8 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, name, from }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        if (apiKey && apiKey.permissions === "readonly") return toError("Access denied: read-only API key.");
+        const project = await getAccessibleProject(user, projectId, apiKey);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot create branches.`);
         if (!canWriteBranch(project, user, name)) return toError(`Access denied: translators can only create their own contribution branch '${resolveContribBranch(project, user)}'.`);
         const branch = await ProjectDao.createBranch(projectId, name, from || "main");
@@ -383,7 +407,8 @@ const createMcpServer = (user) => {
     },
     async ({ projectId, branch, message }) => {
       try {
-        const project = await getAccessibleProject(user, projectId);
+        if (apiKey && apiKey.permissions === "readonly") return toError("Access denied: read-only API key.");
+        const project = await getAccessibleProject(user, projectId, apiKey);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot commit.`);
         if (!canWriteBranch(project, user, branch)) return toError(`Access denied: translators can only commit their own contribution branch '${resolveContribBranch(project, user)}'.`);
         assertBranchWritable(project, branch);
@@ -412,7 +437,7 @@ const handle = async (req, res) => {
     });
   }
   try {
-    const server = createMcpServer(req.user);
+    const server = createMcpServer(req.user, req.apiKey, req.ip);
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
     res.on("close", () => {
       transport.close();

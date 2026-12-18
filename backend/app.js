@@ -108,9 +108,9 @@ if (!sessionSecret) {
     import_logger.default.error("FATAL ERROR: SESSION_SECRET is not defined in the environment variables. This is required for production.");
     process.exit(1);
   } else {
-    sessionSecret = "a-very-insecure-dev-secret-do-not-use-in-prod";
+    sessionSecret = require("crypto").randomBytes(32).toString("hex");
     import_logger.default.warn("**********************************************************************************");
-    import_logger.default.warn("WARNING: SESSION_SECRET is not defined. Using an insecure default secret for development.");
+    import_logger.default.warn("WARNING: SESSION_SECRET is not defined. Using a random per-boot secret (sessions reset on restart).");
     import_logger.default.warn("Please set a proper secret in your backend/.env file for production environments.");
     import_logger.default.warn("**********************************************************************************");
   }
