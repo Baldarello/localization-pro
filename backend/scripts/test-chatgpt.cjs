@@ -29,6 +29,7 @@ const server = app.listen(0, "127.0.0.1", async () => {
     const path = base + "/oauth/authorize";
     assert.equal((await fetch(path + "?" + query + "&redirect_uri=other")).status, 400);
     const page = await fetch(path + "?" + query);
+    assert.equal(page.headers.get("referrer-policy"), "same-origin");
     const cookie = page.headers.get("set-cookie").split(";")[0];
     const nonce = (await page.text()).match(/name="nonce" value="([^"]+)"/)[1];
     const post = (url, params) => fetch(url, { method: "POST", redirect: "manual", headers: { cookie, origin }, body: new URLSearchParams(params) });
