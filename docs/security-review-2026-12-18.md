@@ -422,3 +422,26 @@ Each sub-agent reviewed its list in rounds, woken by the server's dispatcher; a 
 
 - Left out by the skip rules: 40 documentation, media or data file, 3 repository metadata, 2 lock file, 1 documentation or example.
 - Not readable: `backend/.sequelizerc` (empty file), `backend/index.js` (empty file), `backend/src/database/seed.js` (empty file), `components/BrandIcons.jsx` (empty file).
+
+---
+
+## Fix status (2026-12-18, commit eb41246 su dev)
+
+| # | Severity | Finding | Stato |
+|---|---|---|---|
+| 1 | HIGH | Author record completo nelle read progetto | ✅ fixato (attributes id/name/avatarInitials) — verificato su staging: 0 campi sensibili, author keys = id,name,avatarInitials |
+| 2 | HIGH | addMember ritorna record utente completo | ✅ fixato (sanitizeUserRecord) |
+| 3 | HIGH | API key permissions non enforceate | ✅ fixato — verificato: readonly GET 200 / PUT 403 / MCP write "read-only API key"; admin routes richiedono chiave admin |
+| 4 | HIGH | Scope progetto API key non enforceato su MCP | ✅ fixato — verificato: get_project su progetto estero → "scoped to project" |
+| 5-6 | HIGH | requireBranchNotProtected mancante su 2 route | ✅ fixato (entrambe le route ora protette) |
+| 7 | MEDIUM | Rate limit XFF spoofing | ❌ non riproducibile: test empirico su staging con 25 XFF rotanti → 429 dopo 20 richieste (il proxy Coolify/Traefik accoda la IP reale). Finding teorico in questa topologia, nessun cambio codice |
+| 8 | MEDIUM | list_projects espone tutti i progetti del creator | ✅ fixato (filtro sul projectId della chiave) |
+| 9 | MEDIUM | Rate limit lasco tool MCP register | ✅ fixato (5/min/IP) — verificato: 6° register bloccato |
+| 10 | MEDIUM | CSV formula injection su term key | ✅ fixato (sanitizzazione chiave come i valori) |
+| 11 | LOW | Secret sessione hard-coded (dev) | ✅ fixato (random per-boot) |
+| 12-13 | LOW | WebSocket typing (membership skip + userName spoof) | ✅ fixato (payload senza projectId ignorato; userName lato server) |
+| 14 | LOW | Self-project name-squatting | ✅ fixato (lookup scoped all'owner di servizio) — verificato: nessun duplicato dopo riavvio staging |
+| 15 | LOW | Recovery code 2FA non atomici | ✅ fixato (UPDATE condizionato) |
+| 16 | LOW | Guard path traversal server.cjs | ✅ fixato (separatore nel prefix check) |
+
+Verifiche eseguite su staging post-deploy: login OK, contribute OK, MCP initialize/tools OK, register rate limit OK, enforcement API key OK (4 test), read progetto senza campi sensibili OK.
