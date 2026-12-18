@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "localizationpro": {
+      "type": "streamable-http",
+      "url": "https://localizationpro-api.tnl.one/api/v1/mcp/chatgpt",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://localizationpro-api.tnl.one/oauth/authorize",
+            "tokenUrl": "https://localizationpro-api.tnl.one/oauth/token",
+            "client": {
+              "mode": "provided",
+              "clientId": "chatgpt",
+              "tokenEndpointAuthMethod": "none"
+            }
+          }
+        }
+      }
+    }
+  }
+}
