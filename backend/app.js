@@ -165,9 +165,10 @@ app.use(sessionParser);
 app.use(import_passport.default.initialize());
 app.use(import_passport.default.session());
 app.use((req, res, next) => {
-  import_logger.default.info(`Request: ${req.method} ${req.originalUrl} - IP: ${req.ip}`);
+  import_logger.default.info(`Request: ${req.method} ${req.path} - IP: ${req.ip}`);
   next();
 });
+app.use(require("./src/routes/oauth").router);
 app.use("/api-docs", import_swagger_ui_express.default.serve, import_swagger_ui_express.default.setup(swaggerSpec));
 app.get("/openapi.json", (req, res) => {
   res.setHeader("Content-Type", "application/json");

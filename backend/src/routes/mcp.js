@@ -109,7 +109,8 @@ const createMcpServer = (user) => {
 
   server.registerTool(
     "list_projects",
-    { title: "List projects", description: "List all localization projects the authenticated user is a member of." },
+    { title: "List projects",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false }, description: "List all localization projects the authenticated user is a member of." },
     async () => toResult(await ProjectDao.getAllProjects(user.id))
   );
 
@@ -117,6 +118,7 @@ const createMcpServer = (user) => {
     "get_project",
     {
       title: "Get project",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "Full details of a project (languages, branches with commits, team roles) by ID.",
       inputSchema: { projectId: z.string().describe("Project ID, e.g. proj-1234567890") }
     },
@@ -133,6 +135,7 @@ const createMcpServer = (user) => {
     "get_project_locales",
     {
       title: "Get project locales",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "List the language locales configured for a project.",
       inputSchema: { projectId: z.string().describe("Project ID") }
     },
@@ -150,6 +153,7 @@ const createMcpServer = (user) => {
     "get_translations",
     {
       title: "Get translations (committed state)",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "Key->translation map for one locale of a branch, from the LATEST COMMIT (use get_branch_terms for uncommitted working terms).",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -173,6 +177,7 @@ const createMcpServer = (user) => {
     "set_translation",
     {
       title: "Set translation (write)",
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
       description: "Create or update the translation of a term key in a branch's working terms. Commit the branch afterwards to make it visible in get_translations. Admin/editor can write any locale; translator only assigned languages.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -201,6 +206,7 @@ const createMcpServer = (user) => {
     "add_term",
     {
       title: "Add term (write)",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: "Add a new empty term key to a branch's working terms.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -227,6 +233,7 @@ const createMcpServer = (user) => {
     "list_branches",
     {
       title: "List branches",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "List branches of a project (usable as separate environments, e.g. dev/staging/prod) with protection flag and commit count.",
       inputSchema: { projectId: z.string().describe("Project ID") }
     },
@@ -253,6 +260,7 @@ const createMcpServer = (user) => {
     "get_branch_terms",
     {
       title: "Get branch working terms",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "All terms (with translations) in a branch's UNCOMMITTED working state.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -273,6 +281,7 @@ const createMcpServer = (user) => {
     "list_commits",
     {
       title: "List commits",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "Commit history of a branch, newest first.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -303,6 +312,7 @@ const createMcpServer = (user) => {
     "get_term_history",
     {
       title: "Get term translation history",
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
       description: "History of a term's translation in a branch: value at each commit (newest first) plus the current uncommitted working value.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -338,6 +348,7 @@ const createMcpServer = (user) => {
     "create_branch",
     {
       title: "Create branch (write)",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: "Create a new branch (e.g. an environment like 'staging' or 'prod') copying working terms and commit history from a source branch.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -362,6 +373,7 @@ const createMcpServer = (user) => {
     "commit_branch",
     {
       title: "Commit branch (write)",
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       description: "Snapshot a branch's working terms into a new commit, making them visible to get_translations.",
       inputSchema: {
         projectId: z.string().describe("Project ID"),
@@ -420,6 +432,7 @@ const handle = async (req, res) => {
   }
 };
 
+router.post("/mcp/chatgpt", require("../middleware/auth.js").rateLimit(120, 60000), require("./oauth").bearer, handle);
 router.post("/mcp", authenticateOptional, require("../middleware/auth.js").rateLimit(60, 60e3), handle);
 router.get("/mcp", authenticateOptional, handle);
 router.delete("/mcp", authenticateOptional, handle);

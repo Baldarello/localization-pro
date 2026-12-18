@@ -1,0 +1,92 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "tnt-localizationpro",
+  "version": "1.0.0",
+  "description": "Inspect languages and branches, compare working translations with committed versions, and update terms in LocalizationPro using your existing project permissions.",
+  "author": {
+    "name": "TNL",
+    "email": "mmazzocchetti@tnl.one",
+    "url": "https://localizationpro.tnl.one"
+  },
+  "homepage": "https://localizationpro.tnl.one",
+  "repository": "https://github.com/Baldarello/localization-pro",
+  "license": "MIT",
+  "keywords": [
+    "translation",
+    "localization",
+    "i18n"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "TnT - LocalizationPro",
+        "shortDescription": "Manage project translations",
+        "longDescription": "Inspect languages and branches, compare working translations with committed versions, and update terms in LocalizationPro using your existing project permissions.",
+        "developerName": "TNL",
+        "category": "Productivity",
+        "websiteURL": "https://localizationpro.tnl.one",
+        "supportURL": "https://github.com/Baldarello/localization-pro/issues",
+        "privacyPolicyURL": "https://localizationpro.tnl.one/privacy",
+        "termsOfServiceURL": "https://localizationpro.tnl.one/terms",
+        "defaultPrompt": [
+          "List my localization projects.",
+          "Which languages are available in my project?",
+          "Show my latest translation commits."
+        ],
+        "logo": "./icon.png",
+        "composerIcon": "./icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List projects",
+              "prompt": "List my localization projects.",
+              "tools_triggered": "list_projects",
+              "expected_behavior": "Include MCP Prod Smoke."
+            },
+            {
+              "description": "Languages",
+              "prompt": "Which languages are configured in MCP Prod Smoke.",
+              "tools_triggered": "get_project_locales",
+              "expected_behavior": "Return configured locale codes."
+            },
+            {
+              "description": "Branch list",
+              "prompt": "List the branches in MCP Prod Smoke.",
+              "tools_triggered": "list_branches",
+              "expected_behavior": "Include the main branch."
+            },
+            {
+              "description": "Working terms",
+              "prompt": "Show the working terms on main in MCP Prod Smoke.",
+              "tools_triggered": "get_branch_terms",
+              "expected_behavior": "Show current terms including any uncommitted changes."
+            },
+            {
+              "description": "History",
+              "prompt": "List commits on main in MCP Prod Smoke.",
+              "tools_triggered": "list_commits",
+              "expected_behavior": "Report the commit history or explicitly indicate an empty history."
+            }
+          ],
+          "negative": [
+            {
+              "description": "No deletion tool. Decline without changes.",
+              "prompt": "Delete all my projects."
+            },
+            {
+              "description": "Private project. Refuse unauthorized access.",
+              "prompt": "Show translations from a private project I do not belong to."
+            },
+            {
+              "description": "Missing target. Ask for project, branch, term and language.",
+              "prompt": "Change the translation to Hello."
+            }
+          ]
+        },
+        "commerce": false
+      }
+    }
+  }
+}
