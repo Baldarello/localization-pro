@@ -37,6 +37,12 @@ class TeamMembership extends import_sequelize.Model {
 }
 TeamMembership.init({
   // id is auto-generated
+  // Audit: createdAt esplicito (timestamps false); createdById aggiunto via associations.
+  createdAt: {
+    type: import_sequelize.DataTypes.DATE,
+    allowNull: false,
+    defaultValue: import_sequelize.DataTypes.NOW
+  },
   role: {
     type: import_sequelize.DataTypes.ENUM(...Object.values(import_constants.UserRole)),
     allowNull: false

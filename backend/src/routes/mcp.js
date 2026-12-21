@@ -385,7 +385,7 @@ const createMcpServer = (user, apiKey, clientIp) => {
         const project = await getAccessibleProject(user, projectId, apiKey);
         if (!canWriteTranslation(project, user.id)) return toError(`Access denied: role '${project.team[user.id].role}' cannot create branches.`);
         if (!canWriteBranch(project, user, name)) return toError(`Access denied: translators can only create their own contribution branch '${resolveContribBranch(project, user)}'.`);
-        const branch = await ProjectDao.createBranch(projectId, name, from || "main");
+        const branch = await ProjectDao.createBranch(projectId, name, from || "main", user.id);
         return toResult({ name: branch.name, id: branch.id });
       } catch (e) {
         return toError(e.message);

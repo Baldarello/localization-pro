@@ -225,15 +225,17 @@ const createProject = async (name, userId) => {
     name,
     languages: [englishLang],
     defaultLanguageCode: "en",
-    currentBranchName: "main"
+    currentBranchName: "main",
+    createdById: userId
   });
   await import_models.TeamMembership.create({
     projectId: newProject.id,
     userId,
     role: "admin",
-    languages: ["en"]
+    languages: ["en"],
+    createdById: userId
   });
-  const mainBranch = await import_models.Branch.create({ name: "main", projectId: newProject.id, workingTerms: [] });
+  const mainBranch = await import_models.Branch.create({ name: "main", projectId: newProject.id, workingTerms: [], createdById: userId });
   await import_models.Commit.create({
     id: `commit-${Date.now()}`,
     message: "Initial commit",
@@ -317,11 +319,12 @@ const contributeToProject = async (projectId, user, languages) => {
       userId,
       role: "translator",
       languages: chosen.length ? chosen : projectLanguages,
-      contribBranch: branchName
+      contribBranch: branchName,
+      createdById: userId
     });
   }
   let branch = await import_models.Branch.findOne({ where: { projectId, name: branchName } });
-  if (!branch) branch = await createBranch(projectId, branchName, p.currentBranchName || "main");
+  if (!branch) branch = await createBranch(projectId, branchName, p.currentBranchName || "main", userId);
   // Associa il branch all'utente (colonna Branches.contributorId): il guard non dipende dal nome.
   if (!branch.contributorId) {
     await import_models.Branch.update({ contributorId: userId }, { where: { projectId, name: branchName } });
@@ -540,7 +543,7 @@ const addMember = async (projectId, email, role, languages, inviterId) => {
   if (userToAdd) {
     const existing = await import_models.TeamMembership.findOne({ where: { projectId, userId: userToAdd.id } });
     if (existing) return { user: sanitizeUserRecord(userToAdd), success: false, message: "This user is already a member of the project.", code: "user_exists" };
-    await import_models.TeamMembership.create({ projectId, userId: userToAdd.id, role, languages });
+    await import_models.TeamMembership.create({ projectId, userId: userToAdd.id, role, languages, createdById: inviterId });
     return { user: sanitizeUserRecord(userToAdd), success: true, message: `${userToAdd.name} was added to the project.` };
   } else {
     const existingInvitation = await import_models.Invitation.findOne({ where: { email, projectId } });
@@ -642,11 +645,11 @@ const deleteLatestCommit = async (projectId, branchName, authorId) => {
   await branch.save();
   (0, import_WebSocketServer.broadcastBranchUpdate)(projectId, branchName, authorId);
 };
-const createBranch = async (projectId, newBranchName, sourceBranchName) => {
+const createBranch = async (projectId, newBranchName, sourceBranchName, createdById) => {
   const sourceBranch = await import_models.Branch.findOne({ where: { projectId, name: sourceBranchName }, include: [{ model: import_models.Commit, as: "commits" }] });
   if (!sourceBranch) throw new Error("Source branch not found");
   const workingTermsToCopy = parseTerms(sourceBranch.workingTerms);
-  const newBranch = await import_models.Branch.create({ name: newBranchName, projectId, workingTerms: workingTermsToCopy });
+  const newBranch = await import_models.Branch.create({ name: newBranchName, projectId, workingTerms: workingTermsToCopy, createdById });
   sourceBranch.commits.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
   for (const commit of sourceBranch.commits) {
     await import_models.Commit.create({
@@ -667,14 +670,14 @@ const updateBranchProtection = async (projectId, branchName, isProtected, author
   await branch.save();
   (0, import_WebSocketServer.broadcastBranchUpdate)(projectId, branchName, authorId);
 };
-const createBranchFromCommit = async (projectId, commitId, newBranchName) => {
+const createBranchFromCommit = async (projectId, commitId, newBranchName, createdById) => {
   // Commit cercati solo dentro i branch del progetto: niente IDOR cross-project.
   const commit = await import_models.Commit.findOne({
     where: { id: commitId },
     include: [{ model: import_models.Branch, as: "branch", where: { projectId } }]
   });
   if (!commit) throw new ValidationError("Commit not found in this project", 404);
-  const newBranch = await import_models.Branch.create({ name: newBranchName, projectId, workingTerms: commit.terms });
+  const newBranch = await import_models.Branch.create({ name: newBranchName, projectId, workingTerms: commit.terms, createdById });
   await import_models.Commit.create({
     id: `commit-${Date.now()}`,
     message: `Initial commit for branch "${newBranchName}" from commit ${commitId.slice(0, 7)}`,
