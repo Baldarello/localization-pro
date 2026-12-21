@@ -45,6 +45,12 @@ User.init({
     type: import_sequelize.DataTypes.STRING,
     primaryKey: true
   },
+  // Audit: data di registrazione (timestamps resta false: niente updatedAt non richiesto).
+  createdAt: {
+    type: import_sequelize.DataTypes.DATE,
+    allowNull: false,
+    defaultValue: import_sequelize.DataTypes.NOW
+  },
   googleId: {
     type: import_sequelize.DataTypes.STRING,
     unique: true,

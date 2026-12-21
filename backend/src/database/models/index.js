@@ -75,5 +75,9 @@ import_Project.default.hasMany(import_ApiKey.default, { as: "apiKeys", foreignKe
 import_ApiKey.default.belongsTo(import_Project.default, { as: "project", foreignKey: "projectId" });
 import_User.default.hasMany(import_ApiKey.default, { foreignKey: "createdById" });
 import_ApiKey.default.belongsTo(import_User.default, { as: "createdBy", foreignKey: "createdById" });
+// Audit createdBy: chi ha creato progetto/branch/membership (FK nullable, onDelete SET NULL).
+import_Project.default.belongsTo(import_User.default, { as: "createdBy", foreignKey: "createdById" });
+import_Branch.default.belongsTo(import_User.default, { as: "createdBy", foreignKey: "createdById" });
+import_TeamMembership.default.belongsTo(import_User.default, { as: "createdBy", foreignKey: "createdById" });
 import_SupportTicket.default.belongsTo(import_User.default, { as: "user", foreignKey: "userId" });
 import_User.default.hasMany(import_SupportTicket.default, { foreignKey: "userId" });

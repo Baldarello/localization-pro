@@ -312,7 +312,7 @@ router.put("/:projectId/team/:userId/languages", import_auth.authenticate, impor
 router.post("/:projectId/branches/from-commit", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess((req) => req.body.newBranchName), async (req, res, next) => {
   try {
     const { commitId, newBranchName } = req.body;
-    const newBranch = await ProjectDao.createBranchFromCommit(req.params.projectId, commitId, newBranchName);
+    const newBranch = await ProjectDao.createBranchFromCommit(req.params.projectId, commitId, newBranchName, req.user.id);
     res.status(201).json(newBranch);
   } catch (error) {
     next(error);
@@ -367,7 +367,7 @@ router.put("/:projectId/branches/:branchName/protection", import_auth.authentica
 router.post("/:projectId/branches", import_auth.authenticate, import_auth.requireProjectMember, import_auth.requireWriteAccess((req) => req.body.newBranchName), async (req, res, next) => {
   try {
     const { newBranchName, sourceBranchName } = req.body;
-    const newBranch = await ProjectDao.createBranch(req.params.projectId, newBranchName, sourceBranchName);
+    const newBranch = await ProjectDao.createBranch(req.params.projectId, newBranchName, sourceBranchName, req.user.id);
     res.status(201).json(newBranch);
   } catch (error) {
     next(error);
