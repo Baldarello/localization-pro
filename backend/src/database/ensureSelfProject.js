@@ -37,7 +37,14 @@ const SELF_TERMS = [
 ];
 
 async function ensureSelfProject() {
-  const existing = await models.Project.findOne({ where: { name: SELF_PROJECT_NAME } });
+  // Lookup scoped all'owner di servizio: il nome "LocalizationPro" da solo non e' univoco e un
+  // progetto pubblico omonimo creato da altri (name-squatting) non deve essere adottato/backfillato.
+  const serviceOwner = await models.User.findOne({ where: { email: SELF_OWNER_EMAIL } });
+  const ownedMemberships = serviceOwner
+    ? await models.TeamMembership.findAll({ where: { userId: serviceOwner.id, role: "admin" } })
+    : [];
+  const ownedProjectIds = ownedMemberships.map((m) => m.projectId);
+  const existing = await models.Project.findOne({ where: { name: SELF_PROJECT_NAME, id: ownedProjectIds } });
   if (existing) {
     // Backfill: riempi le lingue mancanti sui termini esistenti (senza sovrascrivere) e
     // committa, cosi' le traduzioni restano visibili anche dallo stato committato del branch.
